@@ -2,7 +2,7 @@
 
 ## 项目概览
 
-Relife 当前只包含嘉信交易流水到 TradingView CSV 的增量同步工作流。入口为 `scripts/tradingview_sync.py`，负责读取原始流水、转换交易、去重，并维护增量文件、最新全量文件和月末快照。
+Relife 将嘉信和盈透交易及现金同步为 TradingView 投资组合与 Wealthfolio 3.x 分账户数据。入口仍为 `scripts/tradingview_sync.py`（配合 `scripts/wealthfolio_export.py`），负责解析多券商流水、维护来源账本、跨券商转仓识别、历史迁移与去重，并在同一命令中输出 TradingView 与 Wealthfolio（`data/wealthfolio/`）的全量与增量 CSV。
 
 ## 运行环境
 
@@ -16,11 +16,15 @@ Relife 当前只包含嘉信交易流水到 TradingView CSV 的增量同步工�
 - `scripts/`：同步脚本
 - `tests/`：与同步逻辑相关的测试
 - `data/transactions/charles_schwab/`：嘉信原始交易流水输入
+- `data/transactions/ibkr/`：盈透 Transaction History 分区 CSV
+- `data/state/sync_state.json`：跨平台持久化来源、早期历史、转仓和导出依据（配套锁文件 `data/state/.tradingview_sync.lock`）
 - `data/templates/tradingview/`：TradingView 模板和 Symbol 映射
-- `data/tradingview/`：增量、最新全量和月末快照
+- `data/templates/wealthfolio/`：Wealthfolio（Yahoo Finance）标的覆写映射（如 `BRKB -> BRK-B`）
+- `data/tradingview/`：TradingView 导出目录，`full/` 存放完整最新全量、受限品种兼容全量与月末快照，`increment/` 存放各轮次日常增量
+- `data/wealthfolio/`：Wealthfolio 3.x 分券商导出目录，`full/` 存放最新全量 CSV，`increment/` 存放日常增量 CSV（嘉信、盈透各自独立，保留全部历史标的）
 - `docs/plans/`：当前同步功能的实现说明
 
-`ibkr` 与 `yinhe` 只在 CLI 和文档中保留扩展占位，尚未实现对应解析器。
+`ibkr` 已实现美元流水解析。`yinhe` 保留扩展占位。当前文件锁使用 Linux / WSL 的 `fcntl`。
 
 ## 常用命令
 
@@ -33,10 +37,28 @@ Relife 当前只包含嘉信交易流水到 TradingView CSV 的增量同步工�
 ## 数据规则
 
 - 当前全量文件优先从 `tradingview_full_latest_*.csv` 中自动选择最新日期。
-- 只处理不早于当前全量最大成交日的源记录。
+- 默认读取嘉信和盈透目录的全部 CSV，使用账本识别新增及历史补录。
+- 盈透按实际美元到账日期记入 TradingView 美元现金，原币资金与兑汇美元腿只计入一次，汇率折算损益跳过；Wealthfolio 侧则保留盈透原始多币种现金池（离岸人民币 `CNH`、`HKD`、`USD`），将汇丰原币出入金记为 `DEPOSIT` / `WITHDRAWAL`（标注汇丰来源），并将同日外汇兑换输出为成对 `TRANSFER_OUT` / `TRANSFER_IN`（美元换汇佣金单列 `FEE`）。
+- 嘉信 `Security Transfer` 识别为跨券商内部证券转仓（正数为盈透转入嘉信，负数为嘉信转出至盈透），在 TradingView 合并导出中抵消，在分券商持仓与 Wealthfolio 分账户导出中按 FIFO 自动计算转移成本并输出成对 `TRANSFER_OUT` / `TRANSFER_IN`。
+- Wealthfolio 导出采用 13 列原生表头（`date,symbol,instrumentType,quantity,activityType,unitPrice,currency,fee,tax,amount,fxRate,subtype,comment`），写入前精确核对各券商持仓、美元现金及盈透多币种现金，并在 `sync_state.json` 中记录 `wealthfolio_exported_rows` 以维护全量与增量文件。
+- 证券价格与佣金保留，返佣和净额结算差额按交易日期输出现金记录。
+- 较新报表优先提供覆盖期间数据，同名滚动报表旧版本保存在账本中。独立同参数成交保留出现次数。
+- TradingView 官方 Free 计划当前标称每个组合 20 个证券，但 2026-11-18 删除并重建组合后，当前 Desktop 3.5.1.8500 客户端和账户仍只加载 10 个证券额度。默认暂按 10 个证券生成兼容文件，只保留当前非零持仓证券，并把已清仓证券的最终现金影响折算为 `$CASH`；TradingView 修复额度配置后可提高兼容上限。
+- 完整全量保留全部证券逐笔历史，兼容文件保证当前持仓和最终现金与完整全量一致。
+- 兼容文件采用纯流水口径，已清仓证券的累计买卖净损益按该证券最后交易日汇总为现金；同一证券多次建仓清仓也按证券最终汇总。分红与既有现金收支按原日期保留。
+- 写入前精确核对兼容文件的持仓、证券集合、持仓证券原始交易、现金、出入金及已清仓折算金额，保持累计盈亏金额与完整文件一致。
+- 历史资产曲线和时间加权收益率接受简化估值，现金费用分类包含已清仓证券的折算亏损。数据来源限定为现有券商流水。
+- 受限账户首次使用兼容全量替换导入，日常新增使用当前轮次的 TradingView 增量合并导入。累计历史品种将超过上限或发生历史修正时，改用兼容全量替换并重建增量起点。
+- `tv_exported_rows` 保存已成功导出的追加历史，已清仓品种在增量轮次内继续占用额度。`--reset-tradingview-baseline` 可主动重建兼容导入起点，须配合 TV 全量替换。
+- 兼容增量文件名使用 `_tvN` 后缀区分导出轮次，各批文件须按顺序上传。账本记录导出状态，实际上传由用户完成。
+- `--dry-run` 对映射、账本和输出均无写入；历史修正须使用全量替换导入。
+- 来源账本应与原始流水一起保留，已有 CSV 可由账本恢复。
 - 未知 Symbol 默认阻止同步；新增映射时必须写入 `交易所:代码`。
 - `data/tradingview/` 是生成产物目录，除非任务明确要求，不要覆盖历史月末快照。
 - 脚本的命令行提示、错误和摘要输出使用中文。
+- 默认摘要按嘉信、盈透分组，标题右侧显示美元现金，持仓列为标的、数量和整数估算占比，按未取整占比升序、同额按代码排序。
+- 展示占比使用持仓数量乘以完整历史中的最近成交价，两家券商共享参考价格，分母为各自证券估算总额。该计算用于终端展示，现金单列。
+- 默认突出本次变化、TV 累计品种、合并现金及需要执行的导入操作。`--verbose` 展示来源和核对明细，无写入检查使用预计输出措辞。
 
 ## 协作约定
 

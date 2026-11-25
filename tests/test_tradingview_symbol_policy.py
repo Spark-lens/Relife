@@ -67,6 +67,7 @@ class SymbolPolicyTests(unittest.TestCase):
         expected = {
             "BOXX": "CBOE:BOXX",
             "BRKB": "NYSE:BRK.B",
+            "CQQQ": "AMEX:CQQQ",
             "HSBC": "NYSE:HSBC",
             "SPYI": "CBOE:SPYI",
             "XBI": "AMEX:XBI",

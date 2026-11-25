@@ -23,3 +23,7 @@ venv/
 # OS and logs
 .DS_Store
 *.log
+
+# TradingView synchronization lock
+data/state/.tradingview_sync.lock
+**/.tradingview_sync.lock
