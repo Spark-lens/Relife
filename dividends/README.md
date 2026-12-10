@@ -1,5 +1,7 @@
 # 备兑期权 ETF 分红数据
 
+> **在线交互模拟看板（TradingView 风格）**：[点击打开（需开启 GitHub Pages）](https://spark-lens.github.io/Relife/dividends/) · 本地可直接打开 [index.html](index.html)，更新 Excel 后运行 `python3 scripts/export_dividends_html.py` 即可同步刷新。
+
 [备兑期权ETF - 分红数据统计.xlsx](<备兑期权ETF - 分红数据统计.xlsx>) 收录 GPIX、GPIQ、QQQI、SPYI 自各自上市起至 **2026 年 12 月 8 日美股收盘**的现金分红。工作表依次为 **备兑期权 - 模拟收益、年汇总、GPIX汇总、GPIQ汇总、QQQI汇总、SPYI汇总**。年汇总按 **GPIX、GPIQ、SPYI、QQQI** 分组，每组内按年份升序排列。
 
 ## 月表字段
