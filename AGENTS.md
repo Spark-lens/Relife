@@ -65,5 +65,6 @@ Relife 将嘉信和盈透交易及现金同步为 TradingView 投资组合与 We
 - 仓库收敛后只保留 `main` 分支。
 - 当前仓库不使用隔离 worktree。
 - 不主动提交 Git；只有任务明确要求时再提交，提交说明正文使用中文。
+- 上传到 GitHub 的导出文件仅保留 `data/tradingview/full/` 与 `data/wealthfolio/full/` 下的全量文件（含最后一个完整月份的月末全量快照），原始交易流水仅保留两份全量基准文件（`data/transactions/charles_schwab/Individual_XXX389_Transactions_20260302-211123.csv` 与脱敏后的 `data/transactions/ibkr/U1XXXXX77.TRANSACTIONS.1Y.csv`）；`data/tradingview/increment/`、`data/wealthfolio/increment/` 等短时增量文件及其他滚动原始流水均不纳入 Git（已在 `.gitignore` 忽略），避免冗余与账号泄露。
 - 修改数据规则时，同步检查 `README.md`、本文件和 `docs/plans/tradingview-sync-plan.md`。
 - 完成修改后至少运行相关测试、`--help`，并用当前数据执行一次无写入的同步检查。

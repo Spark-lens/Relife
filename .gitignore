@@ -27,3 +27,19 @@ venv/
 # TradingView synchronization lock
 data/state/.tradingview_sync.lock
 **/.tradingview_sync.lock
+
+# Office / WPS temporary lock files
+~$*.xlsx
+
+# Raw broker transaction CSVs (only keep full baseline files in Git)
+data/transactions/*
+!data/transactions/charles_schwab/
+data/transactions/charles_schwab/*
+!data/transactions/charles_schwab/Individual_XXX389_Transactions_20260302-211123.csv
+!data/transactions/ibkr/
+data/transactions/ibkr/*
+!data/transactions/ibkr/U1XXXXX77.TRANSACTIONS.1Y.csv
+
+# Short-lived daily increment exports (Git only tracks full/ snapshots)
+data/tradingview/increment/
+data/wealthfolio/increment/

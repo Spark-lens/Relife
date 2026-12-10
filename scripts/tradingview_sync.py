@@ -614,6 +614,15 @@ def report_transactions(report: dict[str, Any]) -> list[NormalizedTransaction]:
     ]
 
 
+def mask_ibkr_account(value: str, mask_char: str = "*") -> str:
+    """将盈透账号（如 U12345678）脱敏为前两位+掩码+后两位（U1*****78 或文件名 U1XXXXX78）。"""
+    return re.sub(
+        r"\b(U\d)(\d{3,})(\d{2})\b",
+        lambda m: f"{m.group(1)}{mask_char * len(m.group(2))}{m.group(3)}",
+        value,
+    )
+
+
 def ibkr_number(value: str, *, default: str = "0") -> str:
     return normalize_number("" if value.strip() == "-" else value, default=default)
 
@@ -681,7 +690,7 @@ def parse_ibkr_transaction(row: dict[str, str]) -> tuple[NormalizedTransaction |
         raise ValueError(f"暂不支持的盈透交易动作：{action}（{trade_date} {description}）")
     return NormalizedTransaction(
         trade_date, normalized_action, symbol, description, quantity, price, str(fee), amount,
-        "ibkr", row["Account"].strip(),
+        "ibkr", mask_ibkr_account(row["Account"].strip()),
     ), ""
 
 
@@ -759,7 +768,7 @@ def extract_ibkr_cash_events(raw_rows: list[dict[str, str]]) -> list[dict[str, s
     for row in raw_rows:
         action = row["Transaction Type"].strip()
         trade_date = date.fromisoformat(row["Date"].strip())
-        account = row["Account"].strip()
+        account = mask_ibkr_account(row["Account"].strip())
         description = row["Description"].strip()
         if action in {"存款", "取款", "Deposit", "Withdrawal"}:
             rate = decimal_value(ibkr_number(row["Exchange Rate"], default="1"))
@@ -854,7 +863,7 @@ def load_broker_report(path: Path, broker: str) -> dict[str, Any]:
                     row = dict(zip(headers, cells[2:]))
                     raw_ibkr_rows.append(row)
                     covered_dates.append(date.fromisoformat(row["Date"].strip()))
-                    accounts.add(row["Account"].strip())
+                    accounts.add(mask_ibkr_account(row["Account"].strip()))
                     tx, reason = parse_ibkr_transaction(row)
                     if tx is not None:
                         transactions.append(tx)
@@ -882,8 +891,9 @@ def load_broker_report(path: Path, broker: str) -> dict[str, Any]:
         coverage = ibkr_period_dates(summary["period"])
         if coverage[0] > coverage[1] or any(not coverage[0] <= day.isoformat() <= coverage[1] for day in covered_dates):
             raise ValueError(f"盈透报表期间与流水日期不一致：{path}")
+    source_name = mask_ibkr_account(path.name, mask_char="X") if broker == "ibkr" else path.name
     report: dict[str, Any] = {
-        "broker": broker, "source": f"{broker}/{path.name}", "summary": summary,
+        "broker": broker, "source": f"{broker}/{source_name}", "summary": summary,
         "accounts": sorted(accounts),
         "coverage": coverage,
         "skipped": dict(skipped), "transactions": [serialize_transaction(tx) for tx in transactions],
