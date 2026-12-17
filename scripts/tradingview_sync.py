@@ -50,7 +50,7 @@ COMPACT_LATEST_PATTERN = re.compile(r"^tradingview_compact_latest_(\d{4}-\d{2}-\
 SNAPSHOT_PATTERN = re.compile(r"^tradingview_full_(\d{4}-\d{2}-\d{2})\.csv$")
 LEGACY_PATTERN = re.compile(r"^tradingview_.*?(\d{4}-\d{2}-\d{2})\.csv$")
 GENERIC_DATE_PATTERN = re.compile(r"(20\d{2}-\d{2}-\d{2}|20\d{6})(?:-\d{6})?")
-DIVIDEND_ACTIONS = {"Cash Dividend", "Non-Qualified Div", "NRA Tax Adj"}
+DIVIDEND_ACTIONS = {"Cash Dividend", "Qualified Dividend", "Non-Qualified Div", "NRA Tax Adj"}
 CASH_ACTIONS = {"Deposit", "Withdrawal", "Income", "Taxes and fees", "USD Funding"}
 STATE_VERSION = 1
 DEFAULT_COMPACT_HOLDING_LIMIT = 10
@@ -1381,6 +1381,7 @@ def write_outputs(
     wealthfolio_dir: Path | None = None,
     wf_rows_by_broker: dict[str, list[dict[str, str]]] | None = None,
     wf_changes: dict[str, dict[str, Any]] | None = None,
+    wf_portfolio_events: dict[str, Any] | None = None,
 ) -> list[Path]:
     written = []
     effective_state_dir = state_dir or output_dir
@@ -1424,7 +1425,10 @@ def write_outputs(
     if tradingview_rows is not None:
         state["tv_exported_rows"] = tradingview_rows
     if wf_rows_by_broker is not None:
+        if not wf_portfolio_events or wf_portfolio_events["rows_fingerprint"] != wf_export.fingerprint(wf_rows_by_broker):
+            raise ValueError("Wealthfolio 回放元数据与导出记录不一致。")
         state["wealthfolio_exported_rows"] = wf_rows_by_broker
+        state["wealthfolio_portfolio_events"] = wf_portfolio_events
     atomic_write_text(effective_state_dir / "sync_state.json", json.dumps(state, ensure_ascii=False, indent=2) + "\n")
     return written
 
@@ -1558,6 +1562,27 @@ def print_verbose_details(
         print(f"- 输出文件：{path}")
 
 
+def project_wealthfolio_state(
+    state: dict[str, Any], records: list[dict[str, Any]], wf_overrides: dict[str, str],
+) -> tuple[dict[str, list[dict[str, str]]], dict[str, Any], list[dict[str, Any]]]:
+    """Project saved sources identically during sync and read-only legacy replay."""
+    ibkr_cash_events = merge_ibkr_cash_events(state["reports"])
+    ibkr_multiccy_coverages = [
+        report["coverage"]
+        for report in state["reports"].values()
+        if report.get("broker") == "ibkr" and report.get("ibkr_cash_events") is not None and report.get("coverage")
+    ]
+    wf_rows_by_broker, wf_meta = wf_export.build_wealthfolio_projections(
+        records,
+        state["seed"],
+        state["transfers"],
+        ibkr_cash_events,
+        wf_overrides,
+        ibkr_multiccy_coverages=ibkr_multiccy_coverages,
+    )
+    return wf_rows_by_broker, wf_meta, ibkr_cash_events
+
+
 def run_sync(args: argparse.Namespace, output_dir: Path, state_dir: Path | None = None) -> int:
     root = Path.cwd()
     effective_state_dir = state_dir or resolve_state_dir(args, output_dir)
@@ -1634,20 +1659,7 @@ def run_sync(args: argparse.Namespace, output_dir: Path, state_dir: Path | None 
     if not rows:
         raise ValueError("没有可导出的美元交易或现金记录。")
     by_broker = collect_broker_totals(state, symbol_map)
-    ibkr_cash_events = merge_ibkr_cash_events(state["reports"])
-    ibkr_multiccy_coverages = [
-        report["coverage"]
-        for report in state["reports"].values()
-        if report.get("broker") == "ibkr" and report.get("ibkr_cash_events") is not None and report.get("coverage")
-    ]
-    wf_rows_by_broker, _ = wf_export.build_wealthfolio_projections(
-        records,
-        state["seed"],
-        state["transfers"],
-        ibkr_cash_events,
-        wf_overrides,
-        ibkr_multiccy_coverages=ibkr_multiccy_coverages,
-    )
+    wf_rows_by_broker, wf_meta, ibkr_cash_events = project_wealthfolio_state(state, records, wf_overrides)
     wf_replayed = wf_export.validate_wealthfolio_projections(
         wf_rows_by_broker,
         by_broker,
@@ -1734,6 +1746,7 @@ def run_sync(args: argparse.Namespace, output_dir: Path, state_dir: Path | None 
                 wealthfolio_dir=wealthfolio_dir,
                 wf_rows_by_broker=wf_rows_by_broker,
                 wf_changes=wf_changes,
+                wf_portfolio_events=wf_meta["portfolio_events"],
             )
     status = "检查完成" if args.dry_run else "同步完成"
     change_label = "预计新增" if args.dry_run else "新增"

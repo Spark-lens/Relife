@@ -23,6 +23,8 @@ Relife 将嘉信和盈透交易及现金同步为 TradingView 投资组合与 We
 - `data/tradingview/`：TradingView 导出目录，`full/` 存放完整最新全量、受限品种兼容全量与月末快照，`increment/` 存放各轮次日常增量
 - `data/wealthfolio/`：Wealthfolio 3.x 分券商导出目录，`full/` 存放最新全量 CSV，`increment/` 存放日常增量 CSV（嘉信、盈透各自独立，保留全部历史标的）
 - `docs/plans/`：当前同步功能的实现说明
+- `portfolio/`：看板界面源码、固定版本图表库和本地完整页。`portfolio/index.html` 与 `data/cache/` 是本地产物。
+- `.github/workflows/refresh-portfolio.yml`：GitHub Actions 每日美股收盘后自动拉取最新行情并基于 `data/state/sync_state.json` 发布完整持仓看板（`/portfolio/`）与分红页（`/dividends/`），同时支持推送触发与手动触发。
 
 `ibkr` 已实现美元流水解析。`yinhe` 保留扩展占位。当前文件锁使用 Linux / WSL 的 `fcntl`。
 
@@ -56,6 +58,8 @@ Relife 将嘉信和盈透交易及现金同步为 TradingView 投资组合与 We
 - 未知 Symbol 默认阻止同步；新增映射时必须写入 `交易所:代码`。
 - `data/tradingview/` 是生成产物目录，除非任务明确要求，不要覆盖历史月末快照。
 - 脚本的命令行提示、错误和摘要输出使用中文。
+- `Qualified Dividend` 使用分红投影。本地看板回放使用已成功导出的 `wealthfolio_exported_rows` 与配对的 `wealthfolio_portfolio_events`。实现口径和验收见 `docs/plans/portfolio-refresh-plan.md`。
+- 本地看板的历史净投入按出入金流水汇率计价，换汇使用实际进出金额。外币余额估值用当日或之前最近的账本汇率，命令行汇率覆盖只应用于最终估值日。持仓只统计月股息率，分子为最多 12 个月的每股月均派息，分母为当前收盘价，单月数据可用。
 - 默认摘要按嘉信、盈透分组，标题右侧显示美元现金，持仓列为标的、数量和整数估算占比，按未取整占比升序、同额按代码排序。
 - 展示占比使用持仓数量乘以完整历史中的最近成交价，两家券商共享参考价格，分母为各自证券估算总额。该计算用于终端展示，现金单列。
 - 默认突出本次变化、TV 累计品种、合并现金及需要执行的导入操作。`--verbose` 展示来源和核对明细，无写入检查使用预计输出措辞。

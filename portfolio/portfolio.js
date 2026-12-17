@@ -1,0 +1,1045 @@
+const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").textContent);
+(() => {
+  const html = document.documentElement;
+  const $ = (sel) => document.querySelector(sel);
+  const chartWrap = $("#tv-chart-wrap");
+  const rsiWrap = $("#tv-rsi-wrap");
+
+  const CCY_ORDER = ["USD", "CNH", "HKD"];
+  const fmtUsd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const fmtNum2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd = (n) => fmtUsd.format(n);
+  const signedUsd = (n) => n == null ? "—" : (n > 0 ? "+" : "") + fmtUsd.format(n);
+  const signedPct = (n) => n == null ? "—" : (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+  const pct = (n, digits = 1) => n == null ? "—" : n.toFixed(digits) + "%";
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+  const isoTime = (time) => typeof time === "string" ? time : `${time.year}-${String(time.month).padStart(2, "0")}-${String(time.day).padStart(2, "0")}`;
+  const tone = (n) => (n > 0.0001 ? "up" : n < -0.0001 ? "down" : "");
+  const fmtQty = (q) => (Math.abs(q - Math.round(q)) < 1e-6 ? String(Math.round(q)) : Number(q.toFixed(4)).toString());
+  const fmtCcy = (ccy, amount) => (ccy === "CNH" ? `¥${fmtNum2.format(amount)}` : `$${fmtNum2.format(amount)}`);
+
+  let account = "all";
+  let rangeKey = "1M";
+  let chartMode = "twr";
+  let klinePeriod = "D";
+  let symbol = "";
+  let sortBy = "value";
+  let sortDir = "asc";
+
+  let tvChart = null;
+  let tvRsiChart = null;
+  let tvResizeObserver = null;
+
+  function computeBoll(closes, period = 20, mult = 2) {
+    const upper = [], middle = [], lower = [];
+    for (let i = 0; i < closes.length; i++) {
+      if (i < period - 1) { upper.push(null); middle.push(null); lower.push(null); continue; }
+      let sum = 0;
+      for (let j = i - period + 1; j <= i; j++) sum += closes[j];
+      const mean = sum / period;
+      let sq = 0;
+      for (let j = i - period + 1; j <= i; j++) sq += (closes[j] - mean) ** 2;
+      const sd = Math.sqrt(sq / period);
+      upper.push(Number((mean + mult * sd).toFixed(2)));
+      middle.push(Number(mean.toFixed(2)));
+      lower.push(Number((mean - mult * sd).toFixed(2)));
+    }
+    return { upper, middle, lower };
+  }
+
+  function computeWilderRsi(closes, period = 14) {
+    const out = new Array(closes.length).fill(null);
+    if (closes.length <= period) return out;
+    let gainSum = 0, lossSum = 0;
+    for (let i = 1; i <= period; i++) {
+      const diff = closes[i] - closes[i - 1];
+      if (diff >= 0) gainSum += diff; else lossSum -= diff;
+    }
+    let avgGain = gainSum / period;
+    let avgLoss = lossSum / period;
+    const rsi = () => avgLoss === 0 ? (avgGain === 0 ? 50 : 100) : 100 - 100 / (1 + avgGain / avgLoss);
+    out[period] = rsi();
+    for (let i = period + 1; i < closes.length; i++) {
+      const diff = closes[i] - closes[i - 1];
+      const gain = diff > 0 ? diff : 0;
+      const loss = diff < 0 ? -diff : 0;
+      avgGain = (avgGain * (period - 1) + gain) / period;
+      avgLoss = (avgLoss * (period - 1) + loss) / period;
+      out[i] = rsi();
+    }
+    return out;
+  }
+
+  function getBucketKey(dateIso, period) {
+    if (period === "M") return dateIso.slice(0, 7);
+    if (period === "W") {
+      const dt = new Date(dateIso + "T12:00:00Z");
+      const day = dt.getUTCDay() || 7;
+      dt.setUTCDate(dt.getUTCDate() - day + 1);
+      return dt.toISOString().slice(0, 10);
+    }
+    return dateIso;
+  }
+
+  function buildPeriodBars(allCandles, period) {
+    if (!allCandles || !allCandles.length) return null;
+    const groups = [];
+    const map = new Map();
+    for (const input of allCandles) {
+      const c = Array.isArray(input) ? {time: input[0], open: input[1], high: input[2], low: input[3], close: input[4]} : input;
+      const bk = getBucketKey(c.time, period);
+      let g = map.get(bk);
+      if (!g) {
+        g = { key: bk, time: c.time, open: c.open, high: c.high, low: c.low, close: c.close };
+        map.set(bk, g);
+        groups.push(g);
+      } else {
+        g.time = c.time;
+        g.high = Math.max(g.high, c.high);
+        g.low = Math.min(g.low, c.low);
+        g.close = c.close;
+      }
+    }
+    const closes = groups.map((g) => g.close);
+    const fullBoll = computeBoll(closes, 20, 2);
+    const fullRsi = computeWilderRsi(closes, 14);
+    // 上市时间足够时，首个显示的 K 线已有两项指标。
+    const maxDisplay = period === "D" ? 760 : period === "W" ? 160 : 48;
+    const startIdx = Math.max(groups.length - maxDisplay, groups.length >= 20 ? 19 : 0);
+    const sliced = groups.slice(startIdx);
+    const bucketToBarTime = new Map(sliced.map((g) => [g.key, g.time]));
+    return {
+      candles: sliced.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })),
+      boll: {
+        upper: fullBoll.upper.slice(startIdx),
+        middle: fullBoll.middle.slice(startIdx),
+        lower: fullBoll.lower.slice(startIdx)
+      },
+      rsi: fullRsi.slice(startIdx),
+      bucketToBarTime
+    };
+  }
+
+  function getAggregatedBsTrades(rawTrades, period, bucketToBarTime) {
+    const map = new Map();
+    (rawTrades || []).forEach((t) => {
+      const bk = getBucketKey(t.date, period);
+      const barTime = bucketToBarTime ? (bucketToBarTime.get(bk) || t.date) : t.date;
+      const key = `${barTime}|${t.side}`;
+      const prev = map.get(key) || { date: barTime, side: t.side, qty: 0, notional: 0, fills: [] };
+      prev.qty += t.qty;
+      prev.notional += t.qty * t.price;
+      prev.fills.push(t);
+      map.set(key, prev);
+    });
+    return [...map.values()]
+      .map(({date, side, qty, notional, fills}) => ({date, side, qty, avgPrice: notional / qty, fills}))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  function getRangeStartIdx(dates, key) {
+    if (!dates.length || key === "ALL") return 0;
+    const end = new Date(`${dates.at(-1)}T00:00:00Z`);
+    if (key === "YTD") {
+      return Math.max(0, dates.findIndex((d) => d >= `${end.getUTCFullYear()}-01-01`) - 1);
+    }
+    if (key === "1W") end.setUTCDate(end.getUTCDate() - 7);
+    else {
+      const months = {"1M": 1, "3M": 3, "6M": 6, "1Y": 12}[key];
+      const day = end.getUTCDate();
+      end.setUTCDate(1);
+      end.setUTCMonth(end.getUTCMonth() - months);
+      const last = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 0)).getUTCDate();
+      end.setUTCDate(Math.min(day, last));
+    }
+    const cutoff = end.toISOString().slice(0, 10);
+    return Math.max(0, dates.findIndex((d) => d > cutoff) - 1);
+  }
+
+  function rebaseTwr(series, startIdx) {
+    if (startIdx === 0) return series.twr;
+    const sliced = series.twr.slice(startIdx);
+    const segments = series.twrSegments.slice(startIdx);
+    const anchorOffset = sliced.findIndex((v) => v != null);
+    if (anchorOffset < 0) return sliced;
+    const baseSegment = segments[anchorOffset];
+    const base = 1 + sliced[anchorOffset] / 100;
+    return sliced.map((v, offset) => {
+      if (v == null) return null;
+      const segment = segments[offset];
+      return segment === baseSegment && base > 0 ? ((1 + v / 100) / base - 1) * 100 : v;
+    });
+  }
+
+  function formatReturnValue(value) {
+    const magnitude = Math.abs(value).toFixed(2);
+    return magnitude === "0.00" ? "0.00%" : `${value < 0 ? "-" : "+"}${magnitude}%`;
+  }
+
+  function formatReturnTicks(values) {
+    const labels = values.map((value) => {
+      const magnitude = Math.abs(value).toFixed(2);
+      const sign = magnitude === "0.00" ? "\u00a0" : value < 0 ? "-" : "+";
+      return `${sign}${magnitude}%`;
+    });
+    // 右轴从左侧绘制文字，等宽字体下用不换行空格为数字对齐占位。
+    const width = Math.max(0, ...labels.map((label) => label.length));
+    return labels.map((label) => label.padStart(width, "\u00a0"));
+  }
+
+  const getPalette = () => {
+    const st = getComputedStyle(html);
+    const v = (name) => st.getPropertyValue(name).trim();
+    return {
+      panel: v("--tv-panel"),
+      border: v("--tv-border"),
+      borderStrong: v("--tv-border-strong"),
+      text: v("--tv-text"),
+      muted: v("--tv-muted"),
+      faint: v("--tv-faint"),
+      accent: v("--tv-accent"),
+      up: v("--tv-up"),
+      down: v("--tv-down"),
+      amber: v("--tv-amber"),
+      bollUpper: v("--tv-boll-upper"),
+      bollMid: v("--tv-boll-mid"),
+      bollLower: v("--tv-boll-lower"),
+      rsi: v("--tv-rsi"),
+      isDark: html.dataset.theme === "dark"
+    };
+  };
+
+  function destroyTvChart() {
+    if (tvResizeObserver) { tvResizeObserver.disconnect(); tvResizeObserver = null; }
+    if (tvRsiChart) { tvRsiChart.remove(); tvRsiChart = null; }
+    if (tvChart) { tvChart.remove(); tvChart = null; }
+    chartWrap.innerHTML = "";
+    const rsiLegend = $("[data-tv-rsi-legend]");
+    rsiWrap.innerHTML = "";
+    if (rsiLegend) rsiWrap.appendChild(rsiLegend);
+  }
+
+  function createBadgeMarkersPrimitive(chart, series, items, borderColor) {
+    return {
+      paneViews() {
+        return [{
+          zOrder: () => "top",
+          renderer: () => ({
+            draw(target) {
+              target.useMediaCoordinateSpace(({ context, mediaSize }) => {
+                const ts = chart.timeScale();
+                context.save();
+                context.font = '700 10.5px Consolas, "Microsoft YaHei", sans-serif';
+                context.textAlign = "center";
+                context.textBaseline = "middle";
+                for (const item of items) {
+                  const x = ts.timeToCoordinate(item.time);
+                  if (x === null || x < -20 || x > mediaSize.width + 20) continue;
+                  const yAnchor = series.priceToCoordinate(item.price);
+                  if (yAnchor === null) continue;
+
+                  const padX = item.text.length > 1 ? 6 : 0;
+                  const badgeW = item.text.length > 1 ? Math.ceil(context.measureText(item.text).width) + padX * 2 : 18;
+                  const badgeH = 18;
+                  const stem = 10;
+                  const isBelow = item.position === "below";
+                  const rawCy = isBelow ? yAnchor + stem + badgeH / 2 : yAnchor - stem - badgeH / 2;
+                  const cy = Math.max(badgeH / 2 + 4, Math.min(mediaSize.height - badgeH / 2 - 4, rawCy));
+
+                  context.strokeStyle = item.bg;
+                  context.lineWidth = 1.2;
+                  context.beginPath();
+                  context.moveTo(x, yAnchor);
+                  context.lineTo(x, isBelow ? cy - badgeH / 2 : cy + badgeH / 2);
+                  context.stroke();
+
+                  context.beginPath();
+                  context.arc(x, yAnchor, 2.3, 0, Math.PI * 2);
+                  context.fillStyle = item.bg;
+                  context.fill();
+
+                  const bx = x - badgeW / 2;
+                  const by = cy - badgeH / 2;
+                  context.fillStyle = item.bg;
+                  context.beginPath();
+                  context.roundRect(bx, by, badgeW, badgeH, 4);
+                  context.fill();
+                  context.lineWidth = 1.2;
+                  context.strokeStyle = borderColor;
+                  context.stroke();
+
+                  context.fillStyle = item.fg;
+                  context.fillText(item.text, x, cy + 0.5);
+                }
+                context.restore();
+              });
+            }
+          })
+        }];
+      }
+    };
+  }
+
+  function createRsiExtremeLinesPrimitive(series, pal) {
+    return {
+      paneViews() {
+        return [{
+          zOrder: () => "bottom",
+          renderer: () => ({
+            draw(target) {
+              target.useMediaCoordinateSpace(({ context, mediaSize }) => {
+                const y80 = series.priceToCoordinate(80);
+                const y20 = series.priceToCoordinate(20);
+                const w = mediaSize.width;
+                const levels = [
+                  { y: y80, lbl: "80", color: pal.isDark ? "rgba(242,54,69,0.62)" : "rgba(220,38,38,0.62)" },
+                  { y: y20, lbl: "20", color: pal.isDark ? "rgba(77,199,165,0.62)" : "rgba(6,117,78,0.62)" }
+                ];
+                context.save();
+                context.font = '700 10.5px Consolas, "SFMono-Regular", monospace';
+                context.textAlign = "center";
+                context.textBaseline = "middle";
+                for (const lv of levels) {
+                  if (lv.y === null) continue;
+                  const py = Math.round(lv.y) + 0.5;
+                  context.strokeStyle = lv.color;
+                  context.lineWidth = 1;
+                  context.setLineDash([2, 3]);
+                  context.beginPath();
+                  context.moveTo(0, py);
+                  context.lineTo(w, py);
+                  context.stroke();
+
+                  const boxW = 22, boxH = 14;
+                  const bx = w - boxW - 4, by = py - boxH / 2;
+                  context.setLineDash([]);
+                  context.fillStyle = pal.panel;
+                  context.fillRect(bx, by, boxW, boxH);
+                  context.fillStyle = lv.color;
+                  context.fillText(lv.lbl, bx + boxW / 2, py + 0.5);
+                }
+                context.restore();
+              });
+            }
+          })
+        }];
+      }
+    };
+  }
+
+  const RANGE_LABELS = { "1W": "1 周", "1M": "1 月", "3M": "3 月", "6M": "半年", "YTD": "今年以来", "1Y": "1 年", "ALL": "全部" };
+
+  function renderChart() {
+    const accData = PORTFOLIO_DATA.accounts[account];
+    const allItems = [...accData.holdings, ...accData.closedToday];
+    const asset = allItems.find((a) => a.id === symbol);
+    const pal = getPalette();
+
+    $("[data-chart-mode-group]").hidden = Boolean(asset);
+    $("[data-range-group]").hidden = Boolean(asset);
+    $("[data-kline-period-group]").hidden = !asset;
+    $("[data-back]").hidden = !asset;
+    $("[data-tv-legend]").hidden = !asset;
+    $("[data-tv-tooltip]").hidden = true;
+    document.querySelectorAll("[data-rsi-pane]").forEach((el) => { el.hidden = !asset; });
+    chartWrap.classList.toggle("stock-main", Boolean(asset));
+
+    const rawCandles = asset ? PORTFOLIO_DATA.candles[asset.id] : null;
+    const periodData = asset && rawCandles ? buildPeriodBars(rawCandles, klinePeriod) : null;
+    const periodName = klinePeriod === "D" ? "日K" : klinePeriod === "W" ? "周K" : "月K";
+
+    const sigPill = $("[data-signal-pill]");
+    if (asset && periodData) {
+      const lastIdx = periodData.candles.length - 1;
+      const lastRsi = periodData.rsi[lastIdx];
+      const u = periodData.boll.upper[lastIdx];
+      const l = periodData.boll.lower[lastIdx];
+      const lastClose = periodData.candles[lastIdx].close;
+      const bollPos = u !== null && l !== null && u > l ? Math.round(((lastClose - l) / (u - l)) * 100) : null;
+      let label = `RSI ${lastRsi !== null ? lastRsi.toFixed(1) : "—"}${bollPos !== null ? ` · BOLL ${bollPos}%` : ""}`;
+      let cls = "signal-pill";
+      if (lastRsi !== null && lastRsi <= 30) { label = `超卖 · ${label}`; cls += " oversold"; }
+      else if (lastRsi !== null && lastRsi >= 70) { label = `超买 · ${label}`; cls += " overbought"; }
+      sigPill.className = cls;
+      sigPill.textContent = label;
+      sigPill.hidden = false;
+    } else {
+      sigPill.hidden = true;
+    }
+
+    destroyTvChart();
+
+    if (typeof window.LightweightCharts === "undefined") {
+      chartWrap.textContent = "本地图表库未能加载，请重新生成看板。";
+      return;
+    }
+
+    const { createChart, AreaSeries, BaselineSeries, CandlestickSeries, LineSeries, LineStyle, LineType } = window.LightweightCharts;
+
+    const baseChartOpts = (height, showTimeAxis) => ({
+      width: chartWrap.clientWidth || 800,
+      height,
+      layout: {
+        background: { color: pal.panel },
+        textColor: pal.muted,
+        fontFamily: 'Consolas, "SFMono-Regular", Menlo, monospace',
+        fontSize: 11
+      },
+      grid: {
+        vertLines: { color: pal.border, style: LineStyle.Dotted },
+        horzLines: { color: pal.border }
+      },
+      crosshair: {
+        vertLine: { color: pal.muted, width: 1, style: LineStyle.Dashed, labelBackgroundColor: pal.accent },
+        horzLine: { color: pal.muted, width: 1, style: LineStyle.Dashed, labelBackgroundColor: pal.accent }
+      },
+      rightPriceScale: {
+        borderColor: pal.border,
+        minimumWidth: 84,
+        scaleMargins: { top: 0.14, bottom: 0.12 }
+      },
+      timeScale: {
+        borderColor: pal.border,
+        visible: showTimeAxis,
+        timeVisible: false,
+        rightOffset: 6,
+        barSpacing: 8
+      }
+    });
+
+    if (asset && periodData) {
+      const bars = periodData.candles;
+      const barTimes = bars.map((b) => b.time);
+      const barByTime = new Map(bars.map((b) => [b.time, b]));
+      const costText = asset.avgCost > 0 ? ` · 持仓均价 ${usd(asset.avgCost)}` : "";
+
+      $("[data-chart-title]").textContent = `${asset.id} · ${periodName}`;
+      const indicatorCoverage = periodData.boll.middle.at(-1) == null ? " · 历史不足以计算 BOLL" : "";
+      $("[data-chart-detail]").textContent = `现价 ${usd(asset.close)}${costText}${indicatorCoverage}`;
+
+      tvChart = createChart(chartWrap, baseChartOpts(chartWrap.clientHeight || 310, false));
+      tvRsiChart = createChart(rsiWrap, {
+        ...baseChartOpts(rsiWrap.clientHeight || 156, true),
+        grid: { vertLines: { color: pal.border, style: LineStyle.Dotted }, horzLines: { visible: false } },
+        handleScale: {
+          axisPressedMouseMove: { time: true, price: false },
+          axisDoubleClickReset: { time: true, price: false },
+          mouseWheel: true,
+          pinch: true
+        },
+        rightPriceScale: {
+          borderColor: pal.border,
+          minimumWidth: 84,
+          ticksVisible: false,
+          autoScale: true,
+          scaleMargins: { top: 0.08, bottom: 0.08 }
+        }
+      });
+
+      const candleSeries = tvChart.addSeries(CandlestickSeries, {
+        upColor: pal.up, downColor: pal.down,
+        borderUpColor: pal.up, borderDownColor: pal.down,
+        wickUpColor: pal.up, wickDownColor: pal.down
+      });
+      candleSeries.setData(bars);
+
+      if (asset.avgCost > 0) {
+        candleSeries.createPriceLine({
+          price: asset.chartAvgCost,
+          color: pal.amber, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "成本"
+        });
+      }
+
+      const mkLineData = (arr) => barTimes.map((t, i) => (arr[i] !== null ? { time: t, value: arr[i] } : null)).filter(Boolean);
+      const bollUpperSeries = tvChart.addSeries(LineSeries, { color: pal.bollUpper, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+      const bollMidSeries   = tvChart.addSeries(LineSeries, { color: pal.bollMid,   lineWidth: 1.2, priceLineVisible: false, lastValueVisible: false });
+      const bollLowerSeries = tvChart.addSeries(LineSeries, { color: pal.bollLower, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+      bollUpperSeries.setData(mkLineData(periodData.boll.upper));
+      bollMidSeries.setData(mkLineData(periodData.boll.middle));
+      bollLowerSeries.setData(mkLineData(periodData.boll.lower));
+
+      const bsList = getAggregatedBsTrades(accData.bsTrades[asset.id], klinePeriod, periodData.bucketToBarTime);
+      const bsByDate = new Map();
+      bsList.forEach((tr) => {
+        const arr = bsByDate.get(tr.date) || [];
+        arr.push(tr);
+        bsByDate.set(tr.date, arr);
+      });
+      const bsBadgeItems = bsList
+        .map((tr) => {
+          const bar = barByTime.get(tr.date);
+          if (!bar) return null;
+          return {
+            time: tr.date,
+            price: tr.side === "B" ? bar.low : bar.high,
+            position: tr.side === "B" ? "below" : "above",
+            bg: tr.side === "B" ? pal.up : pal.down,
+            fg: tr.side === "B" ? "#ffffff" : "#09090b",
+            text: tr.side
+          };
+        })
+        .filter(Boolean);
+      if (bsBadgeItems.length && typeof candleSeries.attachPrimitive === "function") {
+        candleSeries.attachPrimitive(createBadgeMarkersPrimitive(tvChart, candleSeries, bsBadgeItems, pal.panel));
+      }
+
+      const rsiData = barTimes.map((t, i) => (periodData.rsi[i] !== null ? { time: t, value: periodData.rsi[i] } : {time: t}));
+      const fixedRsiRange = () => ({ priceRange: { minValue: 0, maxValue: 100 } });
+
+      const rsiSeries = tvRsiChart.addSeries(LineSeries, {
+        color: pal.rsi,
+        lineWidth: 1.8,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        priceFormat: {
+          type: "custom",
+          minMove: 0.1,
+          formatter: (p) => {
+            const r = Math.round(p * 10) / 10;
+            if (r === 0 || r === 50 || r === 100 || r === 30 || r === 70) return String(r);
+            if (r === 20 || r === 40 || r === 60 || r === 80) return "";
+            return r.toFixed(1);
+          }
+        },
+        autoscaleInfoProvider: fixedRsiRange
+      });
+      rsiSeries.setData(rsiData);
+
+      if (typeof rsiSeries.attachPrimitive === "function") {
+        rsiSeries.attachPrimitive(createRsiExtremeLinesPrimitive(rsiSeries, pal));
+      }
+
+      rsiSeries.createPriceLine({ price: 100, lineVisible: false, axisLabelVisible: true, axisLabelColor: pal.panel, axisLabelTextColor: pal.muted, title: "" });
+      rsiSeries.createPriceLine({ price: 70, color: pal.isDark ? "rgba(242,54,69,0.85)" : "rgba(220,38,38,0.85)", lineWidth: 2, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "" });
+      rsiSeries.createPriceLine({ price: 50, color: pal.isDark ? "rgba(161,161,170,0.34)" : "rgba(107,114,128,0.38)", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, axisLabelColor: pal.panel, axisLabelTextColor: pal.muted, title: "" });
+      rsiSeries.createPriceLine({ price: 30, color: pal.isDark ? "rgba(77,199,165,0.85)" : "rgba(6,117,78,0.85)", lineWidth: 2, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "" });
+      rsiSeries.createPriceLine({ price: 0, lineVisible: false, axisLabelVisible: true, axisLabelColor: pal.panel, axisLabelTextColor: pal.muted, title: "" });
+
+      const rsiOverbought = tvRsiChart.addSeries(BaselineSeries, {
+        baseValue: { type: "price", price: 70 },
+        topLineColor: pal.up,
+        topFillColor1: pal.isDark ? "rgba(242,54,69,0.30)" : "rgba(220,38,38,0.26)",
+        topFillColor2: pal.isDark ? "rgba(242,54,69,0.14)" : "rgba(220,38,38,0.13)",
+        bottomLineColor: "transparent", bottomFillColor1: "transparent", bottomFillColor2: "transparent",
+        lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+        autoscaleInfoProvider: fixedRsiRange
+      });
+      rsiOverbought.setData(rsiData);
+
+      const rsiOversold = tvRsiChart.addSeries(BaselineSeries, {
+        baseValue: { type: "price", price: 30 },
+        topLineColor: "transparent", topFillColor1: "transparent", topFillColor2: "transparent",
+        bottomLineColor: pal.down,
+        bottomFillColor1: pal.isDark ? "rgba(77,199,165,0.14)" : "rgba(6,117,78,0.13)",
+        bottomFillColor2: pal.isDark ? "rgba(77,199,165,0.30)" : "rgba(6,117,78,0.26)",
+        lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+        autoscaleInfoProvider: fixedRsiRange
+      });
+      rsiOversold.setData(rsiData);
+
+      let syncingRange = false;
+      tvChart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
+        if (syncingRange || !r || !tvRsiChart) return;
+        syncingRange = true;
+        tvRsiChart.timeScale().setVisibleLogicalRange(r);
+        syncingRange = false;
+      });
+      tvRsiChart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
+        if (syncingRange || !r || !tvChart) return;
+        syncingRange = true;
+        tvChart.timeScale().setVisibleLogicalRange(r);
+        syncingRange = false;
+      });
+
+      const defaultSpan = klinePeriod === "D" ? 100 : klinePeriod === "W" ? 80 : bars.length;
+      if (bars.length > defaultSpan) {
+        const initRange = { from: bars.length - defaultSpan, to: bars.length + 4 };
+        tvChart.timeScale().setVisibleLogicalRange(initRange);
+        tvRsiChart.timeScale().setVisibleLogicalRange(initRange);
+      } else {
+        tvChart.timeScale().fitContent();
+        tvRsiChart.timeScale().fitContent();
+      }
+
+      const idxByDate = new Map(barTimes.map((d, i) => [d, i]));
+      const tooltipEl = $("[data-tv-tooltip]");
+
+      const updateStockReadout = (dateIso, pointerPoint = null) => {
+        const idx = idxByDate.get(dateIso) ?? (bars.length - 1);
+        const c = bars[idx];
+        const prevClose = idx > 0 ? bars[idx - 1].close : c.open;
+        const chg = c.close - prevClose;
+        const chgPct = prevClose > 0 ? (chg / prevClose) * 100 : 0;
+        const chgTone = tone(chg);
+        const mid = periodData.boll.middle[idx];
+        const upB = periodData.boll.upper[idx];
+        const loB = periodData.boll.lower[idx];
+        const rVal = periodData.rsi[idx];
+        const dayBs = bsByDate.get(c.time) || [];
+
+        const bollLine = mid !== null
+          ? `<div><span style="color:${pal.muted}">BOLL</span>  <span style="color:${pal.bollUpper}">上 ${upB.toFixed(2)}</span>  <span style="color:${pal.bollMid}">中 ${mid.toFixed(2)}</span>  <span style="color:${pal.bollLower}">下 ${loB.toFixed(2)}</span></div>`
+          : "";
+        $("[data-tv-legend]").innerHTML =
+          `<div><strong>${escapeHtml(asset.id)} ${periodName}</strong> <span class="${chgTone}">${c.close.toFixed(2)} (${signedPct(chgPct)})</span></div>` + bollLine;
+        const rsiToneColor = rVal !== null && rVal >= 70 ? pal.up : rVal !== null && rVal <= 30 ? pal.down : pal.rsi;
+        $("[data-tv-rsi-legend]").innerHTML =
+          `<span style="color:${pal.muted}">RSI(14)</span> <strong style="color:${rsiToneColor}">${rVal !== null ? rVal.toFixed(2) : "—"}</strong>`;
+
+        $("[data-chart-readout]").textContent = `${c.time} · 收 ${usd(c.close)}`;
+        $("[data-chart-event]").textContent = dayBs.length
+          ? dayBs.map((t) => `${t.side === "B" ? "买入" : "卖出"} ${fmtQty(t.qty)} 股 @ ${usd(t.avgPrice)}`).join("；")
+          : "";
+
+        if (pointerPoint && pointerPoint.x >= 0 && pointerPoint.y >= 0 && pointerPoint.x <= chartWrap.clientWidth && pointerPoint.y <= chartWrap.clientHeight) {
+          const rsiBlock = rVal !== null
+            ? `<div class="tv-tt-sep"></div><div class="tv-tt-section">RSI</div><div class="tv-tt-row"><span class="tv-tt-k">RSI(14)</span><span class="tv-tt-v" style="color:${rsiToneColor}">${rVal.toFixed(2)}</span></div>`
+            : "";
+          const bollBlock = mid !== null
+            ? `<div class="tv-tt-sep"></div><div class="tv-tt-section">BOLL(20, 2)</div>` +
+              `<div class="tv-tt-row"><span class="tv-tt-k">上轨</span><span class="tv-tt-v" style="color:${pal.bollUpper}">${usd(upB)}</span></div>` +
+              `<div class="tv-tt-row"><span class="tv-tt-k">中轨</span><span class="tv-tt-v" style="color:${pal.bollMid}">${usd(mid)}</span></div>` +
+              `<div class="tv-tt-row"><span class="tv-tt-k">下轨</span><span class="tv-tt-v" style="color:${pal.bollLower}">${usd(loB)}</span></div>`
+            : "";
+          const bsHtml = dayBs.length
+            ? `<div class="tv-tt-bs">${dayBs.flatMap((t) => t.fills).map((fill) => `${escapeHtml(fill.date)} ${fill.side === "B" ? "买入" : "卖出"} ${fmtQty(fill.qty)} 股 @ ${usd(fill.price)}`).join("<br>")}</div>`
+            : "";
+          tooltipEl.innerHTML =
+            `<div class="tv-tt-date">${c.time} · ${periodName}</div>` +
+            `<div class="tv-tt-row"><span class="tv-tt-k">开盘</span><span class="tv-tt-v ${chgTone}">${usd(c.open)}</span></div>` +
+            `<div class="tv-tt-row"><span class="tv-tt-k">最高</span><span class="tv-tt-v ${chgTone}">${usd(c.high)}</span></div>` +
+            `<div class="tv-tt-row"><span class="tv-tt-k">最低</span><span class="tv-tt-v ${chgTone}">${usd(c.low)}</span></div>` +
+            `<div class="tv-tt-row"><span class="tv-tt-k">收盘</span><span class="tv-tt-v ${chgTone}">${usd(c.close)}</span></div>` +
+            `<div class="tv-tt-row"><span class="tv-tt-k">涨跌</span><span class="tv-tt-v ${chgTone}">${signedUsd(chg)} (${signedPct(chgPct)})</span></div>` +
+            rsiBlock + bollBlock + bsHtml;
+          tooltipEl.hidden = false;
+          const ttW = tooltipEl.offsetWidth || 184;
+          const ttH = tooltipEl.offsetHeight || 210;
+          const leftPos = pointerPoint.x + 18 + ttW > chartWrap.clientWidth - 70
+            ? Math.max(10, pointerPoint.x - ttW - 18)
+            : pointerPoint.x + 18;
+          const topPos = Math.max(40, Math.min(chartWrap.clientHeight - ttH - 8, pointerPoint.y - 20));
+          tooltipEl.style.left = `${leftPos}px`;
+          tooltipEl.style.top = `${topPos}px`;
+        } else {
+          tooltipEl.hidden = true;
+        }
+      };
+
+      let syncingCross = false;
+      tvChart.subscribeCrosshairMove((param) => {
+        if (syncingCross) return;
+        syncingCross = true;
+        if (!param || !param.time || !param.point) {
+          updateStockReadout(barTimes[barTimes.length - 1], null);
+          if (tvRsiChart && typeof tvRsiChart.clearCrosshairPosition === "function") tvRsiChart.clearCrosshairPosition();
+        } else {
+          const tStr = isoTime(param.time);
+          updateStockReadout(tStr, param.point);
+          const idx = idxByDate.get(tStr);
+          if (tvRsiChart && idx !== undefined && periodData.rsi[idx] !== null && typeof tvRsiChart.setCrosshairPosition === "function") {
+            tvRsiChart.setCrosshairPosition(periodData.rsi[idx], tStr, rsiSeries);
+          } else if (tvRsiChart && idx !== undefined) tvRsiChart.clearCrosshairPosition();
+        }
+        syncingCross = false;
+      });
+      tvRsiChart.subscribeCrosshairMove((param) => {
+        if (syncingCross) return;
+        syncingCross = true;
+        if (!param || !param.time || !param.point) {
+          updateStockReadout(barTimes[barTimes.length - 1], null);
+          if (tvChart && typeof tvChart.clearCrosshairPosition === "function") tvChart.clearCrosshairPosition();
+        } else {
+          const tStr = isoTime(param.time);
+          updateStockReadout(tStr, null);
+          const bar = barByTime.get(tStr);
+          if (tvChart && bar && typeof tvChart.setCrosshairPosition === "function") {
+            tvChart.setCrosshairPosition(bar.close, tStr, candleSeries);
+          }
+        }
+        syncingCross = false;
+      });
+
+      updateStockReadout(barTimes[barTimes.length - 1], null);
+
+      const extraEl = $("[data-chart-extra]");
+      if (account === "all" && asset.schwabQty > 0 && asset.ibkrQty > 0) {
+        extraEl.hidden = false;
+        extraEl.textContent = `分仓：嘉信 ${fmtQty(asset.schwabQty)} · 盈透 ${fmtQty(asset.ibkrQty)}`;
+      } else {
+        extraEl.hidden = true;
+      }
+    } else {
+      const s = accData.series;
+      const first = getRangeStartIdx(s.dates, rangeKey);
+      const sliceDays = s.dates.slice(first);
+      const valueSeries = s.values.slice(first);
+      const twrSeries = rebaseTwr(s, first);
+      const isTwr = chartMode === "twr";
+      const segmentCount = new Set(s.twrSegments.slice(first).filter((v) => v != null)).size;
+      const cumNetFlows = [];
+      let runningFlow = 0;
+      for (const fl of (s.extFlows || [])) {
+        runningFlow += fl || 0;
+        cumNetFlows.push(Number(runningFlow.toFixed(2)));
+      }
+      const netFlowSeries = cumNetFlows.slice(first);
+      const endTwr = twrSeries.at(-1);
+      const isPositiveTwr = endTwr != null && endTwr >= 0;
+      const endVal = valueSeries.at(-1);
+      const endFlow = netFlowSeries.at(-1);
+      const valDiff = valueSeries[0] != null && endVal != null ? endVal - valueSeries[0] : null;
+      const isPositiveVal = endVal != null && endFlow != null ? endVal >= endFlow : (valDiff == null || valDiff >= 0);
+      const wfUpLine = pal.isDark ? "#e56b6f" : pal.up;
+      const wfDownLine = pal.down;
+      const lineColor = isTwr
+        ? (endTwr == null ? pal.accent : isPositiveTwr ? pal.up : pal.down)
+        : (isPositiveVal ? wfUpLine : wfDownLine);
+
+      $("[data-chart-title]").textContent = isTwr ? "组合收益率走势 (TWR)" : "组合价值走势";
+      $("[data-chart-detail]").innerHTML = sliceDays.length
+        ? (isTwr
+            ? `${RANGE_LABELS[rangeKey]} (${sliceDays[0]} ~ ${sliceDays[sliceDays.length - 1]}) <span class="${tone(endTwr)}">${signedPct(endTwr)}</span>${segmentCount > 1 ? ` · 最后一段（共 ${segmentCount} 段）` : ""}`
+            : `${RANGE_LABELS[rangeKey]} (${sliceDays[0]} ~ ${sliceDays[sliceDays.length - 1]}) <span class="${tone(valDiff)}">${signedUsd(valDiff)}</span>`)
+        : "";
+
+      tvChart = createChart(chartWrap, {
+        ...baseChartOpts(chartWrap.clientHeight || 360, true),
+        timeScale: {
+          borderColor: pal.border,
+          visible: true,
+          timeVisible: false,
+          rightOffset: 0,
+          fixLeftEdge: true,
+          fixRightEdge: true
+        }
+      });
+
+      const areaSeries = tvChart.addSeries(AreaSeries, {
+        lineColor,
+        lineWidth: 2,
+        lineType: LineType ? LineType.Curved : 2,
+        topColor: isTwr
+          ? (endTwr == null ? (pal.isDark ? "rgba(244,244,245,0.18)" : "rgba(24,24,27,0.12)") : isPositiveTwr ? (pal.isDark ? "rgba(242,54,69,0.26)" : "rgba(220,38,38,0.16)") : (pal.isDark ? "rgba(77,199,165,0.26)" : "rgba(6,117,78,0.16)"))
+          : (isPositiveVal
+              ? (pal.isDark ? "rgba(229,107,111,0.22)" : "rgba(220,38,38,0.14)")
+              : (pal.isDark ? "rgba(77,199,165,0.20)" : "rgba(6,117,78,0.14)")),
+        bottomColor: isTwr
+          ? "rgba(0,0,0,0)"
+          : (isPositiveVal
+              ? (pal.isDark ? "rgba(229,107,111,0.02)" : "rgba(220,38,38,0.01)")
+              : (pal.isDark ? "rgba(77,199,165,0.02)" : "rgba(6,117,78,0.01)")),
+        priceFormat: isTwr
+          ? { type: "custom", minMove: 0.01, formatter: formatReturnValue, tickmarksFormatter: formatReturnTicks }
+          : { type: "custom", formatter: (p) => `$${Math.round(p).toLocaleString("en-US")}` }
+      });
+
+      areaSeries.setData(sliceDays.map((time, i) => {
+        const value = (isTwr ? twrSeries : valueSeries)[i];
+        return value == null ? {time} : {time, value};
+      }));
+
+      if (isTwr) {
+        areaSeries.createPriceLine({ price: 0, color: pal.faint, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
+      } else if (netFlowSeries.length === sliceDays.length) {
+        const netFlowLine = tvChart.addSeries(LineSeries, {
+          color: pal.isDark ? "rgba(212,212,216,0.45)" : "rgba(107,114,128,0.55)",
+          lineWidth: 1.2,
+          lineStyle: LineStyle.Dashed,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+          priceFormat: { type: "custom", formatter: (p) => `$${Math.round(p).toLocaleString("en-US")}` }
+        });
+        netFlowLine.setData(sliceDays.map((time, i) => ({ time, value: netFlowSeries[i] })));
+      }
+
+      const eventBadges = [];
+      sliceDays.forEach((t, i) => {
+        const ev = s.events[t];
+        const price = (isTwr ? twrSeries : valueSeries)[i];
+        if (!ev || price == null) return;
+        eventBadges.push({
+          time: t,
+          price,
+          position: "above",
+          bg: pal.amber,
+          fg: "#09090b",
+          text: ev.includes("入金") ? "入金" : ev.includes("出金") ? "出金" : "转仓"
+        });
+      });
+      if (eventBadges.length && typeof areaSeries.attachPrimitive === "function") {
+        areaSeries.attachPrimitive(createBadgeMarkersPrimitive(tvChart, areaSeries, eventBadges, pal.panel));
+      }
+
+      tvChart.timeScale().fitContent();
+
+      const idxInSlice = new Map(sliceDays.map((d, i) => [d, i]));
+      const updatePortReadout = (dateIso) => {
+        const i = idxInSlice.get(dateIso) ?? (sliceDays.length - 1);
+        if (i < 0) return;
+        const pctDay = twrSeries[i];
+        const vDay = valueSeries[i];
+        const fDay = netFlowSeries[i];
+        $("[data-chart-readout]").innerHTML = isTwr
+          ? `${sliceDays[i]} 收盘 · ${segmentCount > 1 ? "分段" : "区间"}收益 <strong class="${tone(pctDay)}">${signedPct(pctDay)}</strong> · 总价值 <strong>${vDay == null ? "—" : usd(vDay)}</strong>`
+          : `${sliceDays[i]} 收盘 · 总价值 <strong>${vDay == null ? "—" : usd(vDay)}</strong> · 净存入 <strong>${fDay == null ? "—" : usd(fDay)}</strong> · ${segmentCount > 1 ? "分段" : "区间"}收益 <strong class="${tone(pctDay)}">${signedPct(pctDay)}</strong>`;
+        $("[data-chart-event]").textContent = s.events[sliceDays[i]] || "";
+      };
+      updatePortReadout(sliceDays[sliceDays.length - 1]);
+      tvChart.subscribeCrosshairMove((param) => {
+        updatePortReadout(param && param.time ? isoTime(param.time) : sliceDays[sliceDays.length - 1]);
+      });
+      $("[data-chart-extra]").hidden = true;
+    }
+
+    tvResizeObserver = new ResizeObserver(() => {
+      if (tvChart && chartWrap.clientWidth > 0) tvChart.applyOptions({ width: chartWrap.clientWidth, height: chartWrap.clientHeight });
+      if (tvRsiChart && rsiWrap.clientWidth > 0) tvRsiChart.applyOptions({ width: rsiWrap.clientWidth, height: rsiWrap.clientHeight });
+    });
+    tvResizeObserver.observe(chartWrap);
+  }
+
+  function render(updateChart = true) {
+    const accData = PORTFOLIO_DATA.accounts[account];
+    const dir = sortDir === "desc" ? -1 : 1;
+    const held = [...accData.holdings].sort((a, b) => {
+      const metric = (item) => {
+        if (sortBy === "pnl") return item.dayGain ?? -Infinity;
+        if (sortBy === "unrealized") return item.unrealized;
+        if (sortBy === "actDiv") return item.lastDiv?.gross ?? -1;
+        return item.mv;
+      };
+      const va = metric(a), vb = metric(b);
+      if (va === vb || Math.abs(va - vb) < 1e-6) return a.id.localeCompare(b.id);
+      return (va - vb) * dir;
+    });
+    const closedToday = accData.closedToday;
+
+    const ledger = PORTFOLIO_DATA.ledgerByBroker;
+    const brokers = account === "all" ? ["charles_schwab", "ibkr"] : [account === "schwab" ? "charles_schwab" : "ibkr"];
+    const coverage = brokers.map((broker) => {
+      const label = broker === "ibkr" ? "盈透" : "嘉信";
+      const entry = ledger[broker];
+      return `${label}报表 ${entry.coverageEnd || "未知"} · 最近流水 ${entry.lastActivity || "无"}`;
+    });
+    $("[data-market-meta]").title = [
+      `行情更新 ${PORTFOLIO_DATA.fetchedAt || "未知"}`, ...coverage, ...PORTFOLIO_DATA.qualityFlags,
+    ].join("\n");
+    $("[data-ledger-status]").textContent = `${coverage.join(" / ")}${accData.pendingEvents ? ` · 待纳入 ${accData.pendingEvents} 条` : ""}`;
+    $("[data-holding-count]").textContent = `${held.length} 只持仓`;
+    $("[data-value]").textContent = usd(accData.totalValue);
+    $("[data-sec-mv]").textContent = usd(accData.secTotal);
+    $("[data-sec-pct]").textContent = pct(accData.secPct);
+    $("[data-cash-pct]").textContent = pct(accData.cashWeight);
+    $("[data-cash-usd]").textContent = usd(accData.cashUsdEquiv);
+
+    const cashLines = CCY_ORDER
+      .filter((ccy) => Math.abs(accData.cashBalances[ccy] || 0) > 1e-6)
+      .map((ccy) => `<span class="cash-ccy">${ccy}</span><span class="cash-amt">${fmtCcy(ccy, accData.cashBalances[ccy])}</span>`);
+    $("[data-cash-lines]").innerHTML = cashLines.length ? cashLines.join("") : '<span class="split-pct">—</span>';
+
+    const unEl = $("[data-unrealized]");
+    unEl.textContent = signedUsd(accData.unrealized);
+    unEl.className = `kpi-val ${tone(accData.unrealized)}`;
+    const unPctEl = $("[data-unrealized-pct]");
+    unPctEl.textContent = accData.unrealizedPct === null ? "—" : signedPct(accData.unrealizedPct);
+    unPctEl.className = `kpi-badge ${tone(accData.unrealized)}`;
+
+    $("[data-lastday-summary]").innerHTML =
+      `<span class="${tone(accData.dayPnl)}">${signedUsd(accData.dayPnl)} (${accData.dayPnlPct === null ? "—" : signedPct(accData.dayPnlPct)})</span>`;
+    $("[data-lastday-summary]").title = accData.dayPnl == null ? "日盈亏需要上一会话的完整估值" : "";
+
+    const trEl = $("[data-total-return]");
+    trEl.textContent = signedUsd(accData.totalReturn);
+    trEl.className = `kpi-val ${tone(accData.totalReturn)}`;
+    trEl.title = `累计净投入 ${usd(accData.netFlows)} · 汇兑及外币估值 ${signedUsd(accData.fxPnl)}`;
+    const trPctEl = $("[data-total-return-pct]");
+    trPctEl.textContent = accData.totalReturnPct === null ? "—" : signedPct(accData.totalReturnPct);
+    trPctEl.className = `kpi-badge ${tone(accData.totalReturn)}`;
+
+    $("[data-realized]").innerHTML =
+      `<span class="${tone(accData.realizedGain)}">${signedUsd(accData.realizedGain)} (${accData.realizedPct === null ? "—" : signedPct(accData.realizedPct)})</span>`;
+    $("[data-total-div]").innerHTML = `<span class="${tone(accData.totalDivNet)}">${signedUsd(accData.totalDivNet)}</span>`;
+
+    ["pnl", "unrealized", "actDiv", "weight", "value"].forEach((key) => {
+      const th = $(`th[data-sort="${key}"]`);
+      const arrow = $(`[data-arrow="${key}"]`);
+      const active = sortBy === key;
+      th.classList.toggle("active", active);
+      arrow.textContent = active ? (sortDir === "desc" ? "↓" : "↑") : "";
+    });
+
+    const rowHtml = (a) => {
+      const isClosed = a.isClosed;
+      const isSelected = symbol === a.id;
+      const tags = [];
+      if (isClosed) tags.push('<span class="tag tag-closed">清仓</span>');
+      else {
+        if (a.boughtToday) tags.push('<span class="tag tag-buy">买</span>');
+        if (a.soldToday) tags.push('<span class="tag tag-sell">卖</span>');
+      }
+      if (a.divToday) tags.push('<span class="tag tag-div">派息</span>');
+
+      const act = a.lastDiv;
+      const divTip = [
+        ...(act?.date ? [`最近发放 ${act.date}`, `已匹配扣税 ${usd(act.tax)}`, act.entitledQty == null ? "尚未核实权益股数" : `权益 ${fmtQty(act.entitledQty)} 股`] : []),
+        ...(act?.sampleCount ? [`自 ${act.yieldCoverageStart} 起取 ${act.monthCount} 个月，含 ${act.sampleCount} 笔派息`, "月均每股派息 ÷ 当前收盘价"] : []),
+      ].join(" · ");
+      const hasDivDisplay = Boolean(act && (act.gross != null || act.monthlyGrossYield != null));
+      const receivedText = act?.gross != null ? `${usd(act.gross)}<span class="div-sep">/</span><span class="up">${usd(act.net)}</span>` : "—";
+      const yieldText = act?.monthlyGrossYield != null ? `${pct(act.monthlyGrossYield, 2)}<span class="div-sep">/</span>${pct(act.monthlyNetYield, 2)}` : "—";
+
+      return `
+        <tr class="clickable ${isClosed ? "closed-row" : ""} ${isSelected ? "selected" : ""}" data-row-symbol="${escapeHtml(a.id)}" tabindex="0" role="button" aria-pressed="${isSelected}">
+          <td><div class="ticker-cell"><button type="button" class="ticker-btn" tabindex="-1">${escapeHtml(a.id)}</button>${tags.join("")}</div></td>
+          <td class="${isClosed ? "muted-cell" : "strong-cell"}">${fmtQty(a.qty)}</td>
+          <td><div class="cell-stack"><span class="cell-primary">${usd(a.close)}</span><span class="cell-secondary">${isClosed ? "—" : usd(a.avgCost)}</span></div></td>
+          <td><div class="cell-stack"><span class="cell-primary ${tone(a.dayGain)}">${signedUsd(a.dayGain)}</span><span class="cell-secondary ${tone(a.dayGain)}">${a.dayPct === null ? "—" : signedPct(a.dayPct)}</span></div></td>
+          <td>${isClosed ? '<span class="muted-cell">—</span>' : `<div class="cell-stack"><span class="cell-primary ${tone(a.unrealized)}">${signedUsd(a.unrealized)}</span><span class="cell-secondary ${tone(a.unrealized)}">${a.unrealizedPct === null ? "—" : signedPct(a.unrealizedPct)}</span></div>`}</td>
+          <td title="${escapeHtml(divTip)}">${hasDivDisplay ? `<div class="cell-stack"><span class="cell-primary">${receivedText}</span><span class="cell-secondary">${yieldText}</span></div>` : '<span class="muted-cell">—</span>'}</td>
+          <td class="${isClosed ? "muted-cell" : ""}">${isClosed ? "—" : pct(a.weight)}</td>
+          <td class="${isClosed ? "muted-cell" : "strong-cell"}">${isClosed ? "—" : usd(a.mv)}</td>
+        </tr>`;
+    };
+
+    const bodyParts = held.map(rowHtml);
+    const hasAdj = closedToday.length || Math.abs(accData.lastDayDivNet) > 1e-6 || accData.lastDayCashFees.length;
+    if (hasAdj) {
+      bodyParts.push('<tr class="section-divider"><td colspan="8">当日清仓与现金收益对账项</td></tr>');
+      closedToday.forEach((a) => bodyParts.push(rowHtml(a)));
+      if (Math.abs(accData.lastDayDivNet) > 1e-6) {
+        bodyParts.push(`
+          <tr class="adj-row">
+            <td><span class="strong-cell">当日分红净额</span><span class="adj-sub">税前 ${usd(accData.lastDayDivGross)} · 扣税 -${usd(accData.lastDayDivTax)}</span></td>
+            <td class="muted-cell">—</td><td class="muted-cell">—</td>
+            <td><div class="cell-stack"><span class="cell-primary ${tone(accData.lastDayDivNet)}">${signedUsd(accData.lastDayDivNet)}</span><span class="cell-secondary">—</span></div></td>
+            <td class="muted-cell">—</td><td class="muted-cell">—</td><td class="muted-cell">—</td><td class="muted-cell">—</td>
+          </tr>`);
+      }
+      accData.lastDayCashFees.forEach((f) => {
+        bodyParts.push(`
+          <tr class="adj-row">
+            <td><span class="strong-cell">现金调整</span><span class="adj-sub">${escapeHtml(f.label)}</span></td>
+            <td class="muted-cell">—</td><td class="muted-cell">—</td>
+            <td><div class="cell-stack"><span class="cell-primary ${tone(f.amount)}">${signedUsd(f.amount)}</span><span class="cell-secondary">—</span></div></td>
+            <td class="muted-cell">—</td><td class="muted-cell">—</td><td class="muted-cell">—</td><td class="muted-cell">—</td>
+          </tr>`);
+      });
+    }
+    $("[data-tbody]").innerHTML = bodyParts.join("");
+
+    let divGrossSum = 0, divNetSum = 0, monthlyGrossWeighted = 0, monthlyNetWeighted = 0, grossCovered = 0, netCovered = 0;
+    held.forEach((a) => {
+      if (a.lastDiv) {
+        divGrossSum += a.lastDiv.gross ?? 0;
+        divNetSum += a.lastDiv.net ?? 0;
+        if (a.lastDiv.monthlyGrossYield != null) {
+          monthlyGrossWeighted += a.mv * a.lastDiv.monthlyGrossYield;
+          grossCovered += a.mv;
+        }
+        if (a.lastDiv.monthlyNetYield != null) {
+          monthlyNetWeighted += a.mv * a.lastDiv.monthlyNetYield;
+          netCovered += a.mv;
+        }
+      }
+    });
+    const yieldText = `${pct(grossCovered ? monthlyGrossWeighted / grossCovered : null, 2)}<span class="div-sep">/</span>${pct(netCovered ? monthlyNetWeighted / netCovered : null, 2)}`;
+    const yieldCoverage = (v) => pct(accData.secTotal > 0 ? v / accData.secTotal * 100 : null);
+
+    $("[data-tfoot]").innerHTML = `
+      <tr>
+        <td>合计</td><td>—</td><td class="muted-cell">—</td>
+        <td><div class="cell-stack"><span class="cell-primary ${tone(accData.dayPnl)}">${signedUsd(accData.dayPnl)}</span><span class="cell-secondary ${tone(accData.dayPnl)}">${accData.dayPnlPct === null ? "—" : signedPct(accData.dayPnlPct)}</span></div></td>
+        <td><div class="cell-stack"><span class="cell-primary ${tone(accData.unrealized)}">${signedUsd(accData.unrealized)}</span><span class="cell-secondary ${tone(accData.unrealized)}">${accData.unrealizedPct === null ? "—" : signedPct(accData.unrealizedPct)}</span></div></td>
+        <td><div class="cell-stack" title="最近一期实际到账合计（税前 / 税后） · 月股息率按证券市值加权，覆盖税前 ${yieldCoverage(grossCovered)} / 税后 ${yieldCoverage(netCovered)}"><span class="cell-primary">${usd(divGrossSum)}<span class="div-sep">/</span>${usd(divNetSum)}</span><span class="cell-secondary">${yieldText}</span></div></td>
+        <td>${pct(accData.secPct)}</td>
+        <td>${usd(accData.secTotal)}</td>
+      </tr>`;
+
+    if (updateChart) renderChart();
+  }
+
+  const selectSymbol = (nextSym) => {
+    const turningOn = symbol !== nextSym;
+    symbol = turningOn ? nextSym : "";
+    render();
+    if (turningOn) {
+      const chartRect = $("#chart-card").getBoundingClientRect();
+      if (chartRect.top < 54 || chartRect.bottom < 160) {
+        $("#chart-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
+
+  document.addEventListener("click", (e) => {
+    const themeBtn = e.target.closest("#theme-btn");
+    if (themeBtn) {
+      const next = html.dataset.theme === "dark" ? "light" : "dark";
+      html.dataset.theme = next;
+      themeBtn.textContent = next === "dark" ? "切换浅色" : "切换深色";
+      try { localStorage.setItem("relife_portfolio_theme", next); } catch {}
+      renderChart();
+      return;
+    }
+    const accBtn = e.target.closest("[data-account]");
+    if (accBtn) {
+      account = accBtn.dataset.account;
+      document.querySelectorAll("[data-account]").forEach((b) => b.setAttribute("aria-pressed", String(b === accBtn)));
+      const accData = PORTFOLIO_DATA.accounts[account];
+      if (symbol && !accData.holdings.some((a) => a.id === symbol) && !accData.closedToday.some((a) => a.id === symbol)) symbol = "";
+      render();
+      return;
+    }
+    const modeBtn = e.target.closest("[data-chart-mode]");
+    if (modeBtn) {
+      chartMode = modeBtn.dataset.chartMode;
+      document.querySelectorAll("[data-chart-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b === modeBtn)));
+      renderChart();
+      return;
+    }
+    const klineBtn = e.target.closest("[data-kline-period]");
+    if (klineBtn) {
+      klinePeriod = klineBtn.dataset.klinePeriod;
+      document.querySelectorAll("[data-kline-period]").forEach((b) => b.setAttribute("aria-pressed", String(b === klineBtn)));
+      renderChart();
+      return;
+    }
+    const rangeBtn = e.target.closest("[data-range]");
+    if (rangeBtn) {
+      rangeKey = rangeBtn.dataset.range;
+      document.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b === rangeBtn)));
+      renderChart();
+      return;
+    }
+    const sortTh = e.target.closest("th[data-sort]");
+    if (sortTh) {
+      const key = sortTh.dataset.sort;
+      if (sortBy === key) sortDir = sortDir === "desc" ? "asc" : "desc";
+      else { sortBy = key; sortDir = "desc"; }
+      render(false);
+      return;
+    }
+    if (e.target.closest("[data-back]")) { symbol = ""; render(); return; }
+    const row = e.target.closest("tr[data-row-symbol]");
+    if (row) selectSymbol(row.dataset.rowSymbol);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const row = e.target.closest("tr[data-row-symbol]");
+    if (!row) return;
+    e.preventDefault();
+    selectSymbol(row.dataset.rowSymbol);
+  });
+
+  try {
+    const saved = localStorage.getItem("relife_portfolio_theme");
+    if (saved === "light" || saved === "dark") {
+      html.dataset.theme = saved;
+      $("#theme-btn").textContent = saved === "dark" ? "切换浅色" : "切换深色";
+    }
+  } catch {}
+
+  render();
+})();

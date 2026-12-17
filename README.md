@@ -125,6 +125,25 @@ Wealthfolio 3.x 无 10 个标的限制且单账户原生支持多币种现金池
 
 将该次兼容全量在 TV 中替换导入，再上传后续新轮次增量。轮次区分可防止相同日期的增量文件混入较早导入起点的记录。默认兼容模式关闭时，完整组合继续使用原有增量文件名。
 
+## 本地持仓看板与 GitHub Pages 自动发布
+
+交易流水仍由 `scripts/tradingview_sync.py` 更新。可以单独运行 `scripts/portfolio_refresh.py` 更新最近一个已收盘美东交易日的行情并生成 `portfolio/index.html`。用浏览器打开该文件即可查看合并、嘉信和盈透视角，页面内置图表依赖。`--no-fetch --dry-run` 用现有行情校验账本、估值及渲染。
+
+出入金按对应流水汇率记入美元净投入，换汇使用实际原币和到账金额。外币余额仍按原币保存，按估值日或之前最近的账本汇率折算。`--cnh-rate` 和 `--hkd-rate` 仅覆盖最终估值日。月股息率使用最多 12 个月的每股月均派息和当前收盘价计算，单月已有数据即可展示。税后率依据可归属的实际扣税。
+
+```bash
+PY=/home/relife/miniforge3/envs/istorm_rag_gpu/bin/python
+"$PY" scripts/portfolio_refresh.py
+"$PY" scripts/portfolio_refresh.py --no-fetch --dry-run
+```
+
+将仓库 **Settings → Pages → Source** 设为 **GitHub Actions** 后，工作流 `.github/workflows/refresh-portfolio.yml`（**Actions → 刷新持仓看板**）会基于仓库内的 `data/state/sync_state.json` 拉取最新美股收盘行情，同时发布[完整持仓看板](https://spark-lens.github.io/Relife/portfolio/)与[分红页](https://spark-lens.github.io/Relife/dividends/)（访问仓库根路径自动跳转至完整持仓看板）：
+
+- **定时自动刷新**：周一至周五美股收盘后（UTC 22:30 / 北京时间次日 06:30）自动拉取最新收盘价并重算发布，即使数日或一周无交易也能保持最新标的价格。
+- **推送与手动触发**：推送更新的 `data/state/sync_state.json` 或 `dividends/index.html` 时自动触发，也可随时在 Actions 页面手动点击 **Run workflow** 立即刷新。行情拉取失败时中止本次部署，线上保留最近成功发布的版本。交易日历当前覆盖 2021–2028 年。
+
+实施范围见 [持仓看板计划](docs/plans/portfolio-refresh-plan.md)，恢复步骤见 [备份与回退](docs/plans/portfolio-rollback.md)。
+
 ## 数据目录
 
 | 路径 | 用途 |

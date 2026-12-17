@@ -273,6 +273,48 @@ class WealthfolioIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
+    def test_schwab_qualified_dividend_exports_to_both_platforms(self):
+        report = self.root / "data/transactions/charles_schwab/Individual_XXX_Transactions_20261124-100000.csv"
+        write_csv(
+            report,
+            SYNC.SCHWAB_HEADERS,
+            [schwab_row("11/24/2026", "Qualified Dividend", "SPYI", "SPYI", "", "", "", "$8.77")],
+        )
+
+        self.run_sync()
+
+        tv_full = self.root / "data/tradingview/full/tradingview_full_latest_2026-11-24.csv"
+        tv_rows = SYNC.read_csv_rows(tv_full, SYNC.TV_HEADERS, "TradingView")
+        dividends = [row for row in tv_rows if row["Side"] == "Dividend"]
+        self.assertEqual(
+            [(row["Symbol"], row["Qty"], row["Closing Time"][:10]) for row in dividends],
+            [("CBOE:SPYI", "8.77", "2026-11-24")],
+        )
+
+        wf_full = self.root / "data/wealthfolio/full/wealthfolio_charles_schwab_full_latest_2026-11-24.csv"
+        wf_rows = WF.read_wf_csv_rows(wf_full)
+        dividends = [row for row in wf_rows if row["activityType"] == "DIVIDEND"]
+        self.assertEqual(
+            [(row["symbol"], row["amount"], row["date"][:10]) for row in dividends],
+            [("SPYI", "8.77", "2026-11-24")],
+        )
+
+    def test_skip_full_maintenance_keeps_exported_event_baseline(self):
+        self.run_sync()
+        path = self.root / "data/state/sync_state.json"
+        before = path.read_bytes()
+        state = json.loads(before)
+        snapshot = state["wealthfolio_portfolio_events"]
+        self.assertEqual(snapshot["rows_fingerprint"], WF.fingerprint(state["wealthfolio_exported_rows"]))
+        report = self.root / "data/transactions/charles_schwab/Individual_XXX_Transactions_20261124-100000.csv"
+        write_csv(report, SYNC.SCHWAB_HEADERS,
+                  [schwab_row("11/24/2026", "Buy", "SPYI", "SPYI", "1", "$51.00", "", "-$51.00")])
+        self.run_sync("--skip-full-maintenance")
+        self.assertEqual(path.read_bytes(), before)
+        self.run_sync()
+        updated = json.loads(path.read_bytes())
+        self.assertNotEqual(snapshot, updated["wealthfolio_portfolio_events"])
+
     def test_dry_run_full_repeat_increment_and_replace_lifecycle(self):
         wf_dir = self.root / "data/wealthfolio"
         # 1. Dry-run writes nothing

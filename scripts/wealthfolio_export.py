@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 import re
@@ -30,7 +31,7 @@ WF_HEADERS = [
 DEFAULT_WF_SYMBOL_OVERRIDES = {"BRKB": "BRK-B"}
 WF_FULL_LATEST_PATTERN = re.compile(r"^wealthfolio_([a-z0-9_]+)_full_latest_(\d{4}-\d{2}-\d{2})\.csv$")
 BROKER_LABELS = {"charles_schwab": "嘉信", "ibkr": "盈透"}
-DIVIDEND_ACTIONS = {"Cash Dividend", "Non-Qualified Div", "NRA Tax Adj", "Dividend"}
+DIVIDEND_ACTIONS = {"Cash Dividend", "Qualified Dividend", "Non-Qualified Div", "NRA Tax Adj", "Dividend"}
 RATE_QUANT = Decimal("0.00000001")
 
 
@@ -273,6 +274,10 @@ def resolve_transfers_with_fifo_cost(
             results_by_index[idx] = {
                 **payload,
                 "effective_date": event_date.isoformat(),
+                "transfer_lots": [
+                    {"quantity": normalize_number(str(qty)), "unitCost": normalize_number(str(cost))}
+                    for qty, cost in moved_lots
+                ],
                 "unit_cost": normalize_number(str(avg_unit)),
                 "total_cost": normalize_number(str(total_norm)),
             }
@@ -542,6 +547,42 @@ def _assign_unique_timestamps(rows: list[dict[str, str]]) -> list[dict[str, str]
     return sort_wf_rows_desc(assigned)
 
 
+def fingerprint(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def portfolio_event_snapshot(
+    exported_rows: dict[str, list[dict[str, str]]],
+    event_rows: list[tuple[str, dict[str, str]]],
+    resolved_transfers: list[dict[str, Any]],
+) -> dict[str, Any]:
+    # Stable sort preserves the same input order as resolve_transfers_with_fifo_cost.
+    # Transfer rows arrive in adjacent OUT/IN pairs, in the resolver's input order.
+    events: dict[str, list[dict[str, Any]]] = {broker: [] for broker in exported_rows}
+    occurrences: Counter[str] = Counter()
+    timeline = []
+    transfers = iter(resolved_transfers)
+    for broker, row in event_rows:
+        key = fingerprint((broker, row))
+        occurrences[key] += 1
+        event_id = f"{key}:{occurrences[key]}"
+        event = {**row, "broker": broker, "event_id": event_id}
+        activity = row["activityType"]
+        rank = {"BUY": 0, "SELL": 2}.get(activity, 3)
+        if row["symbol"] and activity in {"TRANSFER_OUT", "TRANSFER_IN"}:
+            rank = 1
+            if activity == "TRANSFER_OUT":
+                transfer = next(transfers)
+                transfer_id = event_id
+            event.update(transfer_id=transfer_id, transfer_lots=transfer["transfer_lots"])
+        timeline.append((row["date"][:10], rank, event))
+    for sequence, (_, _, event) in enumerate(sorted(timeline, key=lambda item: item[:2])):
+        event["sequence"] = sequence
+        events[event["broker"]].append(event)
+    return {"schema_version": 1, "rows_fingerprint": fingerprint(exported_rows),
+            "events_fingerprint": fingerprint(events), "events": events}
+
+
 def build_wealthfolio_projections(
     records: list[dict[str, Any]],
     seed_transactions: list[dict[str, Any]],
@@ -567,6 +608,7 @@ def build_wealthfolio_projections(
     # Fallback USD funding grouping only for dates not covered by ibkr_cash_events.
     fallback_ibkr_funding: dict[tuple[str, str], Decimal] = defaultdict(Decimal)
 
+    event_rows = []
     for tx in all_txs:
         broker = tx["broker"]
         if broker not in by_broker_rows:
@@ -579,7 +621,12 @@ def build_wealthfolio_projections(
         if broker == "ibkr" and _date_in_multiccy(tx["trade_date"]) and action in {"Deposit", "Withdrawal"}:
             # Handled with full multi-currency fidelity by ibkr_cash_events below.
             continue
-        by_broker_rows[broker].extend(_project_trade_or_cash_tx(tx, symbol_overrides))
+        projected = _project_trade_or_cash_tx(tx, symbol_overrides)
+        by_broker_rows[broker].extend(projected)
+        event_rows.extend((broker, row) for row in projected)
+
+    # Additional FX and funding rows below belong exclusively to IBKR.
+    ibkr_start = len(by_broker_rows["ibkr"])
 
     if ibkr_has_multiccy_events:
         fx_groups: dict[tuple[str, str, str], dict[str, Decimal]] = {}
@@ -690,6 +737,8 @@ def build_wealthfolio_projections(
             )
         )
 
+    # The CSV later merges fills and invents timestamps. Keep source order for FIFO.
+    event_rows.extend(("ibkr", row) for row in by_broker_rows["ibkr"][ibkr_start:])
     for transfer in resolved_transfers:
         from_broker = transfer["from_broker"]
         to_broker = transfer["to_broker"]
@@ -698,41 +747,22 @@ def build_wealthfolio_projections(
         qty = transfer["quantity"]
         unit_cost = transfer["unit_cost"]
         total_cost = transfer["total_cost"]
-        if from_broker in by_broker_rows:
-            by_broker_rows[from_broker].append(
-                wf_row(
-                    trade_date=eff_date,
-                    symbol=symbol,
-                    instrument_type="EQUITY",
-                    quantity=qty,
-                    activity_type="TRANSFER_OUT",
-                    unit_price=unit_cost,
-                    currency="USD",
-                    fee="0",
-                    tax="0",
-                    amount=total_cost,
-                    comment=f"转出至{BROKER_LABELS.get(to_broker, to_broker)}（FIFO成本）",
-                )
+        if from_broker not in by_broker_rows or to_broker not in by_broker_rows or from_broker == to_broker:
+            raise ValueError(f"{from_broker} → {to_broker} {symbol} {eff_date} 证券转仓券商无效")
+        for broker, activity, comment in (
+            (from_broker, "TRANSFER_OUT", f"转出至{BROKER_LABELS[to_broker]}（FIFO成本）"),
+            (to_broker, "TRANSFER_IN", f"{BROKER_LABELS[from_broker]}转入（原成本）"),
+        ):
+            row = wf_row(
+                trade_date=eff_date, symbol=symbol, instrument_type="EQUITY", quantity=qty,
+                activity_type=activity, unit_price=unit_cost, currency="USD", amount=total_cost, comment=comment,
             )
-        if to_broker in by_broker_rows:
-            by_broker_rows[to_broker].append(
-                wf_row(
-                    trade_date=eff_date,
-                    symbol=symbol,
-                    instrument_type="EQUITY",
-                    quantity=qty,
-                    activity_type="TRANSFER_IN",
-                    unit_price=unit_cost,
-                    currency="USD",
-                    fee="0",
-                    tax="0",
-                    amount=total_cost,
-                    comment=f"{BROKER_LABELS.get(from_broker, from_broker)}转入（原成本）",
-                )
-            )
+            by_broker_rows[broker].append(row)
+            event_rows.append((broker, row))
 
     final_rows = {broker: _assign_unique_timestamps(rows) for broker, rows in by_broker_rows.items()}
     meta = {
+        "portfolio_events": portfolio_event_snapshot(final_rows, event_rows, resolved_transfers),
         "resolved_transfers": resolved_transfers,
         "ibkr_multiccy": ibkr_has_multiccy_events,
     }

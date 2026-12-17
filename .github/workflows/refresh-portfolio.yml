@@ -1,0 +1,81 @@
+name: 刷新持仓看板
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 美股周一至周五收盘后（美东 16:00 对应 UTC 20:00/21:00），UTC 22:30（北京时间次日 06:30）自动刷新
+    - cron: '30 22 * * 1-5'
+  push:
+    branches: [main]
+    paths:
+      - data/state/sync_state.json
+      - dividends/index.html
+      - portfolio/template.html
+      - portfolio/portfolio.css
+      - portfolio/portfolio.js
+      - portfolio/vendor/lightweight-charts.standalone.production.js
+      - scripts/portfolio_refresh.py
+      - scripts/portfolio_accounting.py
+      - scripts/portfolio_ledger.py
+      - scripts/portfolio_market.py
+      - scripts/wealthfolio_export.py
+      - scripts/tradingview_sync.py
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Spark-lens/Relife' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/state/sync_state.json
+            /data/templates/wealthfolio/symbol_map.json
+            /dividends/index.html
+            /portfolio/template.html
+            /portfolio/portfolio.css
+            /portfolio/portfolio.js
+            /portfolio/vendor/lightweight-charts.standalone.production.js
+            /scripts/portfolio_refresh.py
+            /scripts/portfolio_accounting.py
+            /scripts/portfolio_ledger.py
+            /scripts/portfolio_market.py
+            /scripts/tradingview_sync.py
+            /scripts/wealthfolio_export.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: 拉取最新收盘行情并生成完整持仓看板与分红页
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/portfolio" "$RUNNER_TEMP/site/dividends"
+          python -B scripts/portfolio_refresh.py --output "$RUNNER_TEMP/site/portfolio/index.html"
+          cp dividends/index.html "$RUNNER_TEMP/site/dividends/index.html"
+          printf '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./portfolio/"><title>Relife · 持仓</title><a href="./portfolio/">前往持仓</a></html>\n' > "$RUNNER_TEMP/site/index.html"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

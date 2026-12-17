@@ -17528,6 +17528,2207 @@
         }
       ],
       "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261210-043444.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261210-043444.csv",
+      "summary": {
+        "generated_at": "2026-12-10 04:34:44"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-03",
+        "2026-12-09"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "4",
+          "price": "119.3499",
+          "commission": "0",
+          "amount": "-477.40",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "277.34",
+          "commission": "0",
+          "amount": "-27.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-08",
+          "action": "Sell",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "9",
+          "price": "48.53",
+          "commission": "0.01",
+          "amount": "436.76",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "52.15",
+          "commission": "0",
+          "amount": "-52.15",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.14",
+          "commission": "0",
+          "amount": "-50.14",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "1",
+          "price": "119.335",
+          "commission": "0",
+          "amount": "119.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "22.15",
+          "commission": "0",
+          "amount": "-22.15",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "SPYI",
+          "description": "NEOS S&P ...500 HIGH INCOMEETF",
+          "quantity": "1",
+          "price": "50.54",
+          "commission": "0",
+          "amount": "-50.54",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "1",
+          "price": "49.00",
+          "commission": "0",
+          "amount": "-49.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "281.0652",
+          "commission": "0",
+          "amount": "-28.11",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.3301",
+          "commission": "0",
+          "amount": "238.66",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "IBIT",
+          "description": "ISHARES BITCOIN TRUST ETF",
+          "quantity": "1",
+          "price": "28.50",
+          "commission": "0",
+          "amount": "-28.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "1",
+          "price": "49.10",
+          "commission": "0",
+          "amount": "-49.10",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "22.20",
+          "commission": "0",
+          "amount": "-22.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "SPYI",
+          "description": "NEOS S&P ...500 HIGH INCOMEETF",
+          "quantity": "1",
+          "price": "50.70",
+          "commission": "0",
+          "amount": "-50.70",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-03",
+          "action": "Buy",
+          "symbol_raw": "JD",
+          "description": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS",
+          "quantity": "1",
+          "price": "25.00",
+          "commission": "0",
+          "amount": "-25.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-03",
+          "action": "NRA Tax Adj",
+          "symbol_raw": "JEPQ",
+          "description": "JPMORGAN NASDAQ EQUITY PREMIUM INCOME ETF",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "-0.77",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-03",
+          "action": "Non-Qualified Div",
+          "symbol_raw": "JEPQ",
+          "description": "JPMORGAN NASDAQ EQUITY PREMIUM INCOME ETF",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "7.68",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv",
+      "summary": {
+        "generated_at": "2026-12-10 20:16:41"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-03",
+        "2026-12-10"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.41",
+          "commission": "0",
+          "amount": "-21.41",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.34",
+          "commission": "0",
+          "amount": "-49.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.99",
+          "commission": "0",
+          "amount": "-50.99",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.50",
+          "commission": "0",
+          "amount": "-49.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.3733",
+          "commission": "0",
+          "amount": "238.75",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.35",
+          "commission": "0",
+          "amount": "-51.35",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.7299",
+          "commission": "0",
+          "amount": "-21.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.00",
+          "commission": "0",
+          "amount": "-50.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "34.50",
+          "commission": "0",
+          "amount": "-34.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "JD",
+          "description": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS",
+          "quantity": "1",
+          "price": "26.6113",
+          "commission": "0",
+          "amount": "26.61",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "271.9626",
+          "commission": "0",
+          "amount": "-27.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "3",
+          "price": "119.37",
+          "commission": "0.01",
+          "amount": "358.10",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.80",
+          "commission": "0",
+          "amount": "-51.80",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "4",
+          "price": "119.3499",
+          "commission": "0",
+          "amount": "-477.40",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "277.34",
+          "commission": "0",
+          "amount": "-27.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-08",
+          "action": "Sell",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "9",
+          "price": "48.53",
+          "commission": "0.01",
+          "amount": "436.76",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "52.15",
+          "commission": "0",
+          "amount": "-52.15",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.14",
+          "commission": "0",
+          "amount": "-50.14",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "1",
+          "price": "119.335",
+          "commission": "0",
+          "amount": "119.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "22.15",
+          "commission": "0",
+          "amount": "-22.15",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "SPYI",
+          "description": "NEOS S&P ...500 HIGH INCOMEETF",
+          "quantity": "1",
+          "price": "50.54",
+          "commission": "0",
+          "amount": "-50.54",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "1",
+          "price": "49.00",
+          "commission": "0",
+          "amount": "-49.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "281.0652",
+          "commission": "0",
+          "amount": "-28.11",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.3301",
+          "commission": "0",
+          "amount": "238.66",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "IBIT",
+          "description": "ISHARES BITCOIN TRUST ETF",
+          "quantity": "1",
+          "price": "28.50",
+          "commission": "0",
+          "amount": "-28.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "1",
+          "price": "49.10",
+          "commission": "0",
+          "amount": "-49.10",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "22.20",
+          "commission": "0",
+          "amount": "-22.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-04",
+          "action": "Buy",
+          "symbol_raw": "SPYI",
+          "description": "NEOS S&P ...500 HIGH INCOMEETF",
+          "quantity": "1",
+          "price": "50.70",
+          "commission": "0",
+          "amount": "-50.70",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-03",
+          "action": "Buy",
+          "symbol_raw": "JD",
+          "description": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS",
+          "quantity": "1",
+          "price": "25.00",
+          "commission": "0",
+          "amount": "-25.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-03",
+          "action": "NRA Tax Adj",
+          "symbol_raw": "JEPQ",
+          "description": "JPMORGAN NASDAQ EQUITY PREMIUM INCOME ETF",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "-0.77",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-03",
+          "action": "Non-Qualified Div",
+          "symbol_raw": "JEPQ",
+          "description": "JPMORGAN NASDAQ EQUITY PREMIUM INCOME ETF",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "7.68",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261213-092549.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261213-092549.csv",
+      "summary": {
+        "generated_at": "2026-12-13 09:25:49"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-07",
+        "2026-12-11"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-11",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "261.82",
+          "commission": "0",
+          "amount": "-26.18",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.41",
+          "commission": "0",
+          "amount": "-21.41",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.34",
+          "commission": "0",
+          "amount": "-49.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.99",
+          "commission": "0",
+          "amount": "-50.99",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.50",
+          "commission": "0",
+          "amount": "-49.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.3733",
+          "commission": "0",
+          "amount": "238.75",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.35",
+          "commission": "0",
+          "amount": "-51.35",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.7299",
+          "commission": "0",
+          "amount": "-21.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.00",
+          "commission": "0",
+          "amount": "-50.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "34.50",
+          "commission": "0",
+          "amount": "-34.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "JD",
+          "description": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS",
+          "quantity": "1",
+          "price": "26.6113",
+          "commission": "0",
+          "amount": "26.61",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "271.9626",
+          "commission": "0",
+          "amount": "-27.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "3",
+          "price": "119.37",
+          "commission": "0.01",
+          "amount": "358.10",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.80",
+          "commission": "0",
+          "amount": "-51.80",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "4",
+          "price": "119.3499",
+          "commission": "0",
+          "amount": "-477.40",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "277.34",
+          "commission": "0",
+          "amount": "-27.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-08",
+          "action": "Sell",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "9",
+          "price": "48.53",
+          "commission": "0.01",
+          "amount": "436.76",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "52.15",
+          "commission": "0",
+          "amount": "-52.15",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.14",
+          "commission": "0",
+          "amount": "-50.14",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "1",
+          "price": "119.335",
+          "commission": "0",
+          "amount": "119.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261214-202319.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261214-202319.csv",
+      "summary": {
+        "generated_at": "2026-12-14 20:23:19"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-07",
+        "2026-12-14"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.39",
+          "commission": "0",
+          "amount": "-21.39",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.62",
+          "commission": "0",
+          "amount": "-50.62",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.63",
+          "commission": "0",
+          "amount": "-33.63",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "265.0744",
+          "commission": "0",
+          "amount": "-26.51",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.6537",
+          "commission": "0",
+          "amount": "-21.65",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.7179",
+          "commission": "0",
+          "amount": "-33.72",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "NRA Tax Adj",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "-0.02",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Qualified Dividend",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "0.24",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-11",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "261.82",
+          "commission": "0",
+          "amount": "-26.18",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.41",
+          "commission": "0",
+          "amount": "-21.41",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.34",
+          "commission": "0",
+          "amount": "-49.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.99",
+          "commission": "0",
+          "amount": "-50.99",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.50",
+          "commission": "0",
+          "amount": "-49.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.3733",
+          "commission": "0",
+          "amount": "238.75",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.35",
+          "commission": "0",
+          "amount": "-51.35",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.7299",
+          "commission": "0",
+          "amount": "-21.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.00",
+          "commission": "0",
+          "amount": "-50.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "34.50",
+          "commission": "0",
+          "amount": "-34.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "JD",
+          "description": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS",
+          "quantity": "1",
+          "price": "26.6113",
+          "commission": "0",
+          "amount": "26.61",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "271.9626",
+          "commission": "0",
+          "amount": "-27.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "3",
+          "price": "119.37",
+          "commission": "0.01",
+          "amount": "358.10",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.80",
+          "commission": "0",
+          "amount": "-51.80",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "4",
+          "price": "119.3499",
+          "commission": "0",
+          "amount": "-477.40",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "277.34",
+          "commission": "0",
+          "amount": "-27.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-08",
+          "action": "Sell",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "9",
+          "price": "48.53",
+          "commission": "0.01",
+          "amount": "436.76",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "52.15",
+          "commission": "0",
+          "amount": "-52.15",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.14",
+          "commission": "0",
+          "amount": "-50.14",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-07",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "1",
+          "price": "119.335",
+          "commission": "0",
+          "amount": "119.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261215-195602.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261215-195602.csv",
+      "summary": {
+        "generated_at": "2026-12-15 19:56:02"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-08",
+        "2026-12-15"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.00",
+          "commission": "0",
+          "amount": "-50.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.17",
+          "commission": "0",
+          "amount": "-21.17",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.04",
+          "commission": "0",
+          "amount": "-33.04",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "261.565",
+          "commission": "0",
+          "amount": "-26.16",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.33",
+          "commission": "0",
+          "amount": "-33.33",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.38",
+          "commission": "0",
+          "amount": "-50.38",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.445",
+          "commission": "0",
+          "amount": "238.89",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.39",
+          "commission": "0",
+          "amount": "-21.39",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.62",
+          "commission": "0",
+          "amount": "-50.62",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.63",
+          "commission": "0",
+          "amount": "-33.63",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "265.0744",
+          "commission": "0",
+          "amount": "-26.51",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.6537",
+          "commission": "0",
+          "amount": "-21.65",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.7179",
+          "commission": "0",
+          "amount": "-33.72",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "NRA Tax Adj",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "-0.02",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Qualified Dividend",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "0.24",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-11",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "261.82",
+          "commission": "0",
+          "amount": "-26.18",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.41",
+          "commission": "0",
+          "amount": "-21.41",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.34",
+          "commission": "0",
+          "amount": "-49.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.99",
+          "commission": "0",
+          "amount": "-50.99",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.50",
+          "commission": "0",
+          "amount": "-49.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.3733",
+          "commission": "0",
+          "amount": "238.75",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.35",
+          "commission": "0",
+          "amount": "-51.35",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.7299",
+          "commission": "0",
+          "amount": "-21.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.00",
+          "commission": "0",
+          "amount": "-50.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "34.50",
+          "commission": "0",
+          "amount": "-34.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "JD",
+          "description": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS",
+          "quantity": "1",
+          "price": "26.6113",
+          "commission": "0",
+          "amount": "26.61",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "271.9626",
+          "commission": "0",
+          "amount": "-27.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "3",
+          "price": "119.37",
+          "commission": "0.01",
+          "amount": "358.10",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.80",
+          "commission": "0",
+          "amount": "-51.80",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "4",
+          "price": "119.3499",
+          "commission": "0",
+          "amount": "-477.40",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "277.34",
+          "commission": "0",
+          "amount": "-27.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-08",
+          "action": "Sell",
+          "symbol_raw": "QQQI",
+          "description": "NEOS NASDAQ-100(R) HIGH INCOME ETF",
+          "quantity": "9",
+          "price": "48.53",
+          "commission": "0.01",
+          "amount": "436.76",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv",
+      "summary": {
+        "generated_at": "2026-12-16 20:12:22"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-09",
+        "2026-12-16"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-16",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "1",
+          "price": "119.4401",
+          "commission": "0",
+          "amount": "119.44",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.00",
+          "commission": "0",
+          "amount": "-50.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.17",
+          "commission": "0",
+          "amount": "-21.17",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.04",
+          "commission": "0",
+          "amount": "-33.04",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "261.565",
+          "commission": "0",
+          "amount": "-26.16",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.33",
+          "commission": "0",
+          "amount": "-33.33",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.38",
+          "commission": "0",
+          "amount": "-50.38",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-15",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.445",
+          "commission": "0",
+          "amount": "238.89",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.39",
+          "commission": "0",
+          "amount": "-21.39",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.62",
+          "commission": "0",
+          "amount": "-50.62",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.63",
+          "commission": "0",
+          "amount": "-33.63",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "265.0744",
+          "commission": "0",
+          "amount": "-26.51",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.6537",
+          "commission": "0",
+          "amount": "-21.65",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "33.7179",
+          "commission": "0",
+          "amount": "-33.72",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "NRA Tax Adj",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "-0.02",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-14",
+          "action": "Qualified Dividend",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "",
+          "price": "",
+          "commission": "0",
+          "amount": "0.24",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-11",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "261.82",
+          "commission": "0",
+          "amount": "-26.18",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.41",
+          "commission": "0",
+          "amount": "-21.41",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.34",
+          "commission": "0",
+          "amount": "-49.34",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.99",
+          "commission": "0",
+          "amount": "-50.99",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "49.50",
+          "commission": "0",
+          "amount": "-49.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.3733",
+          "commission": "0",
+          "amount": "238.75",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.35",
+          "commission": "0",
+          "amount": "-51.35",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "IQQ",
+          "description": "ISHARES NASDAQ ...100 ETF",
+          "quantity": "1",
+          "price": "21.7299",
+          "commission": "0",
+          "amount": "-21.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "50.00",
+          "commission": "0",
+          "amount": "-50.00",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "SCHD",
+          "description": "SCHWAB U.S. DIVIDEND EQUITY ETF",
+          "quantity": "1",
+          "price": "34.50",
+          "commission": "0",
+          "amount": "-34.50",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "JD",
+          "description": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS",
+          "quantity": "1",
+          "price": "26.6113",
+          "commission": "0",
+          "amount": "26.61",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "271.9626",
+          "commission": "0",
+          "amount": "-27.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "3",
+          "price": "119.37",
+          "commission": "0.01",
+          "amount": "358.10",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-10",
+          "action": "Buy",
+          "symbol_raw": "GPIX",
+          "description": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF",
+          "quantity": "1",
+          "price": "51.80",
+          "commission": "0",
+          "amount": "-51.80",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "4",
+          "price": "119.3499",
+          "commission": "0",
+          "amount": "-477.40",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-09",
+          "action": "Buy",
+          "symbol_raw": "GOOG",
+          "description": "ALPHABET INC CLASS C",
+          "quantity": "0.1",
+          "price": "277.34",
+          "commission": "0",
+          "amount": "-27.73",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
     }
   },
   "transfers": [
@@ -17564,7 +19765,711 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Sell",
+      "row": {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Sell",
+        "Qty": "1",
+        "Fill Price": "119.4401",
+        "Commission": "0",
+        "Closing Time": "2026-12-16 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0001",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-16 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:IQQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "21.17",
+        "Commission": "0",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIX",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "50.38",
+        "Commission": "0",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIX",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "50.00",
+        "Commission": "0",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GOOG",
+        "Side": "Buy",
+        "Qty": "0.1",
+        "Fill Price": "261.565",
+        "Commission": "0",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Sell",
+      "row": {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Sell",
+        "Qty": "2",
+        "Fill Price": "119.445",
+        "Commission": "0",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "AMEX:SCHD",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "33.33",
+        "Commission": "0",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "AMEX:SCHD",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "33.04",
+        "Commission": "0",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0035",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-15 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:IQQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "21.6537",
+        "Commission": "0",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:IQQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "21.39",
+        "Commission": "0",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIX",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "50.62",
+        "Commission": "0",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Qualified Dividend",
+      "row": {
+        "Symbol": "NASDAQ:GOOG",
+        "Side": "Dividend",
+        "Qty": "0.24",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GOOG",
+        "Side": "Buy",
+        "Qty": "0.1",
+        "Fill Price": "265.0744",
+        "Commission": "0",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "AMEX:SCHD",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "33.7179",
+        "Commission": "0",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "AMEX:SCHD",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "33.63",
+        "Commission": "0",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "NRA Tax Adj",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.02",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.00256",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0021",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Income",
+        "Qty": "0.0037",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-14 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GOOG",
+        "Side": "Buy",
+        "Qty": "0.1",
+        "Fill Price": "261.82",
+        "Commission": "0",
+        "Closing Time": "2026-12-11 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Income",
+        "Qty": "0.002",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-11 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Sell",
+      "row": {
+        "Symbol": "NASDAQ:JD",
+        "Side": "Sell",
+        "Qty": "1",
+        "Fill Price": "26.6113",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:IQQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "21.7299",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:IQQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "21.41",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIX",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "51.80",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIX",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "51.35",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIX",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "50.99",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "50.00",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "49.50",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GPIQ",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "49.34",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GOOG",
+        "Side": "Buy",
+        "Qty": "0.1",
+        "Fill Price": "271.9626",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Sell",
+      "row": {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Sell",
+        "Qty": "3",
+        "Fill Price": "119.37",
+        "Commission": "0.01",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Sell",
+      "row": {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Sell",
+        "Qty": "2",
+        "Fill Price": "119.3733",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "AMEX:SCHD",
+        "Side": "Buy",
+        "Qty": "1",
+        "Fill Price": "34.50",
+        "Commission": "0",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.00374",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0013",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0001",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Income",
+        "Qty": "0.0034",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-10 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "NASDAQ:GOOG",
+        "Side": "Buy",
+        "Qty": "0.1",
+        "Fill Price": "277.34",
+        "Commission": "0",
+        "Closing Time": "2026-12-09 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Buy",
+        "Qty": "4",
+        "Fill Price": "119.3499",
+        "Commission": "0",
+        "Closing Time": "2026-12-09 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0004",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-09 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261216-201222.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Income",
+        "Qty": "0.004",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-09 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261215-195602.csv"
       ],
       "reason": "Sell",
       "row": {
@@ -17580,7 +20485,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261214-202319.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17596,7 +20501,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261214-202319.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17612,7 +20517,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261214-202319.csv"
       ],
       "reason": "Sell",
       "row": {
@@ -17628,7 +20533,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261214-202319.csv"
       ],
       "reason": "成交结算差额（含返佣与分位舍入）",
       "row": {
@@ -17644,7 +20549,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17660,7 +20565,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17676,7 +20581,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17692,7 +20597,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17708,7 +20613,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17724,7 +20629,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17740,7 +20645,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17756,7 +20661,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17772,7 +20677,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Sell",
       "row": {
@@ -17788,7 +20693,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "成交结算差额（含返佣与分位舍入）",
       "row": {
@@ -17804,7 +20709,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "成交结算差额（含返佣与分位舍入）",
       "row": {
@@ -17820,7 +20725,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Non-Qualified Div",
       "row": {
@@ -17836,7 +20741,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -17852,7 +20757,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261208-224556.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261210-201641.csv"
       ],
       "reason": "NRA Tax Adj",
       "row": {
@@ -24348,49 +27253,377 @@
   "last_change": {
     "added": [
       {
-        "Symbol": "NASDAQ:QQQI",
-        "Side": "Sell",
-        "Qty": "9",
-        "Fill Price": "48.53",
-        "Commission": "0.01",
-        "Closing Time": "2026-12-08 00:00:00"
-      },
-      {
-        "Symbol": "NASDAQ:GPIX",
-        "Side": "Buy",
-        "Qty": "1",
-        "Fill Price": "52.15",
-        "Commission": "0",
-        "Closing Time": "2026-12-07 00:00:00"
-      },
-      {
-        "Symbol": "NASDAQ:GPIQ",
-        "Side": "Buy",
-        "Qty": "1",
-        "Fill Price": "50.14",
-        "Commission": "0",
-        "Closing Time": "2026-12-07 00:00:00"
-      },
-      {
         "Symbol": "CBOE:BOXX",
         "Side": "Sell",
         "Qty": "1",
-        "Fill Price": "119.335",
+        "Fill Price": "119.4401",
         "Commission": "0",
-        "Closing Time": "2026-12-07 00:00:00"
+        "Closing Time": "2026-12-16 00:00:00"
       },
       {
         "Symbol": "$CASH",
-        "Side": "Income",
-        "Qty": "0.005",
+        "Side": "Taxes and fees",
+        "Qty": "0.0001",
         "Fill Price": "",
         "Commission": "",
-        "Closing Time": "2026-12-07 00:00:00"
+        "Closing Time": "2026-12-16 00:00:00"
       }
     ],
     "requires_replace": false
   },
   "exported_rows": [
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "1",
+      "Fill Price": "119.4401",
+      "Commission": "0",
+      "Closing Time": "2026-12-16 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0001",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-16 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.17",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.38",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.00",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "261.565",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "2",
+      "Fill Price": "119.445",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.33",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.04",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0035",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.6537",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.39",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.62",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Dividend",
+      "Qty": "0.24",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "265.0744",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.7179",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.63",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.02",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.00256",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0021",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.0037",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "261.82",
+      "Commission": "0",
+      "Closing Time": "2026-12-11 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.002",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-11 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:JD",
+      "Side": "Sell",
+      "Qty": "1",
+      "Fill Price": "26.6113",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.7299",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.41",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "51.80",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "51.35",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.99",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.00",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "49.50",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "49.34",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "271.9626",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "3",
+      "Fill Price": "119.37",
+      "Commission": "0.01",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "2",
+      "Fill Price": "119.3733",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "34.50",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.00374",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0013",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0001",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.0034",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "277.34",
+      "Commission": "0",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Buy",
+      "Qty": "4",
+      "Fill Price": "119.3499",
+      "Commission": "0",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0004",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.004",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
     {
       "Symbol": "NASDAQ:QQQI",
       "Side": "Sell",
@@ -27786,6 +31019,358 @@
   ],
   "tv_exported_rows": [
     {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "1",
+      "Fill Price": "119.4401",
+      "Commission": "0",
+      "Closing Time": "2026-12-16 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0001",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-16 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.17",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.38",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.00",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "261.565",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "2",
+      "Fill Price": "119.445",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.33",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.04",
+      "Commission": "0",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0035",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-15 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.6537",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.39",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.62",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Dividend",
+      "Qty": "0.24",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "265.0744",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.7179",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "33.63",
+      "Commission": "0",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.02",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.00256",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0021",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.0037",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-14 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "261.82",
+      "Commission": "0",
+      "Closing Time": "2026-12-11 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.002",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-11 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:JD",
+      "Side": "Sell",
+      "Qty": "1",
+      "Fill Price": "26.6113",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.7299",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:IQQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "21.41",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "51.80",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "51.35",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIX",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.99",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "50.00",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "49.50",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GPIQ",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "49.34",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "271.9626",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "3",
+      "Fill Price": "119.37",
+      "Commission": "0.01",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "2",
+      "Fill Price": "119.3733",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "AMEX:SCHD",
+      "Side": "Buy",
+      "Qty": "1",
+      "Fill Price": "34.50",
+      "Commission": "0",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.00374",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0013",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0001",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.0034",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-10 00:00:00"
+    },
+    {
+      "Symbol": "NASDAQ:GOOG",
+      "Side": "Buy",
+      "Qty": "0.1",
+      "Fill Price": "277.34",
+      "Commission": "0",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Buy",
+      "Qty": "4",
+      "Fill Price": "119.3499",
+      "Commission": "0",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0004",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Income",
+      "Qty": "0.004",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-09 00:00:00"
+    },
+    {
       "Symbol": "$CASH",
       "Side": "Income",
       "Qty": "15.0257",
@@ -29964,73 +33549,45 @@
   ],
   "tv_export_generation": 2,
   "last_tv_change": {
-    "added": [],
-    "requires_replace": true,
-    "reason": "追加后累计证券为 12 个，超过上限 10",
+    "added": [
+      {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Sell",
+        "Qty": "1",
+        "Fill Price": "119.4401",
+        "Commission": "0",
+        "Closing Time": "2026-12-16 00:00:00"
+      },
+      {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0001",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-16 00:00:00"
+      }
+    ],
+    "requires_replace": false,
+    "reason": "",
     "generation": 2
   },
   "wealthfolio_last_change": {
     "charles_schwab": {
       "added": [
         {
-          "date": "2026-12-08T14:00:00",
-          "symbol": "QQQI",
-          "instrumentType": "EQUITY",
-          "quantity": "9",
-          "activityType": "SELL",
-          "unitPrice": "48.53",
-          "currency": "USD",
-          "fee": "0.01",
-          "tax": "0",
-          "amount": "436.76",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "NEOS NASDAQ-100(R) HIGH INCOME ETF"
-        },
-        {
-          "date": "2026-12-07T14:00:00",
+          "date": "2026-12-16T14:00:00",
           "symbol": "BOXX",
           "instrumentType": "EQUITY",
           "quantity": "1",
           "activityType": "SELL",
-          "unitPrice": "119.335",
+          "unitPrice": "119.4401",
           "currency": "USD",
           "fee": "0",
           "tax": "0",
-          "amount": "119.34",
+          "amount": "119.44",
           "fxRate": "",
           "subtype": "",
           "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
-        },
-        {
-          "date": "2026-12-07T10:00:01",
-          "symbol": "GPIX",
-          "instrumentType": "EQUITY",
-          "quantity": "1",
-          "activityType": "BUY",
-          "unitPrice": "52.15",
-          "currency": "USD",
-          "fee": "0",
-          "tax": "0",
-          "amount": "52.15",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF"
-        },
-        {
-          "date": "2026-12-07T10:00:00",
-          "symbol": "GPIQ",
-          "instrumentType": "EQUITY",
-          "quantity": "1",
-          "activityType": "BUY",
-          "unitPrice": "50.14",
-          "currency": "USD",
-          "fee": "0",
-          "tax": "0",
-          "amount": "50.14",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF"
         }
       ],
       "removed": [],
@@ -30046,6 +33603,486 @@
   },
   "wealthfolio_exported_rows": {
     "charles_schwab": [
+      {
+        "date": "2026-12-16T14:00:00",
+        "symbol": "BOXX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "SELL",
+        "unitPrice": "119.4401",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "119.44",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
+      },
+      {
+        "date": "2026-12-15T14:00:00",
+        "symbol": "BOXX",
+        "instrumentType": "EQUITY",
+        "quantity": "2",
+        "activityType": "SELL",
+        "unitPrice": "119.445",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "238.89",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
+      },
+      {
+        "date": "2026-12-15T10:00:05",
+        "symbol": "SCHD",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "33.33",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "33.33",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "SCHWAB U.S. DIVIDEND EQUITY ETF"
+      },
+      {
+        "date": "2026-12-15T10:00:04",
+        "symbol": "SCHD",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "33.04",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "33.04",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "SCHWAB U.S. DIVIDEND EQUITY ETF"
+      },
+      {
+        "date": "2026-12-15T10:00:03",
+        "symbol": "IQQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "21.17",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "21.17",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ISHARES NASDAQ ...100 ETF"
+      },
+      {
+        "date": "2026-12-15T10:00:02",
+        "symbol": "GPIX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "50.38",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "50.38",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-15T10:00:01",
+        "symbol": "GPIX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "50",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "50",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-15T10:00:00",
+        "symbol": "GOOG",
+        "instrumentType": "EQUITY",
+        "quantity": "0.1",
+        "activityType": "BUY",
+        "unitPrice": "261.565",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "26.16",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHABET INC CLASS C"
+      },
+      {
+        "date": "2026-12-14T16:00:00",
+        "symbol": "GOOG",
+        "instrumentType": "EQUITY",
+        "quantity": "",
+        "activityType": "TAX",
+        "unitPrice": "",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "0.02",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHABET INC CLASS C"
+      },
+      {
+        "date": "2026-12-14T12:00:00",
+        "symbol": "GOOG",
+        "instrumentType": "EQUITY",
+        "quantity": "",
+        "activityType": "DIVIDEND",
+        "unitPrice": "",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "0.24",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHABET INC CLASS C"
+      },
+      {
+        "date": "2026-12-14T10:00:05",
+        "symbol": "SCHD",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "33.7179",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "33.72",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "SCHWAB U.S. DIVIDEND EQUITY ETF"
+      },
+      {
+        "date": "2026-12-14T10:00:04",
+        "symbol": "SCHD",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "33.63",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "33.63",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "SCHWAB U.S. DIVIDEND EQUITY ETF"
+      },
+      {
+        "date": "2026-12-14T10:00:03",
+        "symbol": "IQQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "21.6537",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "21.65",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ISHARES NASDAQ ...100 ETF"
+      },
+      {
+        "date": "2026-12-14T10:00:02",
+        "symbol": "IQQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "21.39",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "21.39",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ISHARES NASDAQ ...100 ETF"
+      },
+      {
+        "date": "2026-12-14T10:00:01",
+        "symbol": "GPIX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "50.62",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "50.62",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-14T10:00:00",
+        "symbol": "GOOG",
+        "instrumentType": "EQUITY",
+        "quantity": "0.1",
+        "activityType": "BUY",
+        "unitPrice": "265.0744",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "26.51",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHABET INC CLASS C"
+      },
+      {
+        "date": "2026-12-11T10:00:00",
+        "symbol": "GOOG",
+        "instrumentType": "EQUITY",
+        "quantity": "0.1",
+        "activityType": "BUY",
+        "unitPrice": "261.82",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "26.18",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHABET INC CLASS C"
+      },
+      {
+        "date": "2026-12-10T14:00:02",
+        "symbol": "JD",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "SELL",
+        "unitPrice": "26.6113",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "26.61",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "JD COM INC FSPONSORED ADR 1 ADR REPS 2 ORD SHS"
+      },
+      {
+        "date": "2026-12-10T14:00:01",
+        "symbol": "BOXX",
+        "instrumentType": "EQUITY",
+        "quantity": "3",
+        "activityType": "SELL",
+        "unitPrice": "119.37",
+        "currency": "USD",
+        "fee": "0.01",
+        "tax": "0",
+        "amount": "358.1",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
+      },
+      {
+        "date": "2026-12-10T14:00:00",
+        "symbol": "BOXX",
+        "instrumentType": "EQUITY",
+        "quantity": "2",
+        "activityType": "SELL",
+        "unitPrice": "119.3733",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "238.75",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:09",
+        "symbol": "SCHD",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "34.5",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "34.5",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "SCHWAB U.S. DIVIDEND EQUITY ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:08",
+        "symbol": "IQQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "21.7299",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "21.73",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ISHARES NASDAQ ...100 ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:07",
+        "symbol": "IQQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "21.41",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "21.41",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ISHARES NASDAQ ...100 ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:06",
+        "symbol": "GPIX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "51.8",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "51.8",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:05",
+        "symbol": "GPIX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "51.35",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "51.35",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:04",
+        "symbol": "GPIX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "50.99",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "50.99",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS S&P ...500 PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:03",
+        "symbol": "GPIQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "50",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "50",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:02",
+        "symbol": "GPIQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "49.5",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "49.5",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:01",
+        "symbol": "GPIQ",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "BUY",
+        "unitPrice": "49.34",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "49.34",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF"
+      },
+      {
+        "date": "2026-12-10T10:00:00",
+        "symbol": "GOOG",
+        "instrumentType": "EQUITY",
+        "quantity": "0.1",
+        "activityType": "BUY",
+        "unitPrice": "271.9626",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "27.2",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHABET INC CLASS C"
+      },
+      {
+        "date": "2026-12-09T10:00:01",
+        "symbol": "GOOG",
+        "instrumentType": "EQUITY",
+        "quantity": "0.1",
+        "activityType": "BUY",
+        "unitPrice": "277.34",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "27.73",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHABET INC CLASS C"
+      },
+      {
+        "date": "2026-12-09T10:00:00",
+        "symbol": "BOXX",
+        "instrumentType": "EQUITY",
+        "quantity": "4",
+        "activityType": "BUY",
+        "unitPrice": "119.3499",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "477.4",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
+      },
       {
         "date": "2026-12-08T14:00:00",
         "symbol": "QQQI",

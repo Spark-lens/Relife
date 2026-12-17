@@ -19,6 +19,7 @@ venv/
 .codebuddy/
 .superpowers/
 .vscode/
+/.relife-backups/
 
 # OS and logs
 .DS_Store
@@ -43,3 +44,6 @@ data/transactions/ibkr/*
 # Short-lived daily increment exports (Git only tracks full/ snapshots)
 data/tradingview/increment/
 data/wealthfolio/increment/
+data/cache/
+/portfolio/index.html
+/portfolio/index.before-20261217.html

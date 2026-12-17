@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Relife · 持仓</title>
+<script>@@VENDOR@@</script>
+<style>
+@@CSS@@</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Re</div>
+      <span class="brand-title">Relife</span>
+    </div>
+    <span class="divider-v" aria-hidden="true"></span>
+    <div class="seg" role="group" aria-label="账户">
+      <button type="button" data-account="all" aria-pressed="true">合并</button>
+      <button type="button" data-account="schwab" aria-pressed="false">嘉信</button>
+      <button type="button" data-account="ibkr" aria-pressed="false">盈透</button>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="meta-pill" data-market-meta><span class="status-dot"></span>美东收盘 @@AS_OF@@ · 更新 @@FETCHED_AT@@</span>
+    <button class="btn" id="theme-btn" type="button">切换浅色</button>
+  </div>
+</header>
+
+<main class="main">
+  <p class="ledger-status" data-ledger-status></p>
+  <!-- 上：三列基础信息 -->
+  <section class="kpi-grid" aria-live="polite">
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-head">
+          <span>组合价值</span>
+          <span class="kpi-meta" data-holding-count></span>
+        </div>
+        <div class="kpi-main">
+          <strong class="kpi-val" data-value></strong>
+        </div>
+      </div>
+      <div class="value-split">
+        <div class="split-left">
+          <span class="split-label">证券市值<span class="split-pct" data-sec-pct></span></span>
+          <span class="split-val" data-sec-mv></span>
+        </div>
+        <div class="split-right">
+          <span class="split-label">现金<span class="split-pct" data-cash-pct></span></span>
+          <span class="split-val" data-cash-usd></span>
+          <div class="cash-lines" data-cash-lines></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-head"><span>未实现收益</span></div>
+        <div class="kpi-main">
+          <strong class="kpi-val" data-unrealized></strong>
+          <span class="kpi-badge" data-unrealized-pct></span>
+        </div>
+      </div>
+      <div class="kpi-foot">
+        <div class="kv-row">
+          <span class="kv-key">最后一个交易日<span class="kv-note">@@SESSION_SHORT@@</span></span>
+          <span class="kv-val" data-lastday-summary></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div>
+        <div class="kpi-head"><span>总收益</span></div>
+        <div class="kpi-main">
+          <strong class="kpi-val" data-total-return></strong>
+          <span class="kpi-badge" data-total-return-pct></span>
+        </div>
+      </div>
+      <div class="kpi-foot">
+        <div class="kv-row">
+          <span class="kv-key">已实现收益</span>
+          <span class="kv-val" data-realized></span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">总股息<span class="kv-note">税后</span></span>
+          <span class="kv-val" data-total-div></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 中：TradingView Lightweight Charts v5 -->
+  <section class="card" id="chart-card" aria-label="走势图">
+    <div class="card-head">
+      <div class="card-head-left">
+        <div class="card-title-row">
+          <button type="button" class="back-btn" data-back hidden>← 返回组合</button>
+          <h2 class="card-title" data-chart-title>组合收益率走势 (TWR)</h2>
+          <span class="signal-pill" data-signal-pill hidden></span>
+        </div>
+        <p class="card-sub" data-chart-detail aria-live="polite"></p>
+      </div>
+      <div class="card-controls">
+        <div class="seg" role="group" aria-label="走势模式" data-chart-mode-group>
+          <button type="button" data-chart-mode="twr" aria-pressed="true">收益率</button>
+          <button type="button" data-chart-mode="value" aria-pressed="false">总价值</button>
+        </div>
+        <div class="seg" role="group" aria-label="时间区间" data-range-group>
+          <button type="button" data-range="1W" aria-pressed="false">1 周</button>
+          <button type="button" data-range="1M" aria-pressed="true">1 月</button>
+          <button type="button" data-range="3M" aria-pressed="false">3 月</button>
+          <button type="button" data-range="6M" aria-pressed="false">半年</button>
+          <button type="button" data-range="YTD" aria-pressed="false">今年以来</button>
+          <button type="button" data-range="1Y" aria-pressed="false">1 年</button>
+          <button type="button" data-range="ALL" aria-pressed="false">全部</button>
+        </div>
+        <div class="seg" role="group" aria-label="K线周期" data-kline-period-group hidden>
+          <button type="button" data-kline-period="D" aria-pressed="true">日K</button>
+          <button type="button" data-kline-period="W" aria-pressed="false">周K</button>
+          <button type="button" data-kline-period="M" aria-pressed="false">月K</button>
+        </div>
+      </div>
+    </div>
+    <div class="tv-chart-stage">
+      <div class="tv-legend" data-tv-legend hidden></div>
+      <div class="tv-tooltip" data-tv-tooltip hidden></div>
+      <div class="tv-chart-wrap" id="tv-chart-wrap"></div>
+      <div class="tv-subpane-gap" data-rsi-pane hidden></div>
+      <div class="tv-rsi-wrap" id="tv-rsi-wrap" data-rsi-pane hidden>
+        <div class="tv-rsi-legend" data-tv-rsi-legend></div>
+      </div>
+    </div>
+    <div class="chart-foot">
+      <span data-chart-readout></span>
+      <span class="chart-event-note" data-chart-event></span>
+      <span class="chart-trade-note" data-chart-extra hidden></span>
+    </div>
+  </section>
+
+  <!-- 下：当前持仓表 -->
+  <section class="card" aria-label="当前持仓">
+    <div class="card-head">
+      <div class="card-head-left">
+        <h2 class="card-title">当前持仓</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:13%">
+          <col style="width:8%">
+          <col style="width:13%">
+          <col style="width:13%">
+          <col style="width:14%">
+          <col style="width:14%">
+          <col style="width:11%">
+          <col style="width:14%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">标的</th>
+            <th scope="col">数量</th>
+            <th scope="col">现价 / 成本</th>
+            <th scope="col" class="sortable" data-sort="pnl">日盈亏<span class="sort-arrow" data-arrow="pnl"></span></th>
+            <th scope="col" class="sortable" data-sort="unrealized">未实现收益<span class="sort-arrow" data-arrow="unrealized"></span></th>
+            <th scope="col" class="sortable" data-sort="actDiv" title="上行：最近一期实际到账（税前 / 税后）；下行：月股息率（税前 / 税后）">股息 / 月率<span class="sort-arrow" data-arrow="actDiv"></span></th>
+            <th scope="col" class="sortable" data-sort="weight">仓位占比<span class="sort-arrow" data-arrow="weight"></span></th>
+            <th scope="col" class="sortable active" data-sort="value">市值<span class="sort-arrow" data-arrow="value">↑</span></th>
+          </tr>
+        </thead>
+        <tbody data-tbody></tbody>
+        <tfoot data-tfoot></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <details class="notes">
+    <summary>口径说明（图表、股息、外币余额与收益对账）</summary>
+    <div class="notes-body">
+      <p>1. <strong>数据来源与刷新</strong>：持仓、成本、历史买卖点与实际股息来自 <code>data/state/sync_state.json</code>；日线行情来自 Yahoo Finance 并本地缓存。同步流水运行 <code>python3 scripts/tradingview_sync.py</code>，单独刷新行情运行 <code>python3 scripts/portfolio_refresh.py</code>。</p>
+      <p>2. <strong>原币余额与汇率</strong>：出入金按流水记录汇率折算，换汇使用两腿的实际到账金额。每日余额使用截至该日最近的账本汇率，缺失时用默认参考率。估值日采用 1 USD = @@CNH@@ CNH / @@HKD@@ HKD，汇兑及外币估值变动计入收益。</p>
+      <p>3. <strong>月股息率</strong>：把每股派息按自然月汇总，取最多 12 个月的月均值，再除以当前收盘价。样本期内完整的无派息月份按零计，本月已有派息时纳入。税后率以可匹配的实际到账扣税为依据，首行金额仍显示最近一期实际到账。</p>
+      <p>4. <strong>走势图与技术分析</strong>：组合模式支持 <code>收益率 (TWR)</code>（剔除出入金与单券商转仓台阶）与 <code>总价值</code> 切换；点击任意持仓行进入个股 <code>日K / 周K / 月K</code>，常驻 TradingView 官方三色 <code>BOLL(20, 2)</code>、历史 <code>B/S</code> 徽章与独立联动 Wilder <code>RSI(14)</code>（0–100 锁轴，30/70 加粗标示与局部面积突出，20/80 压线居中）。</p>
+    </div>
+  </details>
+  <p class="ledger-status"><a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> · Copyright © 2025 TradingView, Inc.</p>
+</main>
+
+<script id="portfolio-data" type="application/json">@@DATA@@</script>
+<script>
+@@JS@@</script>
+</body>
+</html>
