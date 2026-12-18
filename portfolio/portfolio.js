@@ -258,7 +258,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
                   context.fillStyle = item.bg;
                   context.fill();
 
-                  const bx = x - badgeW / 2;
+                  const bx = Math.max(4, Math.min(mediaSize.width - badgeW - 4, x - badgeW / 2));
                   const by = cy - badgeH / 2;
                   context.fillStyle = item.bg;
                   context.beginPath();
@@ -269,7 +269,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
                   context.stroke();
 
                   context.fillStyle = item.fg;
-                  context.fillText(item.text, x, cy + 0.5);
+                  context.fillText(item.text, bx + badgeW / 2, cy + 0.5);
                 }
                 context.restore();
               });
