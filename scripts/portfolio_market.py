@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -128,11 +129,21 @@ def _parse_yahoo(symbol, node, end_date):
         return datetime.fromtimestamp(ts, ET).date().isoformat()
 
     quote_data = node["indicators"]["quote"][0]
+    rm_price = meta.get("regularMarketPrice")
+    rm_time = meta.get("regularMarketTime")
+    rm_day = local_day(rm_time) if rm_time is not None else None
     rows = []
     for i, ts in enumerate(node["timestamp"]):
+        day = local_day(ts)
         values = {k: quote_data[k][i] for k in _FIELDS}
+        if values["close"] is None and day == end_date and rm_day == day and rm_price is not None:
+            values["close"] = rm_price
+            if values["high"] is not None:
+                values["high"] = max(values["high"], rm_price)
+            if values["low"] is not None:
+                values["low"] = min(values["low"], rm_price)
         if None not in values.values():
-            rows.append(dict(time=local_day(ts), **{k: round(v, 4) for k, v in values.items()}))
+            rows.append(dict(time=day, **{k: round(v, 4) for k, v in values.items()}))
     bars = _bars(symbol, rows, end_date)
     if not bars:
         raise ValueError(f"{symbol} 未返回截至 {end_date} 的完整日线")
@@ -166,16 +177,19 @@ def _download(symbol: str, start_date: str, end_date: str) -> Quotes:
         "period2": midnight(date.fromisoformat(end_date) + DAY),
         "interval": "1d", "events": "div,splits", "includeAdjustedClose": "false",
     })
-    for host in ("query1", "query2"):
+    for attempt, host in enumerate(("query1", "query2", "query1", "query2")):
         url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{params}"
         try:
-            with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=15) as response:
+            req = Request(url, headers={"User-Agent": "Mozilla/5.0", "Connection": "close"})
+            with urlopen(req, timeout=15) as response:
                 chart = json.load(response)["chart"]
             if not chart.get("result"):
                 raise ValueError(chart.get("error") or "无完整日线")
             return _parse_yahoo(symbol, chart["result"][0], end_date)
         except (OSError, ValueError, KeyError, IndexError, TypeError, ArithmeticError) as exc:
             failure = exc
+            if attempt < 3:
+                time.sleep(0.8 * (attempt + 1))
     raise RuntimeError(f"Yahoo Finance 拉取 {symbol}（{start_date} 至 {end_date}）失败：{failure}") from failure
 
 

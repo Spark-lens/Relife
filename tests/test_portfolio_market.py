@@ -171,3 +171,25 @@ class MarketTest(unittest.TestCase):
         self.assertEqual(snap.fetched_by_symbol["B"], "2026-12-16T16:30:00-05:00")
         self.assertEqual(snap.fetched_by_symbol["A"], self.now.isoformat())
         self.assertIn("B", "".join(snap.quality_flags))
+
+    def test_post_close_null_close_uses_matching_regular_market_price(self):
+        ts_open = int(et("2026-12-17T09:30").timestamp())
+        ts_close = int(et("2026-12-17T16:00").timestamp())
+        node = {
+            "meta": {"currency": "USD", "symbol": "GOOG", "regularMarketPrice": 275.29, "regularMarketTime": ts_close},
+            "timestamp": [ts_open],
+            "indicators": {"quote": [{"open": [267.35], "high": [276.49], "low": [266.915], "close": [None]}]},
+        }
+        parsed = market._parse_yahoo("GOOG", node, "2026-12-17")
+        self.assertEqual(len(parsed.bars), 1)
+        self.assertEqual(parsed.bars[0]["time"], "2026-12-17")
+        self.assertEqual(parsed.bars[0]["close"], 275.29)
+        # 若 end_date 早于该日（例如仍在盘中回退到前一日），绝不将当日 bar 纳入
+        ts_prev = int(et("2026-12-16T09:30").timestamp())
+        node_intraday = {
+            "meta": {"currency": "USD", "symbol": "GOOG", "regularMarketPrice": 275.29, "regularMarketTime": ts_close},
+            "timestamp": [ts_prev, ts_open],
+            "indicators": {"quote": [{"open": [259.88, 267.35], "high": [262.82, 276.49], "low": [255.82, 266.915], "close": [261.96, None]}]},
+        }
+        parsed_prev = market._parse_yahoo("GOOG", node_intraday, "2026-12-16")
+        self.assertEqual([b["time"] for b in parsed_prev.bars], ["2026-12-16"])
