@@ -16,7 +16,9 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   const isoTime = (time) => typeof time === "string" ? time : `${time.year}-${String(time.month).padStart(2, "0")}-${String(time.day).padStart(2, "0")}`;
   const tone = (n) => (n > 0.0001 ? "up" : n < -0.0001 ? "down" : "");
   const fmtQty = (q) => (Math.abs(q - Math.round(q)) < 1e-6 ? String(Math.round(q)) : Number(q.toFixed(4)).toString());
-  const fmtCcy = (ccy, amount) => (ccy === "CNH" ? `¥${fmtNum2.format(amount)}` : `$${fmtNum2.format(amount)}`);
+  const fmtCcy = (ccy, amount) => (ccy === "CNH" ? `¥${fmtNum2.format(amount)}` : ccy === "HKD" ? `HK$${fmtNum2.format(amount)}` : `$${fmtNum2.format(amount)}`);
+  const cny = (n) => n == null ? "—" : `¥${fmtNum2.format(n)}`;
+  const signedCny = (n) => n == null ? "—" : `${n > 0 ? "+" : n < 0 ? "-" : ""}¥${fmtNum2.format(Math.abs(n))}`;
 
   let account = "all";
   let rangeKey = "1M";
@@ -25,6 +27,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   let symbol = "";
   let sortBy = "value";
   let sortDir = "asc";
+  const showBenchmarks = { SPY: true, QQQ: true };
 
   let tvChart = null;
   let tvRsiChart = null;
@@ -195,6 +198,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       border: v("--tv-border"),
       borderStrong: v("--tv-border-strong"),
       text: v("--tv-text"),
+      textStrong: v("--tv-text-strong"),
       muted: v("--tv-muted"),
       faint: v("--tv-faint"),
       accent: v("--tv-accent"),
@@ -205,6 +209,23 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       bollMid: v("--tv-boll-mid"),
       bollLower: v("--tv-boll-lower"),
       rsi: v("--tv-rsi"),
+      spyLine: v("--tv-spy-line"),
+      spyDot: v("--tv-spy-dot"),
+      spyText: v("--tv-spy-text"),
+      qqqLine: v("--tv-qqq-line"),
+      qqqDot: v("--tv-qqq-dot"),
+      qqqText: v("--tv-qqq-text"),
+      badgeB: v("--tv-badge-b"),
+      badgeS: v("--tv-badge-s"),
+      badgeT: v("--tv-badge-t"),
+      badgeD: v("--tv-badge-d"),
+      badgeFg: v("--tv-badge-fg"),
+      badgeRing: v("--tv-badge-ring"),
+      sankeyCnh: v("--tv-sankey-cnh"),
+      sankeyHkd: v("--tv-sankey-hkd"),
+      sankeyIbkr: v("--tv-sankey-ibkr"),
+      sankeySchwab: v("--tv-sankey-schwab"),
+      sankeyResult: v("--tv-sankey-result"),
       isDark: html.dataset.theme === "dark"
     };
   };
@@ -217,6 +238,66 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     const rsiLegend = $("[data-tv-rsi-legend]");
     rsiWrap.innerHTML = "";
     if (rsiLegend) rsiWrap.appendChild(rsiLegend);
+  }
+
+  function createCircleHaloMarkersPrimitive(chart, series, items, ringColor) {
+    return {
+      paneViews() {
+        return [{
+          zOrder: () => "top",
+          renderer: () => ({
+            draw(target) {
+              target.useMediaCoordinateSpace(({ context, mediaSize }) => {
+                const ts = chart.timeScale();
+                context.save();
+                context.font = '800 10px Consolas, "Microsoft YaHei", sans-serif';
+                context.textAlign = "center";
+                context.textBaseline = "middle";
+                const placed = [];
+                for (const item of items) {
+                  const rawX = ts.timeToCoordinate(item.time);
+                  if (rawX === null || rawX < -20 || rawX > mediaSize.width + 20) continue;
+                  const yAnchor = series.priceToCoordinate(item.price);
+                  if (yAnchor === null) continue;
+                  const rOuter = 13;
+                  const rInner = 9;
+                  const isBelow = item.position === "below";
+                  let cy = isBelow ? yAnchor + 14 : yAnchor - 14;
+                  const cx = Math.max(rOuter + 2, Math.min(mediaSize.width - rOuter - 2, rawX));
+                  for (const prev of placed) {
+                    if (Math.abs(prev.x - cx) < 16 && Math.abs(prev.y - cy) < 18) {
+                      cy = isBelow ? prev.y + 18 : prev.y - 18;
+                    }
+                  }
+                  cy = Math.max(rOuter + 2, Math.min(mediaSize.height - rOuter - 2, cy));
+                  placed.push({ x: cx, y: cy });
+
+                  context.save();
+                  context.globalAlpha = 0.24;
+                  context.beginPath();
+                  context.arc(cx, cy, rOuter, 0, Math.PI * 2);
+                  context.fillStyle = item.bg;
+                  context.fill();
+                  context.restore();
+
+                  context.beginPath();
+                  context.arc(cx, cy, rInner, 0, Math.PI * 2);
+                  context.fillStyle = item.bg;
+                  context.fill();
+                  context.lineWidth = 1.6;
+                  context.strokeStyle = ringColor;
+                  context.stroke();
+
+                  context.fillStyle = item.fg;
+                  context.fillText(item.text, cx, cy + 0.5);
+                }
+                context.restore();
+              });
+            }
+          })
+        }];
+      }
+    };
   }
 
   function createBadgeMarkersPrimitive(chart, series, items, borderColor) {
@@ -246,8 +327,9 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
                   const rawCy = isBelow ? yAnchor + stem + badgeH / 2 : yAnchor - stem - badgeH / 2;
                   const cy = Math.max(badgeH / 2 + 4, Math.min(mediaSize.height - badgeH / 2 - 4, rawCy));
 
-                  context.strokeStyle = item.bg;
-                  context.lineWidth = 1.2;
+                  const stemColor = item.stroke || item.bg;
+                  context.strokeStyle = stemColor;
+                  context.lineWidth = 1.1;
                   context.beginPath();
                   context.moveTo(x, yAnchor);
                   context.lineTo(x, isBelow ? cy - badgeH / 2 : cy + badgeH / 2);
@@ -255,7 +337,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
 
                   context.beginPath();
                   context.arc(x, yAnchor, 2.3, 0, Math.PI * 2);
-                  context.fillStyle = item.bg;
+                  context.fillStyle = stemColor;
                   context.fill();
 
                   const bx = Math.max(4, Math.min(mediaSize.width - badgeW - 4, x - badgeW / 2));
@@ -264,8 +346,8 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
                   context.beginPath();
                   context.roundRect(bx, by, badgeW, badgeH, 4);
                   context.fill();
-                  context.lineWidth = 1.2;
-                  context.strokeStyle = borderColor;
+                  context.lineWidth = 1.1;
+                  context.strokeStyle = item.border || borderColor;
                   context.stroke();
 
                   context.fillStyle = item.fg;
@@ -340,6 +422,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     $("[data-kline-period-group]").hidden = !asset;
     $("[data-back]").hidden = !asset;
     $("[data-tv-legend]").hidden = !asset;
+    $("[data-tv-bench-legend]").hidden = Boolean(asset) || chartMode !== "twr";
     $("[data-tv-tooltip]").hidden = true;
     document.querySelectorAll("[data-rsi-pane]").forEach((el) => { el.hidden = !asset; });
     chartWrap.classList.toggle("stock-main", Boolean(asset));
@@ -443,10 +526,10 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       });
       candleSeries.setData(bars);
 
-      if (asset.avgCost > 0) {
+      if (!asset.isClosed && asset.avgCost > 0) {
         candleSeries.createPriceLine({
           price: asset.chartAvgCost,
-          color: pal.amber, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "成本"
+          color: pal.muted, lineWidth: 1.2, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "均价"
         });
       }
 
@@ -458,29 +541,42 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       bollMidSeries.setData(mkLineData(periodData.boll.middle));
       bollLowerSeries.setData(mkLineData(periodData.boll.lower));
 
-      const bsList = getAggregatedBsTrades(accData.bsTrades[asset.id], klinePeriod, periodData.bucketToBarTime);
-      const bsByDate = new Map();
-      bsList.forEach((tr) => {
-        const arr = bsByDate.get(tr.date) || [];
-        arr.push(tr);
-        bsByDate.set(tr.date, arr);
-      });
-      const bsBadgeItems = bsList
-        .map((tr) => {
-          const bar = barByTime.get(tr.date);
-          if (!bar) return null;
-          return {
-            time: tr.date,
-            price: tr.side === "B" ? bar.low : bar.high,
-            position: tr.side === "B" ? "below" : "above",
-            bg: tr.side === "B" ? pal.up : pal.down,
-            fg: tr.side === "B" ? "#ffffff" : "#09090b",
-            text: tr.side
-          };
-        })
-        .filter(Boolean);
-      if (bsBadgeItems.length && typeof candleSeries.attachPrimitive === "function") {
-        candleSeries.attachPrimitive(createBadgeMarkersPrimitive(tvChart, candleSeries, bsBadgeItems, pal.panel));
+      const rawStockEvs = (accData.stockEvents && accData.stockEvents[asset.id]) || accData.bsTrades[asset.id] || [];
+      const evMap = new Map();
+      for (const ev of rawStockEvs) {
+        const bKey = getBucketKey(ev.date, klinePeriod);
+        const targetTime = periodData.bucketToBarTime.get(bKey);
+        if (!targetTime) continue;
+        const mKey = `${targetTime}_${ev.side}`;
+        if (!evMap.has(mKey)) evMap.set(mKey, { date: targetTime, side: ev.side, items: [] });
+        evMap.get(mKey).items.push(ev);
+      }
+      const stockEvByDate = new Map();
+      const stockBadgeItems = [];
+      const sideStyle = {
+        B: { bg: pal.badgeB, position: "below" },
+        S: { bg: pal.badgeS, position: "above" },
+        T: { bg: pal.badgeT, position: "above" },
+        D: { bg: pal.badgeD, position: "below" },
+      };
+      for (const group of evMap.values()) {
+        const arr = stockEvByDate.get(group.date) || [];
+        arr.push(group);
+        stockEvByDate.set(group.date, arr);
+        const bar = barByTime.get(group.date);
+        const st = sideStyle[group.side];
+        if (!bar || !st) continue;
+        stockBadgeItems.push({
+          time: group.date,
+          price: st.position === "below" ? bar.low : bar.high,
+          position: st.position,
+          bg: st.bg,
+          fg: pal.badgeFg,
+          text: group.side,
+        });
+      }
+      if (stockBadgeItems.length && typeof candleSeries.attachPrimitive === "function") {
+        candleSeries.attachPrimitive(createCircleHaloMarkersPrimitive(tvChart, candleSeries, stockBadgeItems, pal.badgeRing));
       }
 
       const rsiData = barTimes.map((t, i) => (periodData.rsi[i] !== null ? { time: t, value: periodData.rsi[i] } : {time: t}));
@@ -575,7 +671,13 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         const upB = periodData.boll.upper[idx];
         const loB = periodData.boll.lower[idx];
         const rVal = periodData.rsi[idx];
-        const dayBs = bsByDate.get(c.time) || [];
+        const dayEvs = stockEvByDate.get(c.time) || [];
+        const formatEvSummary = (ev) => {
+          if (ev.side === "B" || ev.side === "S") return `${ev.side === "B" ? "买入" : "卖出"} ${fmtQty(ev.qty)} 股 @ ${usd(ev.price)}`;
+          if (ev.side === "T") return `转仓${ev.dir === "in" ? "转入" : "转出"} ${fmtQty(ev.qty)} 股`;
+          if (ev.side === "D") return `分红 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)}`;
+          return "";
+        };
 
         const bollLine = mid !== null
           ? `<div><span style="color:${pal.muted}">BOLL</span>  <span style="color:${pal.bollUpper}">上 ${upB.toFixed(2)}</span>  <span style="color:${pal.bollMid}">中 ${mid.toFixed(2)}</span>  <span style="color:${pal.bollLower}">下 ${loB.toFixed(2)}</span></div>`
@@ -587,8 +689,8 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           `<span style="color:${pal.muted}">RSI(14)</span> <strong style="color:${rsiToneColor}">${rVal !== null ? rVal.toFixed(2) : "—"}</strong>`;
 
         $("[data-chart-readout]").textContent = `${c.time} · 收 ${usd(c.close)}`;
-        $("[data-chart-event]").textContent = dayBs.length
-          ? dayBs.map((t) => `${t.side === "B" ? "买入" : "卖出"} ${fmtQty(t.qty)} 股 @ ${usd(t.avgPrice)}`).join("；")
+        $("[data-chart-event]").textContent = dayEvs.length
+          ? dayEvs.flatMap((g) => g.items).map(formatEvSummary).filter(Boolean).join("；")
           : "";
 
         if (pointerPoint && pointerPoint.x >= 0 && pointerPoint.y >= 0 && pointerPoint.x <= chartWrap.clientWidth && pointerPoint.y <= chartWrap.clientHeight) {
@@ -601,8 +703,8 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
               `<div class="tv-tt-row"><span class="tv-tt-k">中轨</span><span class="tv-tt-v" style="color:${pal.bollMid}">${usd(mid)}</span></div>` +
               `<div class="tv-tt-row"><span class="tv-tt-k">下轨</span><span class="tv-tt-v" style="color:${pal.bollLower}">${usd(loB)}</span></div>`
             : "";
-          const bsHtml = dayBs.length
-            ? `<div class="tv-tt-bs">${dayBs.flatMap((t) => t.fills).map((fill) => `${escapeHtml(fill.date)} ${fill.side === "B" ? "买入" : "卖出"} ${fmtQty(fill.qty)} 股 @ ${usd(fill.price)}`).join("<br>")}</div>`
+          const bsHtml = dayEvs.length
+            ? `<div class="tv-tt-bs">${dayEvs.flatMap((g) => g.items).map((ev) => `${escapeHtml(ev.date)} ${escapeHtml(formatEvSummary(ev))}`).join("<br>")}</div>`
             : "";
           tooltipEl.innerHTML =
             `<div class="tv-tt-date">${c.time} · ${periodName}</div>` +
@@ -719,6 +821,11 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         lineColor,
         lineWidth: 2,
         lineType: LineType ? LineType.Curved : 2,
+        crosshairMarkerVisible: true,
+        crosshairMarkerRadius: 5,
+        crosshairMarkerBorderWidth: 2,
+        crosshairMarkerBorderColor: pal.panel,
+        crosshairMarkerBackgroundColor: lineColor,
         topColor: isTwr
           ? (endTwr == null ? (pal.isDark ? "rgba(244,244,245,0.18)" : "rgba(24,24,27,0.12)") : isPositiveTwr ? (pal.isDark ? "rgba(242,54,69,0.26)" : "rgba(220,38,38,0.16)") : (pal.isDark ? "rgba(77,199,165,0.26)" : "rgba(6,117,78,0.16)"))
           : (isPositiveVal
@@ -738,6 +845,43 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         const value = (isTwr ? twrSeries : valueSeries)[i];
         return value == null ? {time} : {time, value};
       }));
+
+      const benchReturns = {};
+      if (isTwr && PORTFOLIO_DATA.benchmarks) {
+        const benchCfg = {
+          SPY: { line: pal.spyLine, dot: pal.spyDot, text: pal.spyText },
+          QQQ: { line: pal.qqqLine, dot: pal.qqqDot, text: pal.qqqText },
+        };
+        for (const sym of ["SPY", "QQQ"]) {
+          const rawPairs = PORTFOLIO_DATA.benchmarks[sym];
+          if (!rawPairs || !rawPairs.length) continue;
+          const byDate = new Map(rawPairs);
+          let baseClose = null;
+          for (const d of sliceDays) {
+            if (byDate.has(d)) { baseClose = byDate.get(d); break; }
+          }
+          if (!baseClose || baseClose <= 0) continue;
+          const seriesVals = sliceDays.map((d) => (byDate.has(d) ? Number((((byDate.get(d) / baseClose) - 1) * 100).toFixed(4)) : null));
+          benchReturns[sym] = seriesVals;
+          if (showBenchmarks[sym]) {
+            const bLine = tvChart.addSeries(LineSeries, {
+              color: benchCfg[sym].line,
+              lineWidth: 1.35,
+              lineType: LineType ? LineType.Curved : 2,
+              lineStyle: LineStyle.Dashed,
+              priceLineVisible: false,
+              lastValueVisible: false,
+              crosshairMarkerVisible: true,
+              crosshairMarkerRadius: 3.5,
+              crosshairMarkerBorderWidth: 1.5,
+              crosshairMarkerBorderColor: pal.panel,
+              crosshairMarkerBackgroundColor: benchCfg[sym].dot,
+              priceFormat: { type: "custom", minMove: 0.01, formatter: formatReturnValue },
+            });
+            bLine.setData(sliceDays.map((time, i) => (seriesVals[i] == null ? { time } : { time, value: seriesVals[i] })));
+          }
+        }
+      }
 
       if (isTwr) {
         areaSeries.createPriceLine({ price: 0, color: pal.faint, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
@@ -763,8 +907,10 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           time: t,
           price,
           position: "above",
-          bg: pal.amber,
-          fg: "#09090b",
+          bg: pal.isDark ? pal.amber : "#ffffff",
+          fg: pal.isDark ? "#09090b" : "#374151",
+          border: pal.isDark ? pal.panel : "#cbd5e1",
+          stroke: pal.isDark ? pal.amber : "#94a3b8",
           text: ev.includes("入金") ? "入金" : ev.includes("出金") ? "出金" : "转仓"
         });
       });
@@ -775,20 +921,70 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       tvChart.timeScale().fitContent();
 
       const idxInSlice = new Map(sliceDays.map((d, i) => [d, i]));
-      const updatePortReadout = (dateIso) => {
+      const benchLegendEl = $("[data-tv-bench-legend]");
+      const tooltipEl = $("[data-tv-tooltip]");
+      const updatePortReadout = (dateIso, pointerPoint = null) => {
         const i = idxInSlice.get(dateIso) ?? (sliceDays.length - 1);
         if (i < 0) return;
         const pctDay = twrSeries[i];
         const vDay = valueSeries[i];
         const fDay = netFlowSeries[i];
+        const evText = s.events[sliceDays[i]] || "";
         $("[data-chart-readout]").innerHTML = isTwr
           ? `${sliceDays[i]} 收盘 · ${segmentCount > 1 ? "分段" : "区间"}收益 <strong class="${tone(pctDay)}">${signedPct(pctDay)}</strong> · 总价值 <strong>${vDay == null ? "—" : usd(vDay)}</strong>`
           : `${sliceDays[i]} 收盘 · 总价值 <strong>${vDay == null ? "—" : usd(vDay)}</strong> · 净存入 <strong>${fDay == null ? "—" : usd(fDay)}</strong> · ${segmentCount > 1 ? "分段" : "区间"}收益 <strong class="${tone(pctDay)}">${signedPct(pctDay)}</strong>`;
-        $("[data-chart-event]").textContent = s.events[sliceDays[i]] || "";
+        $("[data-chart-event]").textContent = evText;
+        if (isTwr && benchLegendEl) {
+          const rows = [
+            `<div class="tv-leg-row"><span class="leg-dot" style="background:${lineColor}"></span><span class="leg-name">投资组合</span><span class="leg-val ${tone(pctDay)}">${signedPct(pctDay)}</span></div>`,
+          ];
+          const bMeta = { SPY: { dot: pal.spyDot, text: pal.spyText }, QQQ: { dot: pal.qqqDot, text: pal.qqqText } };
+          for (const sym of ["SPY", "QQQ"]) {
+            if (!benchReturns[sym]) continue;
+            const bVal = benchReturns[sym][i];
+            const isOn = Boolean(showBenchmarks[sym]);
+            rows.push(
+              `<button class="tv-leg-row tv-leg-btn ${isOn ? "" : "off"}" type="button" data-bench-toggle="${sym}" aria-pressed="${isOn}">` +
+              `<span class="leg-dot" style="background:${bMeta[sym].dot}"></span><span class="leg-name">${sym}</span>` +
+              `<span class="leg-val" style="color:${bMeta[sym].text}">${signedPct(bVal)}</span></button>`
+            );
+          }
+          benchLegendEl.innerHTML = rows.join("");
+          benchLegendEl.hidden = false;
+        }
+        if (pointerPoint && pointerPoint.x >= 0 && pointerPoint.y >= 0 && pointerPoint.x <= chartWrap.clientWidth && pointerPoint.y <= chartWrap.clientHeight) {
+          const benchRows = isTwr
+            ? ["SPY", "QQQ"].filter((sym) => showBenchmarks[sym] && benchReturns[sym]).map((sym) => {
+                const col = sym === "SPY" ? pal.spyText : pal.qqqText;
+                return `<div class="tv-tt-row"><span class="tv-tt-k">${sym}</span><span class="tv-tt-v" style="color:${col}">${signedPct(benchReturns[sym][i])}</span></div>`;
+              }).join("")
+            : "";
+          const flowRow = !isTwr
+            ? `<div class="tv-tt-row"><span class="tv-tt-k">净存入</span><span class="tv-tt-v">${fDay == null ? "—" : usd(fDay)}</span></div>`
+            : "";
+          const evHtml = evText ? `<div class="tv-tt-bs">${escapeHtml(evText)}</div>` : "";
+          tooltipEl.innerHTML =
+            `<div class="tv-tt-date">${sliceDays[i]} · 收盘</div>` +
+            `<div class="tv-tt-row"><span class="tv-tt-k">投资组合</span><span class="tv-tt-v ${tone(pctDay)}">${signedPct(pctDay)}</span></div>` +
+            `<div class="tv-tt-row"><span class="tv-tt-k">总价值</span><span class="tv-tt-v">${vDay == null ? "—" : usd(vDay)}</span></div>` +
+            flowRow + benchRows + evHtml;
+          tooltipEl.hidden = false;
+          const ttW = tooltipEl.offsetWidth || 178;
+          const ttH = tooltipEl.offsetHeight || 110;
+          const leftPos = pointerPoint.x + 18 + ttW > chartWrap.clientWidth - 70
+            ? Math.max(10, pointerPoint.x - ttW - 18)
+            : pointerPoint.x + 18;
+          const topPos = Math.max(12, Math.min(chartWrap.clientHeight - ttH - 12, pointerPoint.y - 20));
+          tooltipEl.style.left = `${leftPos}px`;
+          tooltipEl.style.top = `${topPos}px`;
+        } else {
+          tooltipEl.hidden = true;
+        }
       };
-      updatePortReadout(sliceDays[sliceDays.length - 1]);
+      updatePortReadout(sliceDays[sliceDays.length - 1], null);
       tvChart.subscribeCrosshairMove((param) => {
-        updatePortReadout(param && param.time ? isoTime(param.time) : sliceDays[sliceDays.length - 1]);
+        if (!param || !param.time || !param.point) updatePortReadout(sliceDays[sliceDays.length - 1], null);
+        else updatePortReadout(isoTime(param.time), param.point);
       });
       $("[data-chart-extra]").hidden = true;
     }
@@ -847,7 +1043,8 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     unPctEl.className = `kpi-badge ${tone(accData.unrealized)}`;
 
     $("[data-lastday-summary]").innerHTML =
-      `<span class="${tone(accData.dayPnl)}">${signedUsd(accData.dayPnl)} (${accData.dayPnlPct === null ? "—" : signedPct(accData.dayPnlPct)})</span>`;
+      `<span class="lastday-amt ${tone(accData.dayPnl)}">${signedUsd(accData.dayPnl)}</span>` +
+      `<span class="lastday-pct ${tone(accData.dayPnl)}">${accData.dayPnlPct === null ? "—" : signedPct(accData.dayPnlPct)}</span>`;
     $("[data-lastday-summary]").title = accData.dayPnl == null ? "日盈亏需要上一会话的完整估值" : "";
 
     const trEl = $("[data-total-return]");
@@ -861,6 +1058,11 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     $("[data-realized]").innerHTML =
       `<span class="${tone(accData.realizedGain)}">${signedUsd(accData.realizedGain)} (${accData.realizedPct === null ? "—" : signedPct(accData.realizedPct)})</span>`;
     $("[data-total-div]").innerHTML = `<span class="${tone(accData.totalDivNet)}">${signedUsd(accData.totalDivNet)}</span>`;
+    const refundEl = $("[data-pending-refund]");
+    if (refundEl) {
+      const refVal = accData.pendingTaxRefund ?? 0;
+      refundEl.innerHTML = `<span class="${tone(refVal)}">${usd(refVal)}</span>`;
+    }
 
     ["pnl", "unrealized", "actDiv", "weight", "value"].forEach((key) => {
       const th = $(`th[data-sort="${key}"]`);
@@ -881,14 +1083,17 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       }
       if (a.divToday) tags.push('<span class="tag tag-div">派息</span>');
 
-      const act = a.lastDiv;
-      const divTip = [
-        ...(act?.date ? [`最近发放 ${act.date}`, `已匹配扣税 ${usd(act.tax)}`, act.entitledQty == null ? "尚未核实权益股数" : `权益 ${fmtQty(act.entitledQty)} 股`] : []),
-        ...(act?.sampleCount ? [`自 ${act.yieldCoverageStart} 起取 ${act.monthCount} 个月，含 ${act.sampleCount} 笔派息`, "月均每股派息 ÷ 当前收盘价"] : []),
-      ].join(" · ");
+      const act = a.lastDiv && a.lastDiv.showDividend ? a.lastDiv : null;
+      const effNetYield = act ? (act.monthlyNetYield ?? act.estimatedMonthlyNetYield ?? null) : null;
+      const isEstNet = Boolean(act && act.monthlyNetYield == null && act.estimatedMonthlyNetYield != null);
+      const divTip = act ? [
+        ...(act.date ? [`最近发放 ${act.date}`, `已匹配扣税 ${usd(act.tax)}`, act.entitledQty == null ? "尚未核实权益股数" : `权益 ${fmtQty(act.entitledQty)} 股`] : []),
+        ...(act.sampleCount ? [`自 ${act.yieldCoverageStart} 起取 ${act.monthCount} 个月，含 ${act.sampleCount} 笔派息`, "月均每股派息 ÷ 当前收盘价"] : []),
+        ...(isEstNet ? ["尚无实际入账，税后月率默认按 10% 预扣税估算"] : []),
+      ].join(" · ") : "";
       const hasDivDisplay = Boolean(act && (act.gross != null || act.monthlyGrossYield != null));
       const receivedText = act?.gross != null ? `${usd(act.gross)}<span class="div-sep">/</span><span class="up">${usd(act.net)}</span>` : "—";
-      const yieldText = act?.monthlyGrossYield != null ? `${pct(act.monthlyGrossYield, 2)}<span class="div-sep">/</span>${pct(act.monthlyNetYield, 2)}` : "—";
+      const yieldText = act?.monthlyGrossYield != null ? `${pct(act.monthlyGrossYield, 2)}<span class="div-sep">/</span>${pct(effNetYield, 2)}` : "—";
 
       return `
         <tr class="clickable ${isClosed ? "closed-row" : ""} ${isSelected ? "selected" : ""}" data-row-symbol="${escapeHtml(a.id)}" tabindex="0" role="button" aria-pressed="${isSelected}">
@@ -897,7 +1102,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           <td><div class="cell-stack"><span class="cell-primary">${usd(a.close)}</span><span class="cell-secondary">${isClosed ? "—" : usd(a.avgCost)}</span></div></td>
           <td><div class="cell-stack"><span class="cell-primary ${tone(a.dayGain)}">${signedUsd(a.dayGain)}</span><span class="cell-secondary ${tone(a.dayGain)}">${a.dayPct === null ? "—" : signedPct(a.dayPct)}</span></div></td>
           <td>${isClosed ? '<span class="muted-cell">—</span>' : `<div class="cell-stack"><span class="cell-primary ${tone(a.unrealized)}">${signedUsd(a.unrealized)}</span><span class="cell-secondary ${tone(a.unrealized)}">${a.unrealizedPct === null ? "—" : signedPct(a.unrealizedPct)}</span></div>`}</td>
-          <td title="${escapeHtml(divTip)}">${hasDivDisplay ? `<div class="cell-stack"><span class="cell-primary">${receivedText}</span><span class="cell-secondary">${yieldText}</span></div>` : '<span class="muted-cell">—</span>'}</td>
+          <td title="${escapeHtml(divTip)}">${hasDivDisplay ? `<div class="cell-stack"><span class="cell-primary">${receivedText}</span><span class="cell-secondary">${yieldText}</span></div>` : ""}</td>
           <td class="${isClosed ? "muted-cell" : ""}">${isClosed ? "—" : pct(a.weight)}</td>
           <td class="${isClosed ? "muted-cell" : "strong-cell"}">${isClosed ? "—" : usd(a.mv)}</td>
         </tr>`;
@@ -931,15 +1136,16 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
 
     let divGrossSum = 0, divNetSum = 0, monthlyGrossWeighted = 0, monthlyNetWeighted = 0, grossCovered = 0, netCovered = 0;
     held.forEach((a) => {
-      if (a.lastDiv) {
+      if (a.lastDiv && a.lastDiv.showDividend) {
         divGrossSum += a.lastDiv.gross ?? 0;
         divNetSum += a.lastDiv.net ?? 0;
         if (a.lastDiv.monthlyGrossYield != null) {
           monthlyGrossWeighted += a.mv * a.lastDiv.monthlyGrossYield;
           grossCovered += a.mv;
         }
-        if (a.lastDiv.monthlyNetYield != null) {
-          monthlyNetWeighted += a.mv * a.lastDiv.monthlyNetYield;
+        const effNet = a.lastDiv.monthlyNetYield ?? a.lastDiv.estimatedMonthlyNetYield;
+        if (effNet != null) {
+          monthlyNetWeighted += a.mv * effNet;
           netCovered += a.mv;
         }
       }
@@ -957,7 +1163,199 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         <td>${usd(accData.secTotal)}</td>
       </tr>`;
 
+    renderCnhFlowSection();
     if (updateChart) renderChart();
+  }
+
+  function renderCnhFlowSection() {
+    const allAcc = PORTFOLIO_DATA.accounts.all;
+    const schwabAcc = PORTFOLIO_DATA.accounts.schwab;
+    const ibkrAcc = PORTFOLIO_DATA.accounts.ibkr;
+    const cs = allAcc && allAcc.cnhSummary;
+    const card = $("#cnh-flow-card");
+    if (!card || !cs || !cs.investedCnh) {
+      if (card) card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    const pal = getPalette();
+    const fxPill = $("[data-cnh-fx-pill]");
+    if (fxPill) {
+      const fxSrc = PORTFOLIO_DATA.fxSource || "账本参考汇率";
+      fxPill.textContent = `1 USD = ${cs.usdToCnh ? cs.usdToCnh.toFixed(4) : "—"} CNH · ${fxSrc}`;
+    }
+
+    const totalUsd = Math.max(0.01, allAcc.totalValue || 0);
+    const schwabRatio = Math.max(0, Math.min(1, (schwabAcc.totalValue || 0) / totalUsd));
+    const ibkrRatio = Math.max(0, 1 - schwabRatio);
+    const cnhIn = Math.max(0, cs.netDepositCnh || 0);
+    const hkdEq = Math.max(0, cs.hkdToCnhEquiv || 0);
+    const totalIn = Math.max(0.01, cnhIn + hkdEq);
+    const totalH = 116;
+    const cnhH = Math.max(18, Math.round((cnhIn / totalIn) * totalH));
+    const hkdH = hkdEq > 0 ? Math.max(12, totalH - cnhH) : 0;
+    const schwabH = Math.max(14, Math.round(schwabRatio * totalH));
+    const ibkrH = Math.max(14, totalH - schwabH);
+    const ribbon = (x1, y1a, y1b, x2, y2a, y2b, fill, op = 0.25) => {
+      const mx = (x1 + x2) / 2;
+      return `<path d="M ${x1} ${y1a} C ${mx} ${y1a}, ${mx} ${y2a}, ${x2} ${y2a} L ${x2} ${y2b} C ${mx} ${y2b}, ${mx} ${y1b}, ${x1} ${y1b} Z" fill="${fill}" fill-opacity="${op}"/>`;
+    };
+    const yTop = 34;
+    const hkdY = yTop + cnhH + 8;
+    const ibkrY = yTop + schwabH + 10;
+    const exCount = (cs.fxExchanges || []).length;
+    const avgExTxt = cs.avgExchangeUsdToCnh ? `${exCount}笔换汇 · 均${cs.avgExchangeUsdToCnh.toFixed(2)}` : `${exCount}笔换汇`;
+
+    const hsbcIcon = (x, y, sz = 18) => `
+      <svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 64 64">
+        <rect x="1" y="1" width="62" height="62" rx="14" fill="#ffffff" stroke="${pal.border}" stroke-width="2"/>
+        <polygon points="8,32 20,20 20,44" fill="#db0011"/>
+        <polygon points="56,32 44,20 44,44" fill="#db0011"/>
+        <polygon points="20,20 44,20 32,32" fill="#db0011"/>
+        <polygon points="20,44 44,44 32,32" fill="#db0011"/>
+      </svg>`;
+    const ibkrIcon = (x, y, sz = 18) => `
+      <svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 64 64">
+        <defs><clipPath id="ibkrClip_${x}_${y}"><rect x="0" y="0" width="64" height="64" rx="14"/></clipPath></defs>
+        <g clip-path="url(#ibkrClip_${x}_${y})">
+          <rect x="0" y="0" width="64" height="64" fill="#000000"/>
+          <polygon points="0,0 24,0 12,32 0,32" fill="#e11d2a"/>
+          <polygon points="0,32 12,32 34,64 0,64" fill="#a80d18"/>
+          <circle cx="38" cy="32" r="12.5" fill="#e11d2a"/>
+        </g>
+      </svg>`;
+    const schwabIcon = (x, y, sz = 18) => `
+      <svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 64 64">
+        <rect x="0" y="0" width="64" height="64" rx="14" fill="#00a0df"/>
+        <text x="32" y="29" text-anchor="middle" fill="#ffffff" font-size="18.5" font-weight="700" font-family="Georgia, 'Times New Roman', serif" letter-spacing="0.4">SCH</text>
+        <text x="32" y="48" text-anchor="middle" fill="#ffffff" font-size="18.5" font-weight="700" font-family="Georgia, 'Times New Roman', serif" letter-spacing="0.4">WAB</text>
+      </svg>`;
+    const cnhIcon = (x, y, sz = 18) => `
+      <svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 64 64">
+        <rect x="0" y="0" width="64" height="64" rx="32" fill="${pal.sankeyResult}"/>
+        <text x="32" y="44" text-anchor="middle" fill="#ffffff" font-size="36" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif">¥</text>
+      </svg>`;
+    const appleFont = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif";
+    const strongTxt = pal.textStrong || pal.text;
+
+    $("#cnh-sankey-svg").innerHTML = `
+      <defs>
+        <linearGradient id="gCnhIbkr" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${pal.sankeyCnh}" stop-opacity="0.85"/>
+          <stop offset="50%" stop-color="${pal.sankeyCnh}" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="${pal.sankeyIbkr}" stop-opacity="0.85"/>
+        </linearGradient>
+        <linearGradient id="gHkdIbkr" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${pal.sankeyHkd}" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="${pal.sankeyIbkr}" stop-opacity="0.85"/>
+        </linearGradient>
+        <linearGradient id="gIbkrSchwab" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${pal.sankeyIbkr}" stop-opacity="0.85"/>
+          <stop offset="50%" stop-color="${pal.sankeySchwab}" stop-opacity="0.50"/>
+          <stop offset="100%" stop-color="${pal.sankeySchwab}" stop-opacity="0.85"/>
+        </linearGradient>
+        <linearGradient id="gIbkrHold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${pal.sankeyIbkr}" stop-opacity="0.80"/>
+          <stop offset="100%" stop-color="${pal.sankeyIbkr}" stop-opacity="0.80"/>
+        </linearGradient>
+        <linearGradient id="gSchwabRes" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${pal.sankeySchwab}" stop-opacity="0.85"/>
+          <stop offset="50%" stop-color="${pal.sankeyResult}" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="${pal.sankeyResult}" stop-opacity="0.85"/>
+        </linearGradient>
+        <linearGradient id="gIbkrRes" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${pal.sankeyIbkr}" stop-opacity="0.85"/>
+          <stop offset="50%" stop-color="${pal.sankeyResult}" stop-opacity="0.50"/>
+          <stop offset="100%" stop-color="${pal.sankeyResult}" stop-opacity="0.85"/>
+        </linearGradient>
+      </defs>
+      ${hsbcIcon(8, 0, 18)}
+      <text x="32" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">汇丰投入</text>
+      ${ibkrIcon(164, 0, 18)}
+      <text x="188" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">盈透换汇</text>
+      ${schwabIcon(304, 0, 18)}
+      ${ibkrIcon(325, 0, 18)}
+      <text x="349" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">分券商 (USD)</text>
+      ${cnhIcon(470, 0, 18)}
+      <text x="494" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">人民币汇算</text>
+
+      ${ribbon(117, yTop, yTop + cnhH, 212, yTop + 4, yTop + 4 + cnhH, "url(#gCnhIbkr)", 0.22)}
+      ${hkdH ? ribbon(117, hkdY, hkdY + hkdH, 212, yTop + 4 + cnhH, yTop + 4 + totalH, "url(#gHkdIbkr)", 0.24) : ""}
+      ${ribbon(218, yTop + 4, yTop + 4 + schwabH, 363, yTop, yTop + schwabH, "url(#gIbkrSchwab)", 0.22)}
+      ${ribbon(218, yTop + 4 + schwabH, yTop + 4 + totalH, 363, ibkrY, ibkrY + ibkrH, "url(#gIbkrHold)", 0.22)}
+      ${ribbon(369, yTop, yTop + schwabH, 487, yTop + 4, yTop + 4 + schwabH, "url(#gSchwabRes)", 0.20)}
+      ${ribbon(369, ibkrY, ibkrY + ibkrH, 487, yTop + 4 + schwabH, yTop + 4 + totalH, "url(#gIbkrRes)", 0.22)}
+
+      <rect x="111" y="${yTop}" width="6" height="${cnhH}" rx="3" fill="${pal.sankeyCnh}"/>
+      <text x="101" y="${yTop + cnhH / 2 - 4}" text-anchor="end" fill="${strongTxt}" font-size="12" font-weight="600" font-family="${appleFont}">¥${Math.round(cnhIn).toLocaleString("en-US")}</text>
+      <text x="101" y="${yTop + cnhH / 2 + 11}" text-anchor="end" fill="${pal.muted}" font-size="10" font-family="${appleFont}">CNH 净入金</text>
+
+      ${hkdH ? `<rect x="111" y="${hkdY}" width="6" height="${hkdH}" rx="3" fill="${pal.sankeyHkd}"/>
+        <text x="101" y="${hkdY + hkdH / 2 - 1}" text-anchor="end" fill="${strongTxt}" font-size="11" font-weight="600" font-family="${appleFont}">HK$${Math.round(cs.netDepositHkd).toLocaleString("en-US")}</text>
+        <text x="101" y="${hkdY + hkdH / 2 + 11}" text-anchor="end" fill="${pal.muted}" font-size="9.5" font-family="${appleFont}">≈ ¥${Math.round(hkdEq).toLocaleString("en-US")}</text>` : ""}
+
+      <rect x="212" y="${yTop + 4}" width="6" height="${totalH}" rx="3" fill="${pal.sankeyIbkr}"/>
+      <text x="215" y="${yTop + totalH + 22}" text-anchor="middle" fill="${pal.muted}" font-size="10" font-family="${appleFont}">${escapeHtml(avgExTxt)}</text>
+      <text x="291" y="${yTop + schwabH / 2 + 4}" text-anchor="middle" fill="${pal.muted}" font-size="10" font-family="${appleFont}">转仓 ⇄</text>
+
+      <rect x="363" y="${yTop}" width="6" height="${schwabH}" rx="3" fill="${pal.sankeySchwab}"/>
+      ${schwabIcon(377, yTop + schwabH / 2 - 16, 18)}
+      <text x="401" y="${yTop + schwabH / 2 - 2}" fill="${strongTxt}" font-size="12" font-weight="600" font-family="${appleFont}">$${Math.round(schwabAcc.totalValue).toLocaleString("en-US")}</text>
+      <text x="377" y="${yTop + schwabH / 2 + 14}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">嘉信 ${(schwabRatio * 100).toFixed(1)}%</text>
+
+      <rect x="363" y="${ibkrY}" width="6" height="${ibkrH}" rx="3" fill="${pal.sankeyIbkr}"/>
+      ${ibkrIcon(377, ibkrY + ibkrH / 2 - 14, 18)}
+      <text x="401" y="${ibkrY + ibkrH / 2}" fill="${strongTxt}" font-size="11.5" font-weight="600" font-family="${appleFont}">$${Math.round(ibkrAcc.totalValue).toLocaleString("en-US")}</text>
+      <text x="377" y="${ibkrY + ibkrH / 2 + 14}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">盈透 ${(ibkrRatio * 100).toFixed(1)}%</text>
+
+      <rect x="487" y="${yTop + 4}" width="6" height="${totalH}" rx="3" fill="${pal.sankeyResult}"/>
+      <text x="502" y="${yTop + totalH / 2}" fill="${strongTxt}" font-size="13" font-weight="600" font-family="${appleFont}">¥${Math.round(cs.totalValueCnh).toLocaleString("en-US")}</text>
+      <text x="502" y="${yTop + totalH / 2 + 15}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">× ${cs.usdToCnh ? cs.usdToCnh.toFixed(4) : "—"}</text>
+    `;
+
+    const avgLabel = cs.avgExchangeUsdToCnh ? `均价 ${cs.avgExchangeUsdToCnh.toFixed(2)} → ${cs.usdToCnh ? cs.usdToCnh.toFixed(2) : "—"}` : "汇率变动";
+    $("[data-cnh-decomp]").innerHTML = `
+      <div>
+        <div class="decomp-head">
+          <span>人民币总盈亏</span>
+          <span class="decomp-head-meta">${cny(cs.investedCnh)} → ${cny(cs.totalValueCnh)}</span>
+        </div>
+        <div class="decomp-main">
+          <strong class="decomp-val ${tone(cs.cnhReturn)}">${signedCny(cs.cnhReturn)}</strong>
+          <span class="kpi-badge ${tone(cs.cnhReturn)}">${signedPct(cs.cnhReturnPct)}</span>
+        </div>
+      </div>
+      <div class="apple-decomp-list">
+        <div class="apple-decomp-row">
+          <span class="apple-decomp-label">股票 / 投资收益<span class="apple-decomp-sub">(美元收益折算)</span></span>
+          <span class="apple-decomp-val ${tone(cs.cnhStockReturn)}">${signedCny(cs.cnhStockReturn)} (${signedPct(cs.cnhStockReturnPct)})</span>
+        </div>
+        <div class="apple-decomp-row">
+          <span class="apple-decomp-label">汇率影响<span class="apple-decomp-sub">(${escapeHtml(avgLabel)})</span></span>
+          <span class="apple-decomp-val ${tone(cs.cnhFxImpact)}">${signedCny(cs.cnhFxImpact)} (${signedPct(cs.cnhFxImpactPct)})</span>
+        </div>
+      </div>
+      <div class="decomp-foot">
+        <span>收益率拆解</span>
+        <span>${signedPct(cs.cnhStockReturnPct)} + (${signedPct(cs.cnhFxImpactPct)}) = <strong class="${tone(cs.cnhReturn)}">${signedPct(cs.cnhReturnPct)}</strong></span>
+      </div>
+    `;
+
+    const exList = cs.fxExchanges || [];
+    const fxDetails = $("[data-fx-details]");
+    if (fxDetails) {
+      fxDetails.hidden = exList.length === 0;
+      $("[data-fx-summary]").textContent = `历次盈透汇兑明细（共 ${exCount} 笔换汇${cs.avgExchangeUsdToCnh ? ` · 加权均价 1 USD = ${cs.avgExchangeUsdToCnh.toFixed(4)} CNH` : ""}）`;
+      $("[data-fx-tbody]").innerHTML = exList.map((ex) => `
+        <tr>
+          <td>${escapeHtml(ex.date)}</td>
+          <td>盈透换汇 (${escapeHtml(ex.fromCcy)}→USD)</td>
+          <td>${fmtCcy(ex.fromCcy, ex.fromAmount)}</td>
+          <td>${usd(ex.toUsd)}</td>
+          <td>${ex.fxRatePerUsd ? `1 USD = ${ex.fxRatePerUsd.toFixed(4)} ${escapeHtml(ex.fromCcy)}` : "—"}</td>
+          <td>${cny(ex.cnhEquiv)}</td>
+        </tr>`).join("");
+    }
   }
 
   const selectSymbol = (nextSym) => {
@@ -979,6 +1377,14 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       html.dataset.theme = next;
       themeBtn.textContent = next === "dark" ? "切换浅色" : "切换深色";
       try { localStorage.setItem("relife_portfolio_theme", next); } catch {}
+      renderCnhFlowSection();
+      renderChart();
+      return;
+    }
+    const benchBtn = e.target.closest("[data-bench-toggle]");
+    if (benchBtn) {
+      const sym = benchBtn.dataset.benchToggle;
+      showBenchmarks[sym] = !showBenchmarks[sym];
       renderChart();
       return;
     }

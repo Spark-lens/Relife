@@ -19,7 +19,7 @@ from typing import Any
 
 from portfolio_accounting import BROKERS, compute_account_view, historical_fx_lookup, number, split_factor
 from portfolio_ledger import load_portfolio_events
-from portfolio_market import is_session, load_market_snapshot
+from portfolio_market import BENCHMARK_SYMBOLS, is_session, load_market_snapshot
 from tradingview_sync import atomic_write_text
 from wealthfolio_export import wealthfolio_account_totals
 
@@ -84,6 +84,8 @@ def build_portfolio_payload(
     dividends: dict[str, dict[str, Any]] | None = None,
     quality_flags: list[str] | None = None,
     end_fx_rates: dict[str, float] | None = None,
+    fx_source: str | None = None,
+    fx_as_of: str | None = None,
 ) -> dict[str, Any]:
     days = trading_days if trading_days is not None else sorted({bar["time"] for bars in prices.values() for bar in bars})
     if not days:
@@ -111,10 +113,16 @@ def build_portfolio_payload(
     history_fx = historical_fx_lookup(events, fx_rates)
     closing_fx = {c: float(history_fx(c, as_of)) for c in fx_rates}
     closing_fx.update(end_fx_rates or {})
+    first_port_day = min((acc["series"]["dates"][0] for acc in accounts.values() if acc["series"]["dates"]), default=as_of)
+    benchmarks = {
+        sym: [[bar["time"], float(bar["close"])] for bar in chart_prices[sym] if first_port_day <= bar["time"] <= as_of]
+        for sym in BENCHMARK_SYMBOLS if sym in chart_prices
+    }
     payload = {
         "asOfDate": as_of, "ledgerAsOf": max((entry["lastActivity"] for entry in ledger.values()), default=""),
         "fetchedAt": fetched_at, "ledgerByBroker": ledger, "qualityFlags": quality_flags or [],
-        "fxRates": closing_fx, "accounts": accounts,
+        "fxRates": closing_fx, "fxSource": fx_source or "账本参考汇率", "fxAsOf": fx_as_of or as_of,
+        "accounts": accounts, "benchmarks": benchmarks,
         "candles": {
             sym: [[bar[field] for field in ("time", "open", "high", "low", "close")]
                   for bar in chart_prices[sym] if bar["time"] <= as_of]
@@ -222,12 +230,20 @@ def main(argv: list[str] | None = None) -> int:
             market = load_market_snapshot(
                 symbols, cache_path=CACHE_PATH, fetch=not args.no_fetch, dry_run=args.dry_run,
                 active_symbols=active, first_date=first_date, required_symbols=required,
+                benchmark_symbols=BENCHMARK_SYMBOLS, fetch_fx=True,
             )
-            end_rates = {c: rate for c, rate in (("CNH", args.cnh_rate), ("HKD", args.hkd_rate)) if rate is not None}
+            end_rates = dict(market.fx_rates)
+            fx_source = "Yahoo CNH=X" if "CNH" in market.fx_rates else "账本参考汇率"
+            fx_as_of = market.fx_as_of
+            for c, rate in (("CNH", args.cnh_rate), ("HKD", args.hkd_rate)):
+                if rate is not None:
+                    end_rates[c] = rate
+                    if c == "CNH":
+                        fx_source = "命令行指定"
             payload = build_portfolio_payload(
                 state, market.prices, DEFAULT_FX_RATES, market.fetched_at, trading_days=market.trading_days,
                 events=events, chart_prices=market.chart_prices, splits=market.splits, dividends=market.dividends,
-                quality_flags=market.quality_flags, end_fx_rates=end_rates,
+                quality_flags=market.quality_flags, end_fx_rates=end_rates, fx_source=fx_source, fx_as_of=fx_as_of,
             )
             result = render_portfolio_html(payload)
             if not args.dry_run:

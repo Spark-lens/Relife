@@ -211,6 +211,82 @@ class PortfolioAccountingTests(unittest.TestCase):
         self.assertIsNone(result["monthlyNetYield"])
         self.assertEqual(a["divTaxUnmatched"], 1.0)
 
+    def test_cnh_and_hkd_exchange_summary_and_return_decomposition(self):
+        rows = [
+            event(MON, "DEPOSIT", 7000, currency="CNH", rate="0.14"),
+            event(MON, "DEPOSIT", 780, currency="HKD", rate="0.1282"),
+            event(MON, "TRANSFER_OUT", 7000, currency="CNH", rate="0.14"),
+            event(MON, "TRANSFER_IN", 980, currency="USD"),
+            event(MON, "TRANSFER_OUT", 780, currency="HKD", rate="0.128205"),
+            event(MON, "TRANSFER_IN", 100, currency="USD"),
+            event(MON, "BUY", 1000, "XYZ", 10, 100),
+        ]
+        # 最终汇率 1 USD = 6.80 CNH（CNH->USD = 1/6.80）
+        a = portfolio([], rows, [(MON, 100), (TUE, 105)], end_fx_rates={"CNH": 1 / 6.8})["all"]
+        cs = a["cnhSummary"]
+        self.assertAlmostEqual(cs["usdToCnh"], 6.8, places=4)
+        self.assertEqual(cs["netDepositCnh"], 7000.0)
+        self.assertEqual(cs["netDepositHkd"], 780.0)
+        self.assertEqual(len(cs["fxExchanges"]), 2)
+        self.assertAlmostEqual(cs["cnhStockReturn"] + cs["cnhFxImpact"], cs["cnhReturn"], places=2)
+
+    def test_ibkr_pending_tax_refund_and_schwab_zero(self):
+        schwab = [
+            event(MON, "DEPOSIT", 1000),
+            event(MON, "BUY", 500, "SPYI", 10, 50),
+            event(TUE, "DIVIDEND", 10, "SPYI"),
+            event(TUE, "TAX", 1, "SPYI"),
+        ]
+        ibkr = [
+            event(MON, "DEPOSIT", 1000),
+            event(MON, "BUY", 500, "SPYI", 10, 50),
+            event(MON, "BUY", 500, "GPIX", 10, 50),
+            event(TUE, "DIVIDEND", 10, "SPYI"),
+            event(TUE, "TAX", 1, "SPYI"),
+            event(TUE, "DIVIDEND", 10, "GPIX"),
+            event(TUE, "TAX", 1, "GPIX"),
+        ]
+        state = {"wealthfolio_exported_rows": {"charles_schwab": schwab, "ibkr": ibkr}}
+        quotes = {
+            "SPYI": [dict(time=MON, open=50, high=50, low=50, close=50), dict(time=TUE, open=50, high=50, low=50, close=50)],
+            "GPIX": [dict(time=MON, open=50, high=50, low=50, close=50), dict(time=TUE, open=50, high=50, low=50, close=50)],
+        }
+        accounts = build_portfolio_payload(state, quotes, FX, "2026-11-05 09:00")["accounts"]
+        self.assertEqual(accounts["schwab"]["pendingTaxRefund"], 0.0)
+        self.assertEqual(accounts["ibkr"]["pendingTaxRefund"], 1.8)  # 1 * 0.95 + 1 * 0.85
+        self.assertEqual(accounts["all"]["pendingTaxRefund"], 1.8)
+
+    def test_dividend_whitelist_and_default_10pct_estimated_net_yield(self):
+        schwab = [
+            event(MON, "DEPOSIT", 2000),
+            event(MON, "BUY", 500, "GPIX", 10, 50),
+            event(MON, "BUY", 500, "BOXX", 5, 100),
+        ]
+        state = {"wealthfolio_exported_rows": {"charles_schwab": schwab, "ibkr": []}}
+        quotes = {
+            "GPIX": [dict(time=MON, open=50, high=50, low=50, close=50), dict(time=TUE, open=50, high=50, low=50, close=50)],
+            "BOXX": [dict(time=MON, open=100, high=100, low=100, close=100), dict(time=TUE, open=100, high=100, low=100, close=100)],
+        }
+        a = build_portfolio_payload(
+            state, quotes, FX, "2026-11-05 09:00",
+            dividends={"GPIX": {"2026-10-15": 0.5}, "BOXX": {"2026-10-15": 0.2}},
+        )["accounts"]["all"]
+        by_id = {h["id"]: h for h in a["holdings"]}
+        self.assertTrue(by_id["GPIX"]["lastDiv"]["showDividend"])
+        self.assertEqual(by_id["GPIX"]["lastDiv"]["monthlyGrossYield"], 1.0)
+        self.assertIsNone(by_id["GPIX"]["lastDiv"]["monthlyNetYield"])
+        self.assertEqual(by_id["GPIX"]["lastDiv"]["estimatedMonthlyNetYield"], 0.9)
+        self.assertFalse(by_id["BOXX"]["lastDiv"]["showDividend"])
+
+    def test_stock_events_include_transfer_and_dividend(self):
+        a = portfolio(
+            [event(TUE, "TRANSFER_IN", 100, "XYZ", 1, 100), event(WED, "DIVIDEND", 2, "XYZ"), event(WED, "TAX", 0.2, "XYZ")],
+            [event(MON, "DEPOSIT", 100), event(MON, "BUY", 100, "XYZ", 1, 100), event(TUE, "TRANSFER_OUT", 100, "XYZ", 1, 100)],
+            [(MON, 100), (TUE, 100), (WED, 100)],
+        )["all"]
+        sides = {ev["side"] for ev in a["stockEvents"]["XYZ"]}
+        self.assertTrue({"B", "T", "D"}.issubset(sides))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -193,3 +193,37 @@ class MarketTest(unittest.TestCase):
         }
         parsed_prev = market._parse_yahoo("GOOG", node_intraday, "2026-12-16")
         self.assertEqual([b["time"] for b in parsed_prev.bars], ["2026-12-16"])
+
+    def test_fetch_fx_rate_parses_usd_cnh_and_rejects_inverted_rate(self):
+        import io
+        import json as _json
+        from unittest import mock
+        ts_day = int(et("2026-12-17T16:00").timestamp())
+        ok_body = _json.dumps({
+            "chart": {"result": [{
+                "meta": {"currency": "CNH", "regularMarketPrice": 6.7101, "regularMarketTime": ts_day},
+                "timestamp": [ts_day],
+                "indicators": {"quote": [{"close": [6.71]}]},
+            }]}
+        }).encode("utf-8")
+
+        class _Resp(io.BytesIO):
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+
+        with mock.patch.object(market, "urlopen", return_value=_Resp(ok_body)):
+            rate, fx_day = market.fetch_fx_rate("CNH=X", "CNH")
+        self.assertAlmostEqual(rate, 1 / 6.7101, places=6)
+        self.assertEqual(fx_day, "2026-12-17")
+
+        bad_body = _json.dumps({
+            "chart": {"result": [{
+                "meta": {"currency": "CNH", "regularMarketPrice": 0.149, "regularMarketTime": ts_day},
+                "timestamp": [ts_day],
+                "indicators": {"quote": [{"close": [0.149]}]},
+            }]}
+        }).encode("utf-8")
+        with mock.patch.object(market, "urlopen", return_value=_Resp(bad_body)), \
+             mock.patch.object(market.time, "sleep"):
+            with self.assertRaises(RuntimeError):
+                market.fetch_fx_rate("CNH=X", "CNH")

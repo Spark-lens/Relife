@@ -14,6 +14,14 @@ from wealthfolio_export import decimal_value, wealthfolio_account_totals
 
 
 BROKERS = ("charles_schwab", "ibkr")
+DIVIDEND_DISPLAY_SYMBOLS = frozenset({"GPIQ", "GPIX", "SPYI", "QQQI", "SCHD"})
+IBKR_ROC_REFUND_RATIO = {
+    "GPIX": Decimal("0.85"),
+    "GPIQ": Decimal("0.85"),
+    "SPYI": Decimal("0.95"),
+    "QQQI": Decimal("0.95"),
+}
+DEFAULT_WITHHOLDING_RATE = Decimal("0.10")
 ZERO = Decimal(0)
 ONE = Decimal(1)
 CENT = Decimal("0.01")
@@ -167,13 +175,20 @@ def compute_account_view(
     cash: dict[str, Decimal] = defaultdict(Decimal)
     statement_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     realized = realized_cost = fx_pnl = gross_dividends = withheld_tax = other_pnl = transfer_adjustment = ZERO
-    anonymous_withholding = ZERO
+    anonymous_withholding = pending_tax_refund = ZERO
+    net_deposit_by_ccy: dict[str, Decimal] = defaultdict(Decimal)
+    direct_usd_deposit_cnh = ZERO
+    fx_exchanges: list[dict[str, Any]] = []
+    exchanged_from_by_ccy: dict[str, Decimal] = defaultdict(Decimal)
+    exchanged_cnh_by_ccy: dict[str, Decimal] = defaultdict(Decimal)
+    last_deposit_day_by_ccy: dict[str, str] = {}
     opening: list[Decimal] = []
     closing: list[Decimal] = []
     values: list[Decimal | None] = []
     dates = [day for day in trading_days if day >= first]
     labels: dict[str, str] = {}
     trades: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    stock_events: dict[str, list[dict[str, Any]]] = defaultdict(list)
     shares_on_ex_date: dict[tuple[str, str, str], Decimal] = {}
     paid_distributions: dict[tuple[str, str, str], dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
     last_marks: dict[str, Decimal] = {}
@@ -213,6 +228,9 @@ def compute_account_view(
         day_rows = sorted(events.get(day, []), key=lambda entry: (
             entry[1]["date"][:10], entry[1].get("sequence", 0), entry[1]["date"], entry[0],
         ))
+        day_fx_out: list[tuple[str, str, Decimal, Decimal]] = []
+        day_fx_in_usd: list[tuple[str, Decimal]] = []
+        day_div_events: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
         for broker, row in day_rows:
             raw_day = row["date"][:10]
             action, sym, currency = row["activityType"], row["symbol"].strip(), row["currency"]
@@ -239,14 +257,24 @@ def compute_account_view(
                     realized_cost += cost
                     realized += usd_amount - cost
                 factor = split_factor(splits.get(sym, {}), day)
-                trades[sym].append({"date": day, "side": action[0], "qty": float(quantity * factor),
-                                    "price": float(number(row["unitPrice"]) / factor)})
+                trade_entry = {"date": day, "side": action[0], "qty": float(quantity * factor),
+                               "price": float(number(row["unitPrice"]) / factor)}
+                trades[sym].append(trade_entry)
+                stock_events[sym].append(trade_entry)
             elif action in {"TRANSFER_IN", "TRANSFER_OUT"}:
                 direction = ONE if action == "TRANSFER_IN" else -ONE
                 if sym:
                     if quantity <= 0:
                         raise ValueError(f"{label} 转仓数量无效")
                     positions[key] += direction * quantity
+                    factor = split_factor(splits.get(sym, {}), day)
+                    stock_events[sym].append({
+                        "date": day,
+                        "side": "T",
+                        "dir": "in" if direction > 0 else "out",
+                        "broker": broker,
+                        "qty": float(quantity * factor),
+                    })
                     transfer_id = row.get("transfer_id")
                     if direction > 0:
                         moved = row.get("transfer_lots")
@@ -282,8 +310,18 @@ def compute_account_view(
                         day_cash_details.append({"label": "证券转仓费用", "amount": charge})
                 else:
                     cash_delta = direction * amount
+                    if action == "TRANSFER_OUT" and currency != "USD" and amount > 0:
+                        day_fx_out.append((raw_day, currency, amount, rate))
+                    elif action == "TRANSFER_IN" and currency == "USD" and amount > 0:
+                        day_fx_in_usd.append((raw_day, amount))
             elif action in {"DEPOSIT", "WITHDRAWAL"}:
                 cash_delta = amount if action == "DEPOSIT" else -amount
+                net_deposit_by_ccy[currency] += cash_delta
+                last_deposit_day_by_ccy[currency] = raw_day
+                if currency == "USD":
+                    cnh_rate = lookup_fx("CNH", raw_day)
+                    if cnh_rate > 0:
+                        direct_usd_deposit_cnh += cash_delta / cnh_rate
                 if action == "DEPOSIT":
                     external_open += usd_amount
                 else:
@@ -295,18 +333,24 @@ def compute_account_view(
                 day_dividend += usd_amount
                 if sym:
                     paid_distributions[(broker, sym, day)]["gross"] += usd_amount
+                    day_div_events[sym]["gross"] += usd_amount
             elif action == "TAX" and is_dividend_tax(row):
                 cash_delta = -amount
                 withheld_tax += usd_amount
                 day_dividend_tax += usd_amount
                 if sym:
                     paid_distributions[(broker, sym, day)]["tax"] += usd_amount
+                    day_div_events[sym]["tax"] += usd_amount
+                    if broker == "ibkr" and sym in IBKR_ROC_REFUND_RATIO:
+                        pending_tax_refund = max(ZERO, pending_tax_refund + usd_amount * IBKR_ROC_REFUND_RATIO[sym])
                 else:
                     anonymous_withholding += usd_amount
             elif action in {"FEE", "CREDIT", "INTEREST", "TAX"}:
                 cash_delta = -amount if action in {"FEE", "TAX"} else amount
                 change = cash_delta * rate
                 other_pnl += change
+                if broker == "ibkr" and action == "CREDIT" and any(k in (row.get("comment", "").lower()) for k in ("refund", "退税")):
+                    pending_tax_refund = max(ZERO, pending_tax_refund - abs(change))
                 day_cash_details.append({"label": row.get("comment") or "现金收支", "amount": change})
             else:
                 raise ValueError(f"{label} 暂不支持的账本活动 {action}")
@@ -317,6 +361,36 @@ def compute_account_view(
                 quantity_at_close = quantity * split_factor(splits.get(sym, {}), day, through=as_of)
                 row = {**row, "quantity": str(quantity_at_close)}
             statement_rows[broker].append(row)
+
+        for sym, div_amts in day_div_events.items():
+            if div_amts["gross"] > 0:
+                stock_events[sym].append({
+                    "date": day,
+                    "side": "D",
+                    "gross": money(div_amts["gross"]),
+                    "tax": money(div_amts["tax"]),
+                    "net": money(div_amts["gross"] - div_amts["tax"]),
+                })
+        if day_fx_out and day_fx_in_usd:
+            unmatched_in = list(day_fx_in_usd)
+            for out_day, out_ccy, out_amt, out_rate in day_fx_out:
+                est_usd = out_amt * out_rate
+                best_idx = min(range(len(unmatched_in)), key=lambda idx: abs(unmatched_in[idx][1] - est_usd))
+                _, in_usd = unmatched_in.pop(best_idx)
+                cnh_rate_day = lookup_fx("CNH", out_day)
+                cnh_equiv = out_amt if out_ccy == "CNH" else (in_usd / cnh_rate_day if cnh_rate_day > 0 else ZERO)
+                exchanged_from_by_ccy[out_ccy] += out_amt
+                exchanged_cnh_by_ccy[out_ccy] += cnh_equiv
+                fx_exchanges.append({
+                    "date": out_day,
+                    "fromCcy": out_ccy,
+                    "fromAmount": money(out_amt),
+                    "toUsd": money(in_usd),
+                    "fxRatePerUsd": round(float(out_amt / in_usd), 4) if in_usd > 0 else None,
+                    "cnhEquiv": money(cnh_equiv),
+                })
+                if not unmatched_in:
+                    break
 
         cash_value = sum((amount * (number(end_fx_rates[currency]) if day == as_of and currency in end_fx_rates
                                     else lookup_fx(currency, day)) for currency, amount in cash.items()), ZERO)
@@ -423,6 +497,55 @@ def compute_account_view(
         if difference:
             last_cash_details.append({"label": "美分舍入调整", "amount": float(difference)})
 
+    closing_cnh_to_usd = number(end_fx_rates["CNH"]) if "CNH" in end_fx_rates else lookup_fx("CNH", as_of)
+    usd_to_cnh = ONE / closing_cnh_to_usd if closing_cnh_to_usd > 0 else ZERO
+    invested_cnh = net_deposit_by_ccy["CNH"] + direct_usd_deposit_cnh
+    hkd_to_cnh_equiv = ZERO
+    for ccy, net_amt in net_deposit_by_ccy.items():
+        if ccy in ("CNH", "USD"):
+            continue
+        if exchanged_from_by_ccy[ccy] > 0:
+            used_cnh = exchanged_cnh_by_ccy[ccy]
+            residual = net_amt - exchanged_from_by_ccy[ccy]
+            if residual != 0:
+                ref_day = last_deposit_day_by_ccy.get(ccy, as_of)
+                ref_cnh = lookup_fx("CNH", ref_day)
+                if ref_cnh > 0:
+                    used_cnh += (residual * lookup_fx(ccy, ref_day)) / ref_cnh
+        else:
+            ref_day = last_deposit_day_by_ccy.get(ccy, as_of)
+            ref_cnh = lookup_fx("CNH", ref_day)
+            used_cnh = (net_amt * lookup_fx(ccy, ref_day)) / ref_cnh if ref_cnh > 0 else ZERO
+        invested_cnh += used_cnh
+        if ccy == "HKD":
+            hkd_to_cnh_equiv = used_cnh
+
+    total_value_cnh = value * usd_to_cnh
+    cnh_return = total_value_cnh - invested_cnh
+    cnh_stock_return = total * usd_to_cnh
+    cnh_return_m = money(cnh_return)
+    cnh_stock_m = money(cnh_stock_return)
+    cnh_fx_m = round(cnh_return_m - cnh_stock_m, 2)
+    ex_total_usd = sum((Decimal(str(item["toUsd"])) for item in fx_exchanges), ZERO)
+    ex_total_cnh = sum((Decimal(str(item["cnhEquiv"])) for item in fx_exchanges), ZERO)
+    avg_ex_usd_to_cnh = round(float(ex_total_cnh / ex_total_usd), 4) if ex_total_usd > 0 else None
+    cnh_summary = {
+        "usdToCnh": round(float(usd_to_cnh), 4) if usd_to_cnh > 0 else None,
+        "investedCnh": money(invested_cnh),
+        "netDepositCnh": money(net_deposit_by_ccy["CNH"]),
+        "netDepositHkd": money(net_deposit_by_ccy["HKD"]),
+        "hkdToCnhEquiv": money(hkd_to_cnh_equiv),
+        "totalValueCnh": money(total_value_cnh),
+        "cnhReturn": cnh_return_m,
+        "cnhReturnPct": percentage(cnh_return, invested_cnh),
+        "cnhStockReturn": cnh_stock_m,
+        "cnhStockReturnPct": percentage(cnh_stock_return, invested_cnh),
+        "cnhFxImpact": cnh_fx_m,
+        "cnhFxImpactPct": percentage(cnh_return - cnh_stock_return, invested_cnh),
+        "avgExchangeUsdToCnh": avg_ex_usd_to_cnh,
+        "fxExchanges": list(reversed(fx_exchanges)),
+    }
+
     return {
         "totalValue": money(value), "secTotal": money(security_value), "secPct": percentage(security_value, value),
         "cashBalances": {c: money(cash[c]) for c in fx_rates}, "cashUsdEquiv": money(value - security_value),
@@ -435,8 +558,9 @@ def compute_account_view(
         "totalReturn": money(total), "totalReturnPct": percentage(total, invested), "netFlows": money(invested),
         "realizedGain": money(realized), "realizedPct": percentage(realized, realized_cost),
         "fxPnl": money(fx_pnl), "otherCashPnl": money(other_pnl), "transferBasisAdjustment": money(transfer_adjustment),
-        "totalDivNet": money(dividend_net),
+        "totalDivNet": money(dividend_net), "pendingTaxRefund": money(pending_tax_refund),
         "divTaxUnmatched": money(unmatched_dividend_tax(paid_distributions) + anonymous_withholding),
+        "cnhSummary": cnh_summary,
         "holdings": holding_rows, "closedToday": closed_rows, "pendingEvents": pending,
         "series": {
             "dates": dates, "values": [None if v is None else money(v) for v in values],
@@ -447,6 +571,7 @@ def compute_account_view(
             "pnl": [None if v is None else money(v) for v in gains], "events": labels,
         },
         "bsTrades": {row["id"]: trades[row["id"]] for row in holding_rows + closed_rows},
+        "stockEvents": {row["id"]: stock_events[row["id"]] for row in holding_rows + closed_rows},
     }
 
 
@@ -540,13 +665,20 @@ def dividend_details(
         matched_gross = sum((v["gross"] / v["qty"] for v in matched), ZERO)
         matched_tax = sum((v["tax"] / v["qty"] for v in matched), ZERO)
         net_month = gross_month * (1 - matched_tax / matched_gross) if gross_month is not None and matched_gross else None
+        est_net_month = (
+            gross_month * (ONE - DEFAULT_WITHHOLDING_RATE)
+            if gross_month is not None and net_month is None
+            else None
+        )
         results[sym] = {
+            "showDividend": sym in DIVIDEND_DISPLAY_SYMBOLS,
             "date": posted[(sym, last)] if last else None,
             "gross": money(payout["gross"]) if payout else None, "tax": money(payout["tax"]) if payout else None,
             "net": money(payout["gross"] - payout["tax"]) if payout else None,
             "entitledQty": float(payout["qty"]) if payout and not payout["unconfirmed"] else None,
             "monthlyGrossYield": percentage(gross_month, current) if gross_month is not None else None,
             "monthlyNetYield": percentage(net_month, current) if net_month is not None else None,
+            "estimatedMonthlyNetYield": percentage(est_net_month, current) if est_net_month is not None else None,
             "yieldCoverageStart": f"{first_month // 12:04d}-{first_month % 12 + 1:02d}" if samples else None,
             "sampleCount": len(samples), "monthCount": month_count,
         }

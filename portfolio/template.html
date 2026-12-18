@@ -46,11 +46,13 @@
       <div class="value-split">
         <div class="split-left">
           <span class="split-label">证券市值<span class="split-pct" data-sec-pct></span></span>
-          <span class="split-val" data-sec-mv></span>
+          <span class="split-val split-val-lg" data-sec-mv></span>
         </div>
         <div class="split-right">
-          <span class="split-label">现金<span class="split-pct" data-cash-pct></span></span>
-          <span class="split-val" data-cash-usd></span>
+          <div class="cash-lines" data-cash-block>
+            <span class="split-label">现金<span class="split-pct" data-cash-pct></span></span>
+            <span class="split-val cash-total-val" data-cash-usd></span>
+          </div>
           <div class="cash-lines" data-cash-lines></div>
         </div>
       </div>
@@ -64,10 +66,10 @@
           <span class="kpi-badge" data-unrealized-pct></span>
         </div>
       </div>
-      <div class="kpi-foot">
-        <div class="kv-row">
+      <div class="kpi-foot lastday-foot">
+        <div class="lastday-block">
           <span class="kv-key">最后一个交易日<span class="kv-note">@@SESSION_SHORT@@</span></span>
-          <span class="kv-val" data-lastday-summary></span>
+          <span class="lastday-val" data-lastday-summary></span>
         </div>
       </div>
     </div>
@@ -86,8 +88,12 @@
           <span class="kv-val" data-realized></span>
         </div>
         <div class="kv-row">
-          <span class="kv-key">总股息<span class="kv-note">税后</span></span>
+          <span class="kv-key">总股息<span class="kv-note">(税后)</span></span>
           <span class="kv-val" data-total-div></span>
+        </div>
+        <div class="kv-row" title="仅统计盈透账户备兑 ETF 预计次年退税（GPIX/GPIQ 85%，SPYI/QQQI 95%）；嘉信不退税">
+          <span class="kv-key">待退税<span class="kv-note">(盈透累计)</span></span>
+          <span class="kv-val" data-pending-refund></span>
         </div>
       </div>
     </div>
@@ -126,6 +132,7 @@
       </div>
     </div>
     <div class="tv-chart-stage">
+      <div class="tv-bench-legend" data-tv-bench-legend hidden></div>
       <div class="tv-legend" data-tv-legend hidden></div>
       <div class="tv-tooltip" data-tv-tooltip hidden></div>
       <div class="tv-chart-wrap" id="tv-chart-wrap"></div>
@@ -167,7 +174,7 @@
             <th scope="col">现价 / 成本</th>
             <th scope="col" class="sortable" data-sort="pnl">日盈亏<span class="sort-arrow" data-arrow="pnl"></span></th>
             <th scope="col" class="sortable" data-sort="unrealized">未实现收益<span class="sort-arrow" data-arrow="unrealized"></span></th>
-            <th scope="col" class="sortable" data-sort="actDiv" title="上行：最近一期实际到账（税前 / 税后）；下行：月股息率（税前 / 税后）">股息 / 月率<span class="sort-arrow" data-arrow="actDiv"></span></th>
+            <th scope="col" class="sortable" data-sort="actDiv" title="仅 GPIQ / GPIX / SPYI / QQQI / SCHD 展示；上行最近一期实际到账（税前 / 税后），下行月股息率（税前 / 税后，无实测扣税默认按 10% 估算）">股息（率）<span class="sort-arrow" data-arrow="actDiv"></span></th>
             <th scope="col" class="sortable" data-sort="weight">仓位占比<span class="sort-arrow" data-arrow="weight"></span></th>
             <th scope="col" class="sortable active" data-sort="value">市值<span class="sort-arrow" data-arrow="value">↑</span></th>
           </tr>
@@ -178,13 +185,49 @@
     </div>
   </section>
 
+  <!-- 资金流向与人民币收益拆解（桑基图解 + 总分结构 + 默认收起汇兑明细） -->
+  <section class="card" id="cnh-flow-card" aria-label="资金流向与人民币收益拆解">
+    <div class="card-head">
+      <div class="card-head-left">
+        <h2 class="card-title">资金流向与人民币收益拆解</h2>
+      </div>
+      <span class="meta-pill" data-cnh-fx-pill></span>
+    </div>
+    <div class="sankey-scroll">
+      <div class="sankey-layout">
+        <div class="sankey-pane">
+          <svg id="cnh-sankey-svg" viewBox="0 0 580 188" class="sankey-svg" role="img" aria-label="资金流向桑基图"></svg>
+        </div>
+        <div class="decomp-pane" data-cnh-decomp></div>
+      </div>
+    </div>
+    <details class="fx-details" data-fx-details>
+      <summary><span data-fx-summary>历次汇兑与出入金明细</span></summary>
+      <div class="table-wrap fx-table-wrap">
+        <table class="fx-table">
+          <thead>
+            <tr>
+              <th scope="col">日期</th>
+              <th scope="col">操作</th>
+              <th scope="col">转出原币</th>
+              <th scope="col">兑得美元</th>
+              <th scope="col">触发汇率</th>
+              <th scope="col">折算人民币</th>
+            </tr>
+          </thead>
+          <tbody data-fx-tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
   <details class="notes">
     <summary>口径说明（图表、股息、外币余额与收益对账）</summary>
     <div class="notes-body">
-      <p>1. <strong>数据来源与刷新</strong>：持仓、成本、历史买卖点与实际股息来自 <code>data/state/sync_state.json</code>；日线行情来自 Yahoo Finance 并本地缓存。同步流水运行 <code>python3 scripts/tradingview_sync.py</code>，单独刷新行情运行 <code>python3 scripts/portfolio_refresh.py</code>。</p>
-      <p>2. <strong>原币余额与汇率</strong>：出入金按流水记录汇率折算，换汇使用两腿的实际到账金额。每日余额使用截至该日最近的账本汇率，缺失时用默认参考率。估值日采用 1 USD = @@CNH@@ CNH / @@HKD@@ HKD，汇兑及外币估值变动计入收益。</p>
-      <p>3. <strong>月股息率</strong>：把每股派息按自然月汇总，取最多 12 个月的月均值，再除以当前收盘价。样本期内完整的无派息月份按零计，本月已有派息时纳入。税后率以可匹配的实际到账扣税为依据，首行金额仍显示最近一期实际到账。</p>
-      <p>4. <strong>走势图与技术分析</strong>：组合模式支持 <code>收益率 (TWR)</code>（剔除出入金与单券商转仓台阶）与 <code>总价值</code> 切换；点击任意持仓行进入个股 <code>日K / 周K / 月K</code>，常驻 TradingView 官方三色 <code>BOLL(20, 2)</code>、历史 <code>B/S</code> 徽章与独立联动 Wilder <code>RSI(14)</code>（0–100 锁轴，30/70 加粗标示与局部面积突出，20/80 压线居中）。</p>
+      <p>1. <strong>数据来源与刷新</strong>：持仓、成本、历史买卖点与实际股息来自 <code>data/state/sync_state.json</code>；日线行情与离岸人民币汇率（<code>CNH=X</code>）来自 Yahoo Finance 并本地缓存。同步流水运行 <code>python3 scripts/tradingview_sync.py</code>，单独刷新行情运行 <code>python3 scripts/portfolio_refresh.py</code>。</p>
+      <p>2. <strong>原币余额与人民币拆解</strong>：出入金按流水记录汇率折算，HKD 等其他币种按盈透汇兑成美元时的汇率折算人民币投入。估值日采用 1 USD = @@CNH@@ CNH / @@HKD@@ HKD；人民币总盈亏按「股票 / 投资收益（美元收益按当前汇率折算）+ 汇率影响（历史投入成本汇率变动）」精确拆解。</p>
+      <p>3. <strong>股息（率）与待退税</strong>：持仓表仅对 <code>GPIQ / GPIX / SPYI / QQQI / SCHD</code> 展示月股息率（最多 12 个月每股月均派息 ÷ 当前收盘价），尚无实际入账的标的默认按 10% 预扣税估算税后月率。待退税仅统计盈透账户备兑 ETF 预计次年退税（GPIX/GPIQ 85%，SPYI/QQQI 95%），嘉信账户默认不退税。</p>
+      <p>4. <strong>走势图与技术分析</strong>：组合收益率 (TWR) 支持左上角一键叠加 <code>SPY</code>（银灰虚线）与 <code>QQQ</code>（科技蓝虚线）对比；点击任意持仓行进入个股 <code>日K / 周K / 月K</code>，常驻 <code>BOLL(20, 2)</code>、持仓均价水平虚线、圆形光晕 <code>B/S/T/D</code> 事件标记与联动 Wilder <code>RSI(14)</code>。</p>
     </div>
   </details>
   <p class="ledger-status"><a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> · Copyright © 2025 TradingView, Inc.</p>

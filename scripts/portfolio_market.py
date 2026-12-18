@@ -5,7 +5,7 @@ import json
 import math
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -37,6 +37,7 @@ _EARLY = set("""
 # https://www.direxion.com/press-release/direxion-to-split-nine-etfs
 _VERIFIED = {"SOXS": {"2026-03-05": Decimal("0.05"), "2026-07-15": Decimal("0.1")}}
 _FIELDS = ("open", "high", "low", "close")
+BENCHMARK_SYMBOLS = ("SPY", "QQQ")
 
 
 def is_session(day: str) -> bool:
@@ -93,6 +94,8 @@ class MarketSnapshot:
     latest_session: str
     quality_flags: list[str]
     cache_payload: dict
+    fx_rates: dict[str, float] = field(default_factory=dict)
+    fx_as_of: str | None = None
 
 
 def _bars(symbol, rows, through):
@@ -193,6 +196,46 @@ def _download(symbol: str, start_date: str, end_date: str) -> Quotes:
     raise RuntimeError(f"Yahoo Finance 拉取 {symbol}（{start_date} 至 {end_date}）失败：{failure}") from failure
 
 
+def fetch_fx_rate(pair: str = "CNH=X", expected_currency: str = "CNH") -> tuple[float, str]:
+    """从 Yahoo Finance 获取 USD 兑目标外币的最新汇率，并返回 (1 外币 = x USD, 日期)。"""
+    for attempt, host in enumerate(("query1", "query2", "query1", "query2")):
+        url = f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(pair, safe='')}?range=5d&interval=1d"
+        try:
+            req = Request(url, headers={"User-Agent": "Mozilla/5.0", "Connection": "close"})
+            with urlopen(req, timeout=15) as response:
+                chart = json.load(response)["chart"]
+            if not chart.get("result"):
+                raise ValueError(chart.get("error") or "无汇率数据")
+            node = chart["result"][0]
+            meta = node.get("meta", {})
+            if expected_currency and meta.get("currency", "").upper() != expected_currency.upper():
+                raise ValueError(f"{pair} 返回币种 {meta.get('currency')} 与预期 {expected_currency} 不符")
+            ts_list = node.get("timestamp") or []
+            closes = (node.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
+            usd_to_ccy = None
+            fx_day = None
+            for ts, val in reversed(list(zip(ts_list, closes))):
+                if val is not None and math.isfinite(float(val)) and float(val) > 0:
+                    usd_to_ccy = float(val)
+                    fx_day = datetime.fromtimestamp(ts, ET).date().isoformat()
+                    break
+            rm_price = meta.get("regularMarketPrice")
+            rm_time = meta.get("regularMarketTime")
+            if rm_price is not None and math.isfinite(float(rm_price)) and float(rm_price) > 0:
+                rm_day = datetime.fromtimestamp(rm_time, ET).date().isoformat() if rm_time else fx_day
+                if usd_to_ccy is None or (rm_day and (fx_day is None or rm_day >= fx_day)):
+                    usd_to_ccy = float(rm_price)
+                    fx_day = rm_day or fx_day
+            if usd_to_ccy is None or not (4.0 <= usd_to_ccy <= 12.0):
+                raise ValueError(f"{pair} 汇率数值超出合理范围：{usd_to_ccy}")
+            return round(1.0 / usd_to_ccy, 8), fx_day or ""
+        except (OSError, ValueError, KeyError, IndexError, TypeError, ArithmeticError) as exc:
+            failure = exc
+            if attempt < 3:
+                time.sleep(0.8 * (attempt + 1))
+    raise RuntimeError(f"Yahoo Finance 拉取汇率 {pair} 失败：{failure}") from failure
+
+
 def _cached(symbol, cache, latest):
     stamp = cache.get("fetched_by_symbol", {}).get(symbol, cache.get("fetched_at", ""))
     through = latest
@@ -250,12 +293,14 @@ def load_market_snapshot(
     symbols: Iterable[str], *, cache_path: Path, now: datetime | None = None,
     fetch: bool = True, active_symbols: set[str] | None = None, first_date: str | None = None,
     required_symbols: Callable[[str, dict[str, dict[str, Decimal]]], set[str]] | None = None, dry_run: bool = False,
+    benchmark_symbols: Iterable[str] = (), fetch_fx: bool = False,
 ) -> MarketSnapshot:
     """只构建快照。调用方在估值及渲染均成功后原子发布 cache_payload。"""
     now = now or datetime.now(ET)
     latest = latest_completed_session(now)
-    symbols = sorted(set(symbols))
-    active = set(symbols) if active_symbols is None else set(active_symbols)
+    benchmarks = sorted(set(benchmark_symbols))
+    symbols = sorted(set(symbols) | set(benchmarks))
+    active = set(symbols) if active_symbols is None else (set(active_symbols) | set(benchmarks))
     flags = []
     cache_path = Path(cache_path)
     try:
@@ -338,6 +383,27 @@ def load_market_snapshot(
             factor = split_factor(q.splits, b["time"])
             prices[s].append(dict(time=b["time"], **{k: Decimal(str(b[k])) * factor for k in _FIELDS}))
         dividends[s] = {d: amount * split_factor(q.splits, d) for d, amount in q.dividends.items() if d <= as_of}
+    fx_rates: dict[str, float] = {}
+    fx_as_of: str | None = None
+    cached_fx = cache.get("fx_rates")
+    if isinstance(cached_fx, dict):
+        for ccy, rate in cached_fx.items():
+            try:
+                val = float(rate)
+                if math.isfinite(val) and val > 0:
+                    fx_rates[ccy] = val
+            except (TypeError, ValueError):
+                continue
+        if isinstance(cache.get("fx_as_of"), str) and cache.get("fx_as_of"):
+            fx_as_of = cache["fx_as_of"]
+    if fetch and fetch_fx:
+        try:
+            cnh_to_usd, fx_day = fetch_fx_rate("CNH=X", "CNH")
+            fx_rates["CNH"] = cnh_to_usd
+            fx_as_of = fx_day or latest
+        except (RuntimeError, ValueError, OSError) as exc:
+            flags.append(f"汇率 CNH=X 刷新失败，沿用缓存或账本参考汇率：{exc}")
+
     fetched_at = max(filter(None, stamps.values()), key=datetime.fromisoformat, default="")
     payload = {
         "schema_version": 2, "source": "Yahoo Finance", "fetched_at": fetched_at,
@@ -346,5 +412,9 @@ def load_market_snapshot(
         "splits": {s: {d: str(v) for d, v in q.splits.items()} for s, q in quotes.items()},
         "dividends": {s: {d: str(v) for d, v in q.dividends.items()} for s, q in quotes.items()},
     }
+    if fx_rates:
+        payload["fx_rates"] = fx_rates
+        if fx_as_of:
+            payload["fx_as_of"] = fx_as_of
     return MarketSnapshot(as_of, trading_days, prices, chart_prices, {s: q.splits for s, q in quotes.items()},
-                          dividends, fetched_at, stamps, latest, flags, payload)
+                          dividends, fetched_at, stamps, latest, flags, payload, fx_rates, fx_as_of)
