@@ -211,11 +211,11 @@
             <th scope="col">标的</th>
             <th scope="col">数量</th>
             <th scope="col">现价 / 成本</th>
-            <th scope="col" title="上行最近一期实际到账税前金额，下行税前月股息率">股息税前（%）</th>
-            <th scope="col" title="上行最近一期实际到账税后金额，下行税后月股息率（无实收默认按 10% 预扣税估算）">股息税后（%）</th>
-            <th scope="col" title="累计预扣股息税；盈透备兑 ETF 下行附预计次年退税">累计扣税</th>
-            <th scope="col">仓位权重</th>
-            <th scope="col">市值</th>
+            <th scope="col" class="sortable" data-div-sort="divGross" title="上行最近一期实际到账税前金额，下行税前月股息率"><span class="sort-arrow" data-div-arrow="divGross"></span>股息税前（%）</th>
+            <th scope="col" class="sortable" data-div-sort="divNet" title="上行最近一期实际到账税后金额，下行税后月股息率（无实收默认按 10% 预扣税估算）"><span class="sort-arrow" data-div-arrow="divNet"></span>股息税后（%）</th>
+            <th scope="col" class="sortable" data-div-sort="divTax" title="累计预扣股息税；盈透备兑 ETF 下行附预计次年退税"><span class="sort-arrow" data-div-arrow="divTax"></span>累计扣税</th>
+            <th scope="col" class="sortable" data-div-sort="weight"><span class="sort-arrow" data-div-arrow="weight"></span>仓位权重</th>
+            <th scope="col" class="sortable active" data-div-sort="value"><span class="sort-arrow" data-div-arrow="value">↑</span>市值</th>
           </tr>
         </thead>
         <tbody data-div-tbody></tbody>

@@ -102,6 +102,8 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   let symbol = "";
   let sortBy = "value";
   let sortDir = "asc";
+  let divSortBy = "value";
+  let divSortDir = "asc";
   const showBenchmarks = { SPY: true, QQQ: false };
 
   let tvChart = null;
@@ -1353,11 +1355,30 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         <td class="strong-cell">${usd(accData.secTotal)}</td>
       </tr>`;
 
-    // 收息标的明细独立卡片（与持仓表同为 8 列，按市值升序）
+    // 收息标的明细独立卡片（与持仓表同为 8 列，支持独立列头排序，默认按市值升序）
+    ["divGross", "divNet", "divTax", "weight", "value"].forEach((key) => {
+      const th = $(`th[data-div-sort="${key}"]`);
+      const arrow = $(`[data-div-arrow="${key}"]`);
+      if (!th || !arrow) return;
+      const active = divSortBy === key;
+      th.classList.toggle("active", active);
+      arrow.textContent = active ? (divSortDir === "desc" ? "↓" : "↑") : "";
+    });
     const divCard = $("#dividend-card");
+    const divDir = divSortDir === "desc" ? -1 : 1;
     const divHeld = [...accData.holdings]
       .filter((a) => a.showTotalDividend || (a.lastDiv && a.lastDiv.showDividend))
-      .sort((a, b) => a.mv - b.mv || a.id.localeCompare(b.id));
+      .sort((a, b) => {
+        const metric = (item) => {
+          if (divSortBy === "divGross") return item.lastDiv?.gross ?? -1;
+          if (divSortBy === "divNet") return item.lastDiv?.net ?? -1;
+          if (divSortBy === "divTax") return item.totalDivTax ?? -1;
+          return item.mv;
+        };
+        const va = metric(a), vb = metric(b);
+        if (va === vb || Math.abs(va - vb) < 1e-6) return a.id.localeCompare(b.id);
+        return (va - vb) * divDir;
+      });
     if (divCard) {
       if (!divHeld.length) {
         divCard.hidden = true;
@@ -1905,6 +1926,14 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       const key = sortTh.dataset.sort;
       if (sortBy === key) sortDir = sortDir === "desc" ? "asc" : "desc";
       else { sortBy = key; sortDir = "desc"; }
+      render(false);
+      return;
+    }
+    const divSortTh = e.target.closest("th[data-div-sort]");
+    if (divSortTh) {
+      const key = divSortTh.dataset.divSort;
+      if (divSortBy === key) divSortDir = divSortDir === "desc" ? "asc" : "desc";
+      else { divSortBy = key; divSortDir = "desc"; }
       render(false);
       return;
     }
