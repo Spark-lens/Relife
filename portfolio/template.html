@@ -43,17 +43,23 @@
           <strong class="kpi-val" data-value></strong>
         </div>
       </div>
-      <div class="value-split">
-        <div class="split-left">
-          <span class="split-label">证券市值<span class="split-pct" data-sec-pct></span></span>
-          <span class="split-val split-val-lg" data-sec-mv></span>
+      <div class="value-foot">
+        <div class="alloc-bar" data-alloc-bar aria-label="仓位与现金比例">
+          <div class="alloc-seg alloc-seg-sec" data-alloc-sec></div>
+          <div class="alloc-seg alloc-seg-cash" data-alloc-cash></div>
         </div>
-        <div class="split-right">
-          <div class="cash-lines" data-cash-block>
-            <span class="split-label">现金<span class="split-pct" data-cash-pct></span></span>
-            <span class="split-val cash-total-val" data-cash-usd></span>
+        <div class="value-split">
+          <div class="split-left">
+            <span class="split-label">证券市值<span class="split-pct" data-sec-pct></span></span>
+            <span class="split-val split-val-lg" data-sec-mv></span>
           </div>
-          <div class="cash-lines" data-cash-lines></div>
+          <div class="split-right">
+            <div class="cash-lines" data-cash-block>
+              <span class="split-label">现金<span class="split-pct" data-cash-pct></span></span>
+              <span class="split-val cash-total-val" data-cash-usd></span>
+            </div>
+            <div class="cash-lines" data-cash-lines></div>
+          </div>
         </div>
       </div>
     </div>
@@ -100,7 +106,12 @@
   </section>
 
   <!-- 中：TradingView Lightweight Charts v5 -->
-  <section class="card" id="chart-card" aria-label="走势图">
+  <div class="chart-card-shell">
+    <div class="card-left-rail" data-left-axis-rail hidden>
+      <button type="button" class="rail-btn" data-left-axis-toggle aria-pressed="false" title="展开左侧百分比刻度" aria-label="展开或收起左侧百分比刻度"><span class="rail-icon">%</span></button>
+      <button type="button" class="rail-btn" data-left-axis-ref hidden title="切换左轴 0.00% 基准（现价 / 持仓均价）"><span class="rail-vert" data-left-axis-ref-label>现价</span></button>
+    </div>
+    <section class="card" id="chart-card" aria-label="走势图">
     <div class="card-head">
       <div class="card-head-left">
         <div class="card-title-row">
@@ -146,7 +157,8 @@
       <span class="chart-event-note" data-chart-event></span>
       <span class="chart-trade-note" data-chart-extra hidden></span>
     </div>
-  </section>
+    </section>
+  </div>
 
   <!-- 下：当前持仓表（纯净 8 列） -->
   <section class="card" aria-label="当前持仓">

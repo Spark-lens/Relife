@@ -45,6 +45,8 @@
     --tv-sankey-schwab: #4a90e2;
     --tv-sankey-result: #df6583;
     --tv-topbar-bg: rgba(19, 19, 22, 0.78);
+    --tv-alloc-sec: #e5e5ea;
+    --tv-alloc-cash: rgba(255, 255, 255, 0.22);
     --tv-card-shadow: none;
     --tv-focus-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
@@ -96,6 +98,8 @@
     --tv-sankey-schwab: #2f7cd3;
     --tv-sankey-result: #c74b69;
     --tv-topbar-bg: rgba(255, 255, 255, 0.78);
+    --tv-alloc-sec: #1d1d1f;
+    --tv-alloc-cash: rgba(0, 0, 0, 0.14);
     --tv-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.025);
     --tv-focus-shadow: 0 2px 6px rgba(0, 0, 0, 0.045), 0 8px 24px rgba(0, 0, 0, 0.035);
   }
@@ -359,10 +363,24 @@
     padding: 3px 10px;
   }
 
-  /* 组合价值底部分项：保留原左右布局，去分隔线并放大证券市值 */
+  /* 组合价值底部分项：保留原左右布局与 USD/CNH 上下排列，上方叠加细双段仓位/现金比例条 */
+  .value-foot {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .alloc-bar {
+    display: flex; width: 100%; height: 5px; gap: 2px;
+    border-radius: 999px; overflow: hidden;
+  }
+  .alloc-seg {
+    height: 100%; border-radius: 999px;
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .alloc-seg-sec { background: var(--tv-alloc-sec); }
+  .alloc-seg-cash { background: var(--tv-alloc-cash); }
+
   .value-split {
     display: flex; align-items: flex-start; justify-content: space-between;
-    gap: 14px; padding-top: 4px;
+    gap: 14px; padding-top: 2px;
   }
   .split-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .split-right { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
@@ -393,6 +411,31 @@
 
   .up { color: var(--tv-up) !important; }
   .down { color: var(--tv-down) !important; }
+
+  /* 图表面板外壳与左外侧百分比刻度挂耳（不侵入图表内部布局） */
+  .chart-card-shell { position: relative; }
+  .card-left-rail {
+    position: absolute; right: 100%; top: 74px; margin-right: -1px; z-index: 9;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .rail-btn {
+    width: 28px; padding: 7px 0;
+    border: 1px solid var(--tv-border); border-right: none;
+    border-radius: 9px 0 0 9px;
+    background: var(--tv-panel); color: var(--tv-faint);
+    font-family: var(--font-apple); font-size: 11px; font-weight: 500; line-height: 1.2;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+    box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  [data-theme="light"] .rail-btn { box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.045); }
+  .rail-btn:hover { color: var(--tv-text-strong); border-color: var(--tv-border-strong); background: var(--tv-panel-focus); }
+  .rail-btn.is-active { color: var(--tv-text-strong); border-color: var(--tv-border-strong); }
+  .rail-icon { font-family: var(--font-mono); font-size: 12px; font-weight: 600; line-height: 1; }
+  .rail-vert { writing-mode: vertical-rl; letter-spacing: 1px; padding: 2px 0; }
+  @media (max-width: 1360px) {
+    .main { padding-left: 40px; }
+  }
 
   /* 图表面板 */
   .card-head {
@@ -448,12 +491,16 @@
     display: flex; flex-direction: column; gap: 2px;
     font-size: 11.5px; line-height: 1.4;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: left 0.15s ease;
   }
   .tv-rsi-legend {
     position: absolute; left: 16px; top: 8px; z-index: 5; pointer-events: none;
     font-size: 11.5px; line-height: 1.4;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: left 0.15s ease;
   }
+  .tv-legend.has-left-axis,
+  .tv-rsi-legend.has-left-axis { left: 82px; }
   [data-theme="light"] .tv-legend,
   [data-theme="light"] .tv-rsi-legend { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85); }
 

@@ -99,6 +99,8 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   let rangeKey = "1M";
   let chartMode = "twr";
   let klinePeriod = "D";
+  let klineLeftAxisOpen = true;
+  let klineLeftAxisRef = "close";
   let symbol = "";
   let sortBy = "value";
   let sortDir = "asc";
@@ -624,7 +626,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
 
   const RANGE_LABELS = { "1W": "1 周", "1M": "1 月", "3M": "3 月", "6M": "半年", "YTD": "今年以来", "1Y": "1 年", "ALL": "全部" };
 
-  function renderChart() {
+  function renderChart(preserveRange = null) {
     const accData = PORTFOLIO_DATA.accounts[account];
     const allItems = [...accData.holdings, ...accData.closedToday];
     const asset = allItems.find((a) => a.id === symbol);
@@ -643,6 +645,23 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     const rawCandles = asset ? PORTFOLIO_DATA.candles[asset.id] : null;
     const periodData = asset && rawCandles ? buildPeriodBars(rawCandles, klinePeriod) : null;
     const periodName = klinePeriod === "D" ? "日K" : klinePeriod === "W" ? "周K" : "月K";
+    const isStockView = Boolean(asset && periodData);
+    const hasAvgCost = Boolean(asset && !asset.isClosed && asset.avgCost > 0 && asset.chartAvgCost > 0);
+    const leftAxisVisible = isStockView && klineLeftAxisOpen;
+
+    const leftRail = $("[data-left-axis-rail]");
+    if (leftRail) {
+      leftRail.hidden = !isStockView;
+      const toggleBtn = $("[data-left-axis-toggle]");
+      toggleBtn.classList.toggle("is-active", klineLeftAxisOpen);
+      toggleBtn.setAttribute("aria-pressed", String(klineLeftAxisOpen));
+      toggleBtn.title = klineLeftAxisOpen ? "收起左侧百分比刻度" : "展开左侧百分比刻度";
+      const refBtn = $("[data-left-axis-ref]");
+      refBtn.hidden = !leftAxisVisible || !hasAvgCost;
+      $("[data-left-axis-ref-label]").textContent = (klineLeftAxisRef === "cost" && hasAvgCost) ? "均价" : "现价";
+    }
+    $("[data-tv-legend]").classList.toggle("has-left-axis", leftAxisVisible);
+    $("[data-tv-rsi-legend]").classList.toggle("has-left-axis", leftAxisVisible);
 
     const sigPill = $("[data-signal-pill]");
     if (asset && periodData) {
@@ -713,7 +732,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       const indicatorCoverage = periodData.boll.middle.at(-1) == null ? " · 历史不足以计算 BOLL" : "";
       $("[data-chart-detail]").textContent = `现价 ${usd(asset.close)}${costText}${indicatorCoverage}`;
 
-      tvChart = createChart(chartWrap, baseChartOpts(chartWrap.clientHeight || 310, false));
+      tvChart = createChart(chartWrap, {
+        ...baseChartOpts(chartWrap.clientHeight || 310, false),
+        leftPriceScale: leftAxisVisible ? {
+          visible: true,
+          borderColor: pal.border,
+          minimumWidth: 68,
+          scaleMargins: { top: 0.12, bottom: 0.21 }
+        } : { visible: false },
+        handleScale: leftAxisVisible ? {
+          axisPressedMouseMove: { time: true, price: false },
+          axisDoubleClickReset: { time: true, price: false },
+          mouseWheel: true,
+          pinch: true
+        } : undefined
+      });
       tvRsiChart = createChart(rsiWrap, {
         ...baseChartOpts(rsiWrap.clientHeight || 156, true),
         grid: { vertLines: { color: pal.border, style: LineStyle.Dotted }, horzLines: { visible: false } },
@@ -723,6 +756,14 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           mouseWheel: true,
           pinch: true
         },
+        leftPriceScale: leftAxisVisible ? {
+          visible: true,
+          borderColor: pal.border,
+          minimumWidth: 68,
+          ticksVisible: false,
+          autoScale: true,
+          scaleMargins: { top: 0.08, bottom: 0.08 }
+        } : { visible: false },
         rightPriceScale: {
           borderColor: pal.border,
           minimumWidth: 84,
@@ -765,6 +806,55 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       bollUpperSeries.setData(mkLineData(periodData.boll.upper));
       bollMidSeries.setData(mkLineData(periodData.boll.middle));
       bollLowerSeries.setData(mkLineData(periodData.boll.lower));
+
+      if (leftAxisVisible && lastBar) {
+        const leftRefPrice = (klineLeftAxisRef === "cost" && hasAvgCost) ? asset.chartAvgCost : lastBar.close;
+        const fmtRelPct = (p) => {
+          if (!(leftRefPrice > 0)) return "";
+          const v = ((p - leftRefPrice) / leftRefPrice) * 100;
+          if (Math.abs(v) < 0.005) return "0.00%";
+          return `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
+        };
+        const leftMirrorSeries = tvChart.addSeries(CandlestickSeries, {
+          priceScaleId: "left",
+          upColor: "rgba(0,0,0,0)",
+          downColor: "rgba(0,0,0,0)",
+          borderVisible: false,
+          wickVisible: false,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          priceFormat: { type: "custom", minMove: 0.01, formatter: fmtRelPct }
+        });
+        const mirrorBars = bars.map((b, i) => {
+          const u = periodData.boll.upper[i];
+          const l = periodData.boll.lower[i];
+          const hi = u !== null ? Math.max(b.high, u) : b.high;
+          const lo = l !== null ? Math.min(b.low, l) : b.low;
+          return { time: b.time, open: b.open, high: hi, low: lo, close: b.close };
+        });
+        leftMirrorSeries.setData(mirrorBars);
+
+        const lastPrev = bars.length > 1 ? bars[bars.length - 2].close : lastBar.open;
+        const lastToneColor = lastBar.close >= lastPrev ? pal.up : pal.down;
+        leftMirrorSeries.createPriceLine({
+          price: lastBar.close,
+          lineVisible: false,
+          axisLabelVisible: true,
+          axisLabelColor: lastToneColor,
+          axisLabelTextColor: "#ffffff",
+          title: ""
+        });
+        if (hasAvgCost) {
+          leftMirrorSeries.createPriceLine({
+            price: asset.chartAvgCost,
+            lineVisible: false,
+            axisLabelVisible: true,
+            axisLabelColor: pal.muted,
+            axisLabelTextColor: "#ffffff",
+            title: ""
+          });
+        }
+      }
 
       const rawStockEvs = (accData.stockEvents && accData.stockEvents[asset.id]) || accData.bsTrades[asset.id] || [];
       const evMap = new Map();
@@ -825,6 +915,19 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         autoscaleInfoProvider: fixedRsiRange
       });
       rsiSeries.setData(rsiData);
+      if (leftAxisVisible) {
+        const rsiLeftSpacer = tvRsiChart.addSeries(LineSeries, {
+          priceScaleId: "left",
+          color: "rgba(0,0,0,0)",
+          lineWidth: 1,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          crosshairMarkerVisible: false,
+          priceFormat: { type: "custom", minMove: 1, formatter: () => "" },
+          autoscaleInfoProvider: fixedRsiRange
+        });
+        rsiLeftSpacer.setData(rsiData);
+      }
 
       if (typeof rsiSeries.attachPrimitive === "function") {
         rsiSeries.attachPrimitive(createRsiExtremeLinesPrimitive(rsiSeries, pal));
@@ -852,7 +955,10 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       });
 
       const defaultSpan = klinePeriod === "D" ? 100 : klinePeriod === "W" ? 80 : bars.length;
-      if (bars.length > defaultSpan) {
+      if (preserveRange) {
+        tvChart.timeScale().setVisibleLogicalRange(preserveRange);
+        tvRsiChart.timeScale().setVisibleLogicalRange(preserveRange);
+      } else if (bars.length > defaultSpan) {
         const initRange = { from: bars.length - defaultSpan, to: bars.length + 4 };
         tvChart.timeScale().setVisibleLogicalRange(initRange);
         tvRsiChart.timeScale().setVisibleLogicalRange(initRange);
@@ -1244,6 +1350,16 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     $("[data-sec-pct]").textContent = pct(accData.secPct);
     $("[data-cash-pct]").textContent = pct(accData.cashWeight);
     $("[data-cash-usd]").textContent = usd(accData.cashUsdEquiv);
+
+    const allocBarEl = $("[data-alloc-bar]");
+    if (allocBarEl) {
+      const secBarPct = Math.max(0, Math.min(100, Number(accData.secPct) || 0));
+      const cashBarPct = Math.max(0, 100 - secBarPct);
+      $("[data-alloc-sec]").style.width = `${secBarPct.toFixed(2)}%`;
+      $("[data-alloc-cash]").style.width = `${cashBarPct.toFixed(2)}%`;
+      allocBarEl.style.gap = (secBarPct > 0 && cashBarPct > 0) ? "2px" : "0px";
+      allocBarEl.title = `证券市值 ${pct(accData.secPct)} · 现金 ${pct(accData.cashWeight)}`;
+    }
 
     const cashLines = CCY_ORDER
       .filter((ccy) => Math.abs(accData.cashBalances[ccy] || 0) > 1e-6)
@@ -1910,6 +2026,18 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       chartMode = modeBtn.dataset.chartMode;
       document.querySelectorAll("[data-chart-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b === modeBtn)));
       renderChart();
+      return;
+    }
+    if (e.target.closest("[data-left-axis-toggle]")) {
+      const savedRange = tvChart ? tvChart.timeScale().getVisibleLogicalRange() : null;
+      klineLeftAxisOpen = !klineLeftAxisOpen;
+      renderChart(savedRange);
+      return;
+    }
+    if (e.target.closest("[data-left-axis-ref]")) {
+      const savedRange = tvChart ? tvChart.timeScale().getVisibleLogicalRange() : null;
+      klineLeftAxisRef = klineLeftAxisRef === "close" ? "cost" : "close";
+      renderChart(savedRange);
       return;
     }
     const klineBtn = e.target.closest("[data-kline-period]");
