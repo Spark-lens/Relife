@@ -880,14 +880,19 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           if (ev.side === "B" || ev.side === "S") return `${ev.side === "B" ? "买入" : "卖出"} ${fmtQty(ev.qty)} 股 @ ${usd(ev.price)}`;
           if (ev.side === "T") return `转仓${ev.dir === "in" ? "转入" : "转出"} ${fmtQty(ev.qty)} 股`;
           if (ev.side === "D") {
-            const ps = ev.perShareGross != null ? `（每股 ${fmtPerShare(ev.perShareGross)} / ${fmtPerShare(ev.perShareNet)}）` : "";
+            const ps = ev.perShareGross != null
+              ? `（每股 ${fmtPerShare(ev.perShareGross)} / ${fmtPerShare(ev.perShareNet)}）`
+              : "（待同步除息公告后显示每股数据）";
             return `分红 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)}${ps}`;
           }
           return "";
         };
         const formatEvTooltip = (ev) => {
-          if (ev.side === "D" && ev.perShareGross != null && ev.shares != null) {
-            return `${escapeHtml(ev.date)} 分红 (${fmtQty(ev.shares)} 股)<div class="tv-tt-bs-sub">总额 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)} · 每股 ${fmtPerShare(ev.perShareGross)} / ${fmtPerShare(ev.perShareNet)}</div>`;
+          if (ev.side === "D") {
+            if (ev.perShareGross != null && ev.shares != null) {
+              return `${escapeHtml(ev.date)} 分红 (${fmtQty(ev.shares)} 股)<div class="tv-tt-bs-sub">总额 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)} · 每股 ${fmtPerShare(ev.perShareGross)} / ${fmtPerShare(ev.perShareNet)}</div>`;
+            }
+            return `${escapeHtml(ev.date)} 分红<div class="tv-tt-bs-sub">总额 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)} · 待行情同步除息公告后显示每股数据</div>`;
           }
           return `${escapeHtml(ev.date)} ${escapeHtml(formatEvSummary(ev))}`;
         };
