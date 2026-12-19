@@ -27,7 +27,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   let symbol = "";
   let sortBy = "value";
   let sortDir = "asc";
-  const showBenchmarks = { SPY: true, QQQ: true };
+  const showBenchmarks = { SPY: true, QQQ: false };
 
   let tvChart = null;
   let tvRsiChart = null;
@@ -300,7 +300,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     };
   }
 
-  function createBadgeMarkersPrimitive(chart, series, items, borderColor) {
+  function createBadgeMarkersPrimitive(chart, series, items, pal) {
     return {
       paneViews() {
         return [{
@@ -310,50 +310,186 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
               target.useMediaCoordinateSpace(({ context, mediaSize }) => {
                 const ts = chart.timeScale();
                 context.save();
-                context.font = '700 10.5px Consolas, "Microsoft YaHei", sans-serif';
-                context.textAlign = "center";
+                context.font = '500 10.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+                context.textAlign = "left";
                 context.textBaseline = "middle";
+
+                const visible = [];
                 for (const item of items) {
                   const x = ts.timeToCoordinate(item.time);
-                  if (x === null || x < -20 || x > mediaSize.width + 20) continue;
-                  const yAnchor = series.priceToCoordinate(item.price);
-                  if (yAnchor === null) continue;
+                  if (x === null || x < -24 || x > mediaSize.width + 24) continue;
+                  visible.push({ ...item, x });
+                }
+                visible.sort((a, b) => a.x - b.x);
 
-                  const padX = item.text.length > 1 ? 6 : 0;
-                  const badgeW = item.text.length > 1 ? Math.ceil(context.measureText(item.text).width) + padX * 2 : 18;
-                  const badgeH = 18;
-                  const stem = 10;
-                  const isBelow = item.position === "below";
-                  const rawCy = isBelow ? yAnchor + stem + badgeH / 2 : yAnchor - stem - badgeH / 2;
-                  const cy = Math.max(badgeH / 2 + 4, Math.min(mediaSize.height - badgeH / 2 - 4, rawCy));
+                const badgeH = 19;
+                const bottomGap = 8;
+                const dotR = 2.4;
+                const padLeft = 7;
+                const padRight = 7;
+                const dotGap = 5;
+                const placed = [];
 
-                  const stemColor = item.stroke || item.bg;
-                  context.strokeStyle = stemColor;
-                  context.lineWidth = 1.1;
+                for (const item of visible) {
+                  const textW = Math.ceil(context.measureText(item.text).width);
+                  const badgeW = padLeft + dotR * 2 + dotGap + textW + padRight;
+                  const bx = Math.max(6, Math.min(mediaSize.width - badgeW - 6, item.x - badgeW / 2));
+                  let by = mediaSize.height - badgeH - bottomGap;
+
+                  for (const prev of placed) {
+                    if (bx < prev.right + 4 && bx + badgeW > prev.left - 4 && Math.abs(by - prev.top) < badgeH + 2) {
+                      by = prev.top - badgeH - 4;
+                    }
+                  }
+                  placed.push({ left: bx, right: bx + badgeW, top: by });
+
+                  // 底部极短竖标指向时间轴（不向上侵入曲线）
+                  const tickTop = by + badgeH;
+                  const tickBottom = Math.min(mediaSize.height - 1, tickTop + 5);
+                  if (tickBottom > tickTop) {
+                    context.strokeStyle = pal.isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(0, 0, 0, 0.18)";
+                    context.lineWidth = 1;
+                    context.beginPath();
+                    context.moveTo(Math.round(item.x) + 0.5, tickTop);
+                    context.lineTo(Math.round(item.x) + 0.5, tickBottom);
+                    context.stroke();
+                  }
+
+                  // 柔和半透明胶囊
+                  context.fillStyle = pal.isDark ? "rgba(255, 255, 255, 0.065)" : "rgba(255, 255, 255, 0.92)";
                   context.beginPath();
-                  context.moveTo(x, yAnchor);
-                  context.lineTo(x, isBelow ? cy - badgeH / 2 : cy + badgeH / 2);
+                  context.roundRect(bx, by, badgeW, badgeH, 9.5);
+                  context.fill();
+                  context.lineWidth = 1;
+                  context.strokeStyle = pal.isDark ? "rgba(255, 255, 255, 0.13)" : "rgba(0, 0, 0, 0.11)";
                   context.stroke();
 
+                  // 左侧柔和语义小色点
+                  const dotX = bx + padLeft + dotR;
+                  const cy = by + badgeH / 2;
                   context.beginPath();
-                  context.arc(x, yAnchor, 2.3, 0, Math.PI * 2);
-                  context.fillStyle = stemColor;
+                  context.arc(dotX, cy, dotR, 0, Math.PI * 2);
+                  context.fillStyle = item.dot;
                   context.fill();
 
-                  const bx = Math.max(4, Math.min(mediaSize.width - badgeW - 4, x - badgeW / 2));
-                  const by = cy - badgeH / 2;
-                  context.fillStyle = item.bg;
-                  context.beginPath();
-                  context.roundRect(bx, by, badgeW, badgeH, 4);
-                  context.fill();
-                  context.lineWidth = 1.1;
-                  context.strokeStyle = item.border || borderColor;
-                  context.stroke();
-
-                  context.fillStyle = item.fg;
-                  context.fillText(item.text, bx + badgeW / 2, cy + 0.5);
+                  // 标签文字
+                  context.fillStyle = pal.isDark ? "#d1d1d6" : "#3a3a3c";
+                  context.fillText(item.text, dotX + dotR + dotGap, cy + 0.5);
                 }
                 context.restore();
+              });
+            }
+          })
+        }];
+      }
+    };
+  }
+
+  function createRsiThresholdFillPrimitive(chart, series, data, pal) {
+    return {
+      paneViews() {
+        return [{
+          zOrder: () => "top",
+          renderer: () => ({
+            draw(target) {
+              target.useMediaCoordinateSpace(({ context: ctx, mediaSize }) => {
+                const ts = chart.timeScale();
+                const y70 = series.priceToCoordinate(70);
+                const y30 = series.priceToCoordinate(30);
+                if (y70 === null || y30 === null) return;
+
+                const pts = [];
+                for (let i = 0; i < data.length; i += 1) {
+                  const d = data[i];
+                  if (d.value === undefined || d.value === null) continue;
+                  const x = ts.timeToCoordinate(d.time);
+                  const y = series.priceToCoordinate(d.value);
+                  if (x !== null && y !== null) pts.push({ i, x, y, v: d.value });
+                }
+                if (!pts.length) return;
+
+                const interp = (a, b, th) => {
+                  const denom = b.v - a.v;
+                  const t = Math.abs(denom) < 1e-9 ? 0.5 : (th - a.v) / denom;
+                  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, v: th };
+                };
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, 0, mediaSize.width, mediaSize.height);
+                ctx.clip();
+
+                for (const kind of ["ob", "os"]) {
+                  const isOb = kind === "ob";
+                  const th = isOb ? 70 : 30;
+                  const yTh = isOb ? y70 : y30;
+                  const col = isOb ? pal.up : pal.down;
+                  const rgb = isOb
+                    ? (pal.isDark ? "242,54,69" : "220,38,38")
+                    : (pal.isDark ? "77,199,165" : "6,117,78");
+                  const aOuter = pal.isDark ? 0.30 : 0.26;
+                  const aInner = pal.isDark ? 0.14 : 0.13;
+
+                  let runStart = -1;
+                  const flushRun = (startIdx, endIdx) => {
+                    const seg = [];
+                    if (startIdx > 0 && pts[startIdx].i === pts[startIdx - 1].i + 1) {
+                      seg.push(interp(pts[startIdx - 1], pts[startIdx], th));
+                    }
+                    let extremeY = yTh;
+                    for (let k = startIdx; k <= endIdx; k += 1) {
+                      seg.push(pts[k]);
+                      extremeY = isOb ? Math.min(extremeY, pts[k].y) : Math.max(extremeY, pts[k].y);
+                    }
+                    if (endIdx < pts.length - 1 && pts[endIdx + 1].i === pts[endIdx].i + 1) {
+                      seg.push(interp(pts[endIdx], pts[endIdx + 1], th));
+                    }
+                    if (seg.length < 2) return;
+
+                    const yTop = isOb ? Math.min(extremeY, yTh - 1) : yTh;
+                    const yBot = isOb ? yTh : Math.max(extremeY, yTh + 1);
+                    const grad = ctx.createLinearGradient(0, yTop, 0, yBot);
+                    if (isOb) {
+                      grad.addColorStop(0, `rgba(${rgb},${aOuter})`);
+                      grad.addColorStop(1, `rgba(${rgb},${aInner})`);
+                    } else {
+                      grad.addColorStop(0, `rgba(${rgb},${aInner})`);
+                      grad.addColorStop(1, `rgba(${rgb},${aOuter})`);
+                    }
+
+                    ctx.beginPath();
+                    ctx.moveTo(seg[0].x, yTh);
+                    for (const p of seg) ctx.lineTo(p.x, p.y);
+                    ctx.lineTo(seg[seg.length - 1].x, yTh);
+                    ctx.closePath();
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(seg[0].x, seg[0].y);
+                    for (let k = 1; k < seg.length; k += 1) ctx.lineTo(seg[k].x, seg[k].y);
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                  };
+
+                  for (let k = 0; k < pts.length; k += 1) {
+                    const hit = isOb ? pts[k].v >= 70 : pts[k].v <= 30;
+                    const contiguous = runStart !== -1 && pts[k].i === pts[k - 1].i + 1;
+                    if (hit) {
+                      if (runStart === -1) runStart = k;
+                      else if (!contiguous) {
+                        flushRun(runStart, k - 1);
+                        runStart = k;
+                      }
+                    } else if (runStart !== -1) {
+                      flushRun(runStart, k - 1);
+                      runStart = -1;
+                    }
+                  }
+                  if (runStart !== -1) flushRun(runStart, pts.length - 1);
+                }
+                ctx.restore();
               });
             }
           })
@@ -469,8 +605,8 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         fontSize: 11
       },
       grid: {
-        vertLines: { color: pal.border, style: LineStyle.Dotted },
-        horzLines: { color: pal.border }
+        vertLines: { visible: false },
+        horzLines: { color: pal.isDark ? "rgba(255,255,255,0.045)" : "rgba(0,0,0,0.045)" }
       },
       crosshair: {
         vertLine: { color: pal.muted, width: 1, style: LineStyle.Dashed, labelBackgroundColor: pal.accent },
@@ -479,7 +615,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       rightPriceScale: {
         borderColor: pal.border,
         minimumWidth: 84,
-        scaleMargins: { top: 0.14, bottom: 0.12 }
+        scaleMargins: { top: 0.12, bottom: 0.21 }
       },
       timeScale: {
         borderColor: pal.border,
@@ -522,9 +658,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       const candleSeries = tvChart.addSeries(CandlestickSeries, {
         upColor: pal.up, downColor: pal.down,
         borderUpColor: pal.up, borderDownColor: pal.down,
-        wickUpColor: pal.up, wickDownColor: pal.down
+        wickUpColor: pal.up, wickDownColor: pal.down,
+        priceLineVisible: false,
+        lastValueVisible: false
       });
       candleSeries.setData(bars);
+
+      const lastBar = bars[bars.length - 1];
+      if (lastBar) {
+        const lastPrev = bars.length > 1 ? bars[bars.length - 2].close : lastBar.open;
+        const lastToneColor = lastBar.close >= lastPrev ? pal.up : pal.down;
+        candleSeries.createPriceLine({
+          price: lastBar.close,
+          color: lastToneColor, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, title: "现价"
+        });
+      }
 
       if (!asset.isClosed && asset.avgCost > 0) {
         candleSeries.createPriceLine({
@@ -603,6 +751,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
 
       if (typeof rsiSeries.attachPrimitive === "function") {
         rsiSeries.attachPrimitive(createRsiExtremeLinesPrimitive(rsiSeries, pal));
+        rsiSeries.attachPrimitive(createRsiThresholdFillPrimitive(tvRsiChart, rsiSeries, rsiData, pal));
       }
 
       rsiSeries.createPriceLine({ price: 100, lineVisible: false, axisLabelVisible: true, axisLabelColor: pal.panel, axisLabelTextColor: pal.muted, title: "" });
@@ -610,28 +759,6 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       rsiSeries.createPriceLine({ price: 50, color: pal.isDark ? "rgba(161,161,170,0.34)" : "rgba(107,114,128,0.38)", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, axisLabelColor: pal.panel, axisLabelTextColor: pal.muted, title: "" });
       rsiSeries.createPriceLine({ price: 30, color: pal.isDark ? "rgba(77,199,165,0.85)" : "rgba(6,117,78,0.85)", lineWidth: 2, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "" });
       rsiSeries.createPriceLine({ price: 0, lineVisible: false, axisLabelVisible: true, axisLabelColor: pal.panel, axisLabelTextColor: pal.muted, title: "" });
-
-      const rsiOverbought = tvRsiChart.addSeries(BaselineSeries, {
-        baseValue: { type: "price", price: 70 },
-        topLineColor: pal.up,
-        topFillColor1: pal.isDark ? "rgba(242,54,69,0.30)" : "rgba(220,38,38,0.26)",
-        topFillColor2: pal.isDark ? "rgba(242,54,69,0.14)" : "rgba(220,38,38,0.13)",
-        bottomLineColor: "transparent", bottomFillColor1: "transparent", bottomFillColor2: "transparent",
-        lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
-        autoscaleInfoProvider: fixedRsiRange
-      });
-      rsiOverbought.setData(rsiData);
-
-      const rsiOversold = tvRsiChart.addSeries(BaselineSeries, {
-        baseValue: { type: "price", price: 30 },
-        topLineColor: "transparent", topFillColor1: "transparent", topFillColor2: "transparent",
-        bottomLineColor: pal.down,
-        bottomFillColor1: pal.isDark ? "rgba(77,199,165,0.14)" : "rgba(6,117,78,0.13)",
-        bottomFillColor2: pal.isDark ? "rgba(77,199,165,0.30)" : "rgba(6,117,78,0.26)",
-        lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
-        autoscaleInfoProvider: fixedRsiRange
-      });
-      rsiOversold.setData(rsiData);
 
       let syncingRange = false;
       tvChart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
@@ -819,7 +946,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
 
       const areaSeries = tvChart.addSeries(AreaSeries, {
         lineColor,
-        lineWidth: 2,
+        lineWidth: 2.2,
         lineType: LineType ? LineType.Curved : 2,
         crosshairMarkerVisible: true,
         crosshairMarkerRadius: 5,
@@ -866,7 +993,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           if (showBenchmarks[sym]) {
             const bLine = tvChart.addSeries(LineSeries, {
               color: benchCfg[sym].line,
-              lineWidth: 1.35,
+              lineWidth: 1.15,
               lineType: LineType ? LineType.Curved : 2,
               lineStyle: LineStyle.Dashed,
               priceLineVisible: false,
@@ -903,19 +1030,16 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         const ev = s.events[t];
         const price = (isTwr ? twrSeries : valueSeries)[i];
         if (!ev || price == null) return;
-        eventBadges.push({
-          time: t,
-          price,
-          position: "above",
-          bg: pal.isDark ? pal.amber : "#ffffff",
-          fg: pal.isDark ? "#09090b" : "#374151",
-          border: pal.isDark ? pal.panel : "#cbd5e1",
-          stroke: pal.isDark ? pal.amber : "#94a3b8",
-          text: ev.includes("入金") ? "入金" : ev.includes("出金") ? "出金" : "转仓"
-        });
+        const kind = ev.includes("入金") ? "入金" : ev.includes("出金") ? "出金" : "转仓";
+        const dot = kind === "入金"
+          ? (pal.isDark ? "#e6a95c" : "#c97a10")
+          : kind === "出金"
+            ? (pal.isDark ? "#5fc3a4" : "#0b8057")
+            : (pal.isDark ? "#8aa6cc" : "#5b7db5");
+        eventBadges.push({ time: t, text: kind, dot });
       });
       if (eventBadges.length && typeof areaSeries.attachPrimitive === "function") {
-        areaSeries.attachPrimitive(createBadgeMarkersPrimitive(tvChart, areaSeries, eventBadges, pal.panel));
+        areaSeries.attachPrimitive(createBadgeMarkersPrimitive(tvChart, areaSeries, eventBadges, pal));
       }
 
       tvChart.timeScale().fitContent();
@@ -1272,48 +1396,48 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           <stop offset="100%" stop-color="${pal.sankeyResult}" stop-opacity="0.85"/>
         </linearGradient>
       </defs>
-      ${hsbcIcon(8, 0, 18)}
-      <text x="32" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">汇丰投入</text>
-      ${ibkrIcon(164, 0, 18)}
-      <text x="188" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">盈透换汇</text>
-      ${schwabIcon(304, 0, 18)}
-      ${ibkrIcon(325, 0, 18)}
-      <text x="349" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">分券商 (USD)</text>
-      ${cnhIcon(470, 0, 18)}
-      <text x="494" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">人民币汇算</text>
+      ${hsbcIcon(76, 0, 18)}
+      <text x="99" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">汇丰投入</text>
+      ${ibkrIcon(232, 0, 18)}
+      <text x="255" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">盈透换汇</text>
+      ${schwabIcon(382, 0, 18)}
+      ${ibkrIcon(402, 0, 18)}
+      <text x="425" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">分券商 (USD)</text>
+      ${cnhIcon(558, 0, 18)}
+      <text x="581" y="13" fill="${pal.muted}" font-size="11" font-weight="500" font-family="${appleFont}">人民币汇算</text>
 
-      ${ribbon(117, yTop, yTop + cnhH, 212, yTop + 4, yTop + 4 + cnhH, "url(#gCnhIbkr)", 0.22)}
-      ${hkdH ? ribbon(117, hkdY, hkdY + hkdH, 212, yTop + 4 + cnhH, yTop + 4 + totalH, "url(#gHkdIbkr)", 0.24) : ""}
-      ${ribbon(218, yTop + 4, yTop + 4 + schwabH, 363, yTop, yTop + schwabH, "url(#gIbkrSchwab)", 0.22)}
-      ${ribbon(218, yTop + 4 + schwabH, yTop + 4 + totalH, 363, ibkrY, ibkrY + ibkrH, "url(#gIbkrHold)", 0.22)}
-      ${ribbon(369, yTop, yTop + schwabH, 487, yTop + 4, yTop + 4 + schwabH, "url(#gSchwabRes)", 0.20)}
-      ${ribbon(369, ibkrY, ibkrY + ibkrH, 487, yTop + 4 + schwabH, yTop + 4 + totalH, "url(#gIbkrRes)", 0.22)}
+      ${ribbon(88, yTop, yTop + cnhH, 238, yTop + 4, yTop + 4 + cnhH, "url(#gCnhIbkr)", 0.22)}
+      ${hkdH ? ribbon(88, hkdY, hkdY + hkdH, 238, yTop + 4 + cnhH, yTop + 4 + totalH, "url(#gHkdIbkr)", 0.24) : ""}
+      ${ribbon(244, yTop + 4, yTop + 4 + schwabH, 398, yTop, yTop + schwabH, "url(#gIbkrSchwab)", 0.22)}
+      ${ribbon(244, yTop + 4 + schwabH, yTop + 4 + totalH, 398, ibkrY, ibkrY + ibkrH, "url(#gIbkrHold)", 0.22)}
+      ${ribbon(404, yTop, yTop + schwabH, 564, yTop + 4, yTop + 4 + schwabH, "url(#gSchwabRes)", 0.20)}
+      ${ribbon(404, ibkrY, ibkrY + ibkrH, 564, yTop + 4 + schwabH, yTop + 4 + totalH, "url(#gIbkrRes)", 0.22)}
 
-      <rect x="111" y="${yTop}" width="6" height="${cnhH}" rx="3" fill="${pal.sankeyCnh}"/>
-      <text x="101" y="${yTop + cnhH / 2 - 4}" text-anchor="end" fill="${strongTxt}" font-size="12" font-weight="600" font-family="${appleFont}">¥${Math.round(cnhIn).toLocaleString("en-US")}</text>
-      <text x="101" y="${yTop + cnhH / 2 + 11}" text-anchor="end" fill="${pal.muted}" font-size="10" font-family="${appleFont}">CNH 净入金</text>
+      <rect x="82" y="${yTop}" width="6" height="${cnhH}" rx="3" fill="${pal.sankeyCnh}"/>
+      <text x="72" y="${yTop + cnhH / 2 - 4}" text-anchor="end" fill="${strongTxt}" font-size="12" font-weight="600" font-family="${appleFont}">¥${Math.round(cnhIn).toLocaleString("en-US")}</text>
+      <text x="72" y="${yTop + cnhH / 2 + 11}" text-anchor="end" fill="${pal.muted}" font-size="10" font-family="${appleFont}">CNH 净入金</text>
 
-      ${hkdH ? `<rect x="111" y="${hkdY}" width="6" height="${hkdH}" rx="3" fill="${pal.sankeyHkd}"/>
-        <text x="101" y="${hkdY + hkdH / 2 - 1}" text-anchor="end" fill="${strongTxt}" font-size="11" font-weight="600" font-family="${appleFont}">HK$${Math.round(cs.netDepositHkd).toLocaleString("en-US")}</text>
-        <text x="101" y="${hkdY + hkdH / 2 + 11}" text-anchor="end" fill="${pal.muted}" font-size="9.5" font-family="${appleFont}">≈ ¥${Math.round(hkdEq).toLocaleString("en-US")}</text>` : ""}
+      ${hkdH ? `<rect x="82" y="${hkdY}" width="6" height="${hkdH}" rx="3" fill="${pal.sankeyHkd}"/>
+        <text x="72" y="${hkdY + hkdH / 2 - 1}" text-anchor="end" fill="${strongTxt}" font-size="11" font-weight="600" font-family="${appleFont}">HK$${Math.round(cs.netDepositHkd).toLocaleString("en-US")}</text>
+        <text x="72" y="${hkdY + hkdH / 2 + 11}" text-anchor="end" fill="${pal.muted}" font-size="9.5" font-family="${appleFont}">≈ ¥${Math.round(hkdEq).toLocaleString("en-US")}</text>` : ""}
 
-      <rect x="212" y="${yTop + 4}" width="6" height="${totalH}" rx="3" fill="${pal.sankeyIbkr}"/>
-      <text x="215" y="${yTop + totalH + 22}" text-anchor="middle" fill="${pal.muted}" font-size="10" font-family="${appleFont}">${escapeHtml(avgExTxt)}</text>
-      <text x="291" y="${yTop + schwabH / 2 + 4}" text-anchor="middle" fill="${pal.muted}" font-size="10" font-family="${appleFont}">转仓 ⇄</text>
+      <rect x="238" y="${yTop + 4}" width="6" height="${totalH}" rx="3" fill="${pal.sankeyIbkr}"/>
+      <text x="241" y="${yTop + totalH + 22}" text-anchor="middle" fill="${pal.muted}" font-size="10" font-family="${appleFont}">${escapeHtml(avgExTxt)}</text>
+      <text x="321" y="${yTop + schwabH / 2 + 4}" text-anchor="middle" fill="${pal.muted}" font-size="10" font-family="${appleFont}">转仓 ⇄</text>
 
-      <rect x="363" y="${yTop}" width="6" height="${schwabH}" rx="3" fill="${pal.sankeySchwab}"/>
-      ${schwabIcon(377, yTop + schwabH / 2 - 16, 18)}
-      <text x="401" y="${yTop + schwabH / 2 - 2}" fill="${strongTxt}" font-size="12" font-weight="600" font-family="${appleFont}">$${Math.round(schwabAcc.totalValue).toLocaleString("en-US")}</text>
-      <text x="377" y="${yTop + schwabH / 2 + 14}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">嘉信 ${(schwabRatio * 100).toFixed(1)}%</text>
+      <rect x="398" y="${yTop}" width="6" height="${schwabH}" rx="3" fill="${pal.sankeySchwab}"/>
+      ${schwabIcon(412, yTop + schwabH / 2 - 16, 18)}
+      <text x="436" y="${yTop + schwabH / 2 - 2}" fill="${strongTxt}" font-size="12" font-weight="600" font-family="${appleFont}">$${Math.round(schwabAcc.totalValue).toLocaleString("en-US")}</text>
+      <text x="412" y="${yTop + schwabH / 2 + 14}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">嘉信 ${(schwabRatio * 100).toFixed(1)}%</text>
 
-      <rect x="363" y="${ibkrY}" width="6" height="${ibkrH}" rx="3" fill="${pal.sankeyIbkr}"/>
-      ${ibkrIcon(377, ibkrY + ibkrH / 2 - 14, 18)}
-      <text x="401" y="${ibkrY + ibkrH / 2}" fill="${strongTxt}" font-size="11.5" font-weight="600" font-family="${appleFont}">$${Math.round(ibkrAcc.totalValue).toLocaleString("en-US")}</text>
-      <text x="377" y="${ibkrY + ibkrH / 2 + 14}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">盈透 ${(ibkrRatio * 100).toFixed(1)}%</text>
+      <rect x="398" y="${ibkrY}" width="6" height="${ibkrH}" rx="3" fill="${pal.sankeyIbkr}"/>
+      ${ibkrIcon(412, ibkrY + ibkrH / 2 - 14, 18)}
+      <text x="436" y="${ibkrY + ibkrH / 2}" fill="${strongTxt}" font-size="11.5" font-weight="600" font-family="${appleFont}">$${Math.round(ibkrAcc.totalValue).toLocaleString("en-US")}</text>
+      <text x="412" y="${ibkrY + ibkrH / 2 + 14}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">盈透 ${(ibkrRatio * 100).toFixed(1)}%</text>
 
-      <rect x="487" y="${yTop + 4}" width="6" height="${totalH}" rx="3" fill="${pal.sankeyResult}"/>
-      <text x="502" y="${yTop + totalH / 2}" fill="${strongTxt}" font-size="13" font-weight="600" font-family="${appleFont}">¥${Math.round(cs.totalValueCnh).toLocaleString("en-US")}</text>
-      <text x="502" y="${yTop + totalH / 2 + 15}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">× ${cs.usdToCnh ? cs.usdToCnh.toFixed(4) : "—"}</text>
+      <rect x="564" y="${yTop + 4}" width="6" height="${totalH}" rx="3" fill="${pal.sankeyResult}"/>
+      <text x="579" y="${yTop + totalH / 2}" fill="${strongTxt}" font-size="13" font-weight="600" font-family="${appleFont}">¥${Math.round(cs.totalValueCnh).toLocaleString("en-US")}</text>
+      <text x="579" y="${yTop + totalH / 2 + 15}" fill="${pal.muted}" font-size="10" font-family="${appleFont}">× ${cs.usdToCnh ? cs.usdToCnh.toFixed(4) : "—"}</text>
     `;
 
     const avgLabel = cs.avgExchangeUsdToCnh ? `均价 ${cs.avgExchangeUsdToCnh.toFixed(2)} → ${cs.usdToCnh ? cs.usdToCnh.toFixed(2) : "—"}` : "汇率变动";

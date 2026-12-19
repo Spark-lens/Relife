@@ -58,7 +58,7 @@
       </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card kpi-card-focus">
       <div>
         <div class="kpi-head"><span>未实现收益</span></div>
         <div class="kpi-main">
@@ -196,7 +196,7 @@
     <div class="sankey-scroll">
       <div class="sankey-layout">
         <div class="sankey-pane">
-          <svg id="cnh-sankey-svg" viewBox="0 0 580 188" class="sankey-svg" role="img" aria-label="资金流向桑基图"></svg>
+          <svg id="cnh-sankey-svg" viewBox="0 0 660 188" class="sankey-svg" role="img" aria-label="资金流向桑基图"></svg>
         </div>
         <div class="decomp-pane" data-cnh-decomp></div>
       </div>
@@ -227,7 +227,7 @@
       <p>1. <strong>数据来源与刷新</strong>：持仓、成本、历史买卖点与实际股息来自 <code>data/state/sync_state.json</code>；日线行情与离岸人民币汇率（<code>CNH=X</code>）来自 Yahoo Finance 并本地缓存。同步流水运行 <code>python3 scripts/tradingview_sync.py</code>，单独刷新行情运行 <code>python3 scripts/portfolio_refresh.py</code>。</p>
       <p>2. <strong>原币余额与人民币拆解</strong>：出入金按流水记录汇率折算，HKD 等其他币种按盈透汇兑成美元时的汇率折算人民币投入。估值日采用 1 USD = @@CNH@@ CNH / @@HKD@@ HKD；人民币总盈亏按「股票 / 投资收益（美元收益按当前汇率折算）+ 汇率影响（历史投入成本汇率变动）」精确拆解。</p>
       <p>3. <strong>股息（率）与待退税</strong>：持仓表仅对 <code>GPIQ / GPIX / SPYI / QQQI / SCHD</code> 展示月股息率（最多 12 个月每股月均派息 ÷ 当前收盘价），尚无实际入账的标的默认按 10% 预扣税估算税后月率。待退税仅统计盈透账户备兑 ETF 预计次年退税（GPIX/GPIQ 85%，SPYI/QQQI 95%），嘉信账户默认不退税。</p>
-      <p>4. <strong>走势图与技术分析</strong>：组合收益率 (TWR) 支持左上角一键叠加 <code>SPY</code>（银灰虚线）与 <code>QQQ</code>（科技蓝虚线）对比；点击任意持仓行进入个股 <code>日K / 周K / 月K</code>，常驻 <code>BOLL(20, 2)</code>、持仓均价水平虚线、圆形光晕 <code>B/S/T/D</code> 事件标记与联动 Wilder <code>RSI(14)</code>。</p>
+      <p>4. <strong>走势图与技术分析</strong>：组合收益率 (TWR) 默认叠加 <code>SPY</code>（中性银灰虚线），并支持左上角一键开关 <code>QQQ</code>（极淡雾青虚线）对比；出金、入金与转仓标记固定停靠于图表底部，不遮挡走势；点击任意持仓行进入个股 <code>日K / 周K / 月K</code>，常驻 <code>BOLL(20, 2)</code>、持仓均价水平虚线、圆形光晕 <code>B/S/T/D</code> 事件标记与联动 Wilder <code>RSI(14)</code>。</p>
     </div>
   </details>
   <p class="ledger-status"><a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a> · Copyright © 2025 TradingView, Inc.</p>
