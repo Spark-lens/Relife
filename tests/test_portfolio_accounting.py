@@ -287,6 +287,31 @@ class PortfolioAccountingTests(unittest.TestCase):
         sides = {ev["side"] for ev in a["stockEvents"]["XYZ"]}
         self.assertTrue({"B", "T", "D"}.issubset(sides))
 
+    def test_day_security_pnl_follows_ibkr_daily_pnl_and_prior_total_value(self):
+        schwab = [
+            event(MON, "DEPOSIT", 1000),
+            event(MON, "BUY", 200, "AAA", 2, 100),
+            event(MON, "BUY", 100, "BBB", 1, 100),
+            event(TUE, "SELL", 105, "BBB", 1, 105),
+            event(TUE, "DIVIDEND", 4, "AAA"),
+            event(TUE, "TAX", 0.4, "AAA"),
+        ]
+        state = {"wealthfolio_exported_rows": {"charles_schwab": schwab, "ibkr": []}}
+        quotes = {
+            "AAA": [dict(time=MON, open=100, high=100, low=100, close=100), dict(time=TUE, open=105, high=105, low=105, close=105)],
+            "BBB": [dict(time=MON, open=100, high=100, low=100, close=100), dict(time=TUE, open=105, high=105, low=105, close=105)],
+        }
+        a = build_portfolio_payload(state, quotes, FX, "2026-11-05 09:00")["accounts"]["all"]
+        self.assertEqual(a["priorTotalValue"], 1000.0)
+        self.assertEqual(a["dayHoldingPnl"], 10.0)
+        self.assertEqual(a["dayClosedPnl"], 5.0)
+        self.assertEqual(a["daySecurityPnl"], 15.0)
+        self.assertEqual(a["daySecurityPnlPct"], 1.5)
+        self.assertEqual(a["dayPnl"], 18.6)
+        self.assertEqual(a["totalDivGross"], 4.0)
+        self.assertEqual(a["totalDivTax"], 0.4)
+        self.assertEqual(a["totalDivNet"], 3.6)
+
 
 if __name__ == "__main__":
     unittest.main()

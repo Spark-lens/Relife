@@ -456,9 +456,21 @@ def compute_account_view(
     if abs(total - components) > LOT_TOLERANCE:
         raise ValueError(f"{as_of} {account_key} 总收益对账失败，差额 {total - components:.8f} USD")
     last_gain = gains[-1]
+    prior_total_value = values[-2] if len(values) >= 2 else None
     day_div_net = day_dividend - day_dividend_tax
     cash_day_pnl = sum((item["amount"] for item in last_cash_details), ZERO)
-    if last_gain is not None and abs(last_gain - sum(day_security_gain.values(), ZERO) - day_div_net - cash_day_pnl) > LOT_TOLERANCE:
+    day_sec_pnl = sum(day_security_gain.values(), ZERO) if last_gain is not None else None
+    day_hold_pnl = (
+        sum((gain for sym, gain in day_security_gain.items() if sym in last_marks), ZERO)
+        if last_gain is not None
+        else None
+    )
+    day_closed_pnl = (
+        sum((gain for sym, gain in day_security_gain.items() if sym not in last_marks), ZERO)
+        if last_gain is not None
+        else None
+    )
+    if last_gain is not None and abs(last_gain - day_sec_pnl - day_div_net - cash_day_pnl) > LOT_TOLERANCE:
         raise ValueError(f"{as_of} {account_key} 当日盈亏与持仓及现金分项不符")
     for item in last_cash_details:
         item["amount"] = money(item["amount"])
@@ -553,11 +565,21 @@ def compute_account_view(
         "unrealized": money(unrealized), "unrealizedPct": percentage(unrealized, total_cost),
         "dayPnl": None if last_gain is None else money(last_gain),
         "dayPnlPct": None if rates[-1] is None else money(rates[-1] * 100),
+        "daySecurityPnl": None if day_sec_pnl is None else money(day_sec_pnl),
+        "daySecurityPnlPct": (
+            None
+            if day_sec_pnl is None or prior_total_value is None or prior_total_value <= 0
+            else percentage(day_sec_pnl, prior_total_value)
+        ),
+        "dayHoldingPnl": None if day_hold_pnl is None else money(day_hold_pnl),
+        "dayClosedPnl": None if day_closed_pnl is None else money(day_closed_pnl),
+        "priorTotalValue": None if prior_total_value is None else money(prior_total_value),
         "lastDayDivGross": money(day_dividend), "lastDayDivTax": money(day_dividend_tax),
         "lastDayDivNet": money(day_div_net), "lastDayCashFees": last_cash_details,
         "totalReturn": money(total), "totalReturnPct": percentage(total, invested), "netFlows": money(invested),
         "realizedGain": money(realized), "realizedPct": percentage(realized, realized_cost),
         "fxPnl": money(fx_pnl), "otherCashPnl": money(other_pnl), "transferBasisAdjustment": money(transfer_adjustment),
+        "totalDivGross": money(gross_dividends), "totalDivTax": money(withheld_tax),
         "totalDivNet": money(dividend_net), "pendingTaxRefund": money(pending_tax_refund),
         "divTaxUnmatched": money(unmatched_dividend_tax(paid_distributions) + anonymous_withholding),
         "cnhSummary": cnh_summary,

@@ -1042,18 +1042,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     unPctEl.textContent = accData.unrealizedPct === null ? "—" : signedPct(accData.unrealizedPct);
     unPctEl.className = `kpi-badge ${tone(accData.unrealized)}`;
 
+    const dayVal = accData.daySecurityPnl !== undefined ? accData.daySecurityPnl : accData.dayPnl;
+    const dayPctVal = accData.daySecurityPnlPct !== undefined ? accData.daySecurityPnlPct : accData.dayPnlPct;
     $("[data-lastday-summary]").innerHTML =
-      `<span class="lastday-amt ${tone(accData.dayPnl)}">${signedUsd(accData.dayPnl)}</span>` +
-      `<span class="lastday-pct ${tone(accData.dayPnl)}">${accData.dayPnlPct === null ? "—" : signedPct(accData.dayPnlPct)}</span>`;
-    $("[data-lastday-summary]").title = accData.dayPnl == null ? "日盈亏需要上一会话的完整估值" : "";
+      `<span class="lastday-amt ${tone(dayVal)}">${signedUsd(dayVal)}</span>` +
+      `<span class="lastday-pct ${tone(dayVal)}">${dayPctVal === null ? "—" : signedPct(dayPctVal)}</span>`;
+    $("[data-lastday-summary]").title = dayVal == null ? "日盈亏需要上一会话的完整估值" : "";
 
     const trEl = $("[data-total-return]");
     trEl.textContent = signedUsd(accData.totalReturn);
     trEl.className = `kpi-val ${tone(accData.totalReturn)}`;
-    trEl.title = `累计净投入 ${usd(accData.netFlows)} · 汇兑及外币估值 ${signedUsd(accData.fxPnl)}`;
+    trEl.title = "";
     const trPctEl = $("[data-total-return-pct]");
     trPctEl.textContent = accData.totalReturnPct === null ? "—" : signedPct(accData.totalReturnPct);
     trPctEl.className = `kpi-badge ${tone(accData.totalReturn)}`;
+    if (activePopoverKey) refreshKpiPopover();
 
     $("[data-realized]").innerHTML =
       `<span class="${tone(accData.realizedGain)}">${signedUsd(accData.realizedGain)} (${accData.realizedPct === null ? "—" : signedPct(accData.realizedPct)})</span>`;
@@ -1370,7 +1373,165 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     }
   };
 
+  let activePopoverKey = null;
+  let activePopoverBtn = null;
+  let popoverHideTimer = null;
+
+  function latestNonNull(arr) {
+    if (!Array.isArray(arr)) return null;
+    for (let i = arr.length - 1; i >= 0; i -= 1) {
+      if (arr[i] !== null && arr[i] !== undefined) return arr[i];
+    }
+    return null;
+  }
+
+  function buildTotalReturnPopoverHtml(accData) {
+    const twrLast = latestNonNull(accData.series && accData.series.twr);
+    const hasDivDetail = accData.totalDivGross != null && accData.totalDivTax != null;
+    const divSub = hasDivDetail ? `（税前 ${usd(accData.totalDivGross)} − 扣税 ${usd(accData.totalDivTax)}）` : "";
+    const extraRows = [];
+    if (Math.abs(accData.fxPnl || 0) > 1e-6) {
+      extraRows.push(`<div class="kpi-pop-row"><span class="kpi-pop-k">外币汇兑损益</span><span class="kpi-pop-v ${tone(accData.fxPnl)}">${signedUsd(accData.fxPnl)}</span></div>`);
+    }
+    if (Math.abs(accData.otherCashPnl || 0) > 1e-6) {
+      extraRows.push(`<div class="kpi-pop-row"><span class="kpi-pop-k">费用与返佣</span><span class="kpi-pop-v ${tone(accData.otherCashPnl)}">${signedUsd(accData.otherCashPnl)}</span></div>`);
+    }
+    if (Math.abs(accData.transferBasisAdjustment || 0) > 1e-6) {
+      extraRows.push(`<div class="kpi-pop-row"><span class="kpi-pop-k">转仓成本调整</span><span class="kpi-pop-v ${tone(accData.transferBasisAdjustment)}">${signedUsd(accData.transferBasisAdjustment)}</span></div>`);
+    }
+    return `
+      <div class="kpi-pop-title"><span>总收益计算说明</span><span class="kpi-pop-tag">全历史净值口径</span></div>
+      <div class="kpi-pop-section">
+        <div class="kpi-pop-sub">金额 = 组合价值 − 历史净投入</div>
+        <div class="kpi-pop-formula">${usd(accData.totalValue)} − ${usd(accData.netFlows)} = <span class="${tone(accData.totalReturn)}">${signedUsd(accData.totalReturn)}</span></div>
+      </div>
+      <div class="kpi-pop-section">
+        <div class="kpi-pop-sub">收益构成核对</div>
+        <div class="kpi-pop-row"><span class="kpi-pop-k">未实现收益</span><span class="kpi-pop-v ${tone(accData.unrealized)}">${signedUsd(accData.unrealized)}</span></div>
+        <div class="kpi-pop-row"><span class="kpi-pop-k">已实现收益</span><span class="kpi-pop-v ${tone(accData.realizedGain)}">${signedUsd(accData.realizedGain)}</span></div>
+        <div class="kpi-pop-row"><span class="kpi-pop-k">总股息（税后）</span><span class="kpi-pop-v ${tone(accData.totalDivNet)}">${signedUsd(accData.totalDivNet)}</span></div>
+        ${divSub ? `<div class="kpi-pop-note">${divSub}</div>` : ""}
+        ${extraRows.join("")}
+      </div>
+      <div class="kpi-pop-section">
+        <div class="kpi-pop-sub">比例 = 总收益 ÷ 历史净投入（简单累计）</div>
+        <div class="kpi-pop-formula">${signedUsd(accData.totalReturn)} ÷ ${usd(accData.netFlows)} = <span class="${tone(accData.totalReturn)}">${accData.totalReturnPct === null ? "—" : signedPct(accData.totalReturnPct)}</span></div>
+        ${twrLast !== null ? `<div class="kpi-pop-row" style="margin-top:6px"><span class="kpi-pop-k">参考：时间加权收益率 (TWR)</span><span class="kpi-pop-v ${tone(twrLast)}">${signedPct(twrLast)}</span></div>` : ""}
+      </div>`;
+  }
+
+  function buildLastDayPopoverHtml(accData) {
+    const dayVal = accData.daySecurityPnl !== undefined ? accData.daySecurityPnl : accData.dayPnl;
+    const dayPctVal = accData.daySecurityPnlPct !== undefined ? accData.daySecurityPnlPct : accData.dayPnlPct;
+    if (dayVal === null || dayVal === undefined) {
+      return `
+        <div class="kpi-pop-title"><span>最后一个交易日计算说明</span><span class="kpi-pop-tag">IBKR Daily P&L</span></div>
+        <div class="kpi-pop-note">日盈亏需要上一交易日的完整收盘估值。</div>`;
+    }
+    const holdPnl = accData.dayHoldingPnl ?? dayVal;
+    const closedPnl = accData.dayClosedPnl ?? 0;
+    const closedSyms = (accData.closedToday || []).map((c) => escapeHtml(c.id)).join("、");
+    const priorVal = accData.priorTotalValue;
+    const extraNotes = [];
+    if (Math.abs(accData.lastDayDivNet || 0) > 1e-6) {
+      extraNotes.push(`当日到账税后股息 ${signedUsd(accData.lastDayDivNet)}`);
+    }
+    const cashOther = accData.dayPnl != null ? Math.round((accData.dayPnl - dayVal - (accData.lastDayDivNet || 0)) * 100) / 100 : 0;
+    if (Math.abs(cashOther) > 1e-6) {
+      extraNotes.push(`外币汇兑/现金费用 ${signedUsd(cashOther)}`);
+    }
+    return `
+      <div class="kpi-pop-title"><span>最后一个交易日说明</span><span class="kpi-pop-tag">IBKR Daily P&L</span></div>
+      <div class="kpi-pop-section">
+        <div class="kpi-pop-sub">金额 = 现持仓当日涨跌 + 当日平仓价差</div>
+        <div class="kpi-pop-row"><span class="kpi-pop-k">现持仓当日涨跌（${(accData.holdings || []).length} 只）</span><span class="kpi-pop-v ${tone(holdPnl)}">${signedUsd(holdPnl)}</span></div>
+        ${Math.abs(closedPnl) > 1e-6 || closedSyms ? `<div class="kpi-pop-row"><span class="kpi-pop-k">当日平仓价差${closedSyms ? `（${closedSyms}）` : ""}</span><span class="kpi-pop-v ${tone(closedPnl)}">${signedUsd(closedPnl)}</span></div>` : ""}
+        <div class="kpi-pop-row"><span class="kpi-pop-k">合计（证券日盈亏）</span><span class="kpi-pop-v ${tone(dayVal)}">${signedUsd(dayVal)}</span></div>
+      </div>
+      <div class="kpi-pop-section">
+        <div class="kpi-pop-sub">比例 = 证券日盈亏 ÷ 前日组合总价值</div>
+        <div class="kpi-pop-formula">${signedUsd(dayVal)} ÷ ${priorVal != null ? usd(priorVal) : "—"} = <span class="${tone(dayVal)}">${dayPctVal === null ? "—" : signedPct(dayPctVal)}</span></div>
+      </div>
+      ${extraNotes.length ? `<div class="kpi-pop-section"><div class="kpi-pop-note">未计入项：${extraNotes.join("、")}（全组合净值日变动为 ${signedUsd(accData.dayPnl)}）</div></div>` : ""}`;
+  }
+
+  function positionKpiPopover(btn) {
+    const pop = $("[data-kpi-popover]");
+    if (!pop || !btn) return;
+    const rect = btn.getBoundingClientRect();
+    const pad = 12;
+    const popW = pop.offsetWidth || 310;
+    const popH = pop.offsetHeight || 220;
+    let left = rect.left + rect.width / 2 - popW / 2;
+    if (left + popW > window.innerWidth - pad) left = window.innerWidth - popW - pad;
+    if (left < pad) left = pad;
+    let top = rect.bottom + 8;
+    if (top + popH > window.innerHeight - pad && rect.top - popH - 8 >= pad) {
+      top = rect.top - popH - 8;
+    }
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  }
+
+  function refreshKpiPopover() {
+    const pop = $("[data-kpi-popover]");
+    if (!pop || !activePopoverKey || !activePopoverBtn) return;
+    const accData = PORTFOLIO_DATA.accounts[account];
+    pop.innerHTML = activePopoverKey === "totalReturn"
+      ? buildTotalReturnPopoverHtml(accData)
+      : buildLastDayPopoverHtml(accData);
+    pop.hidden = false;
+    positionKpiPopover(activePopoverBtn);
+  }
+
+  function openKpiPopover(key, btn) {
+    clearTimeout(popoverHideTimer);
+    if (activePopoverBtn && activePopoverBtn !== btn) activePopoverBtn.classList.remove("active");
+    activePopoverKey = key;
+    activePopoverBtn = btn;
+    btn.classList.add("active");
+    refreshKpiPopover();
+  }
+
+  function closeKpiPopover() {
+    clearTimeout(popoverHideTimer);
+    const pop = $("[data-kpi-popover]");
+    if (pop) pop.hidden = true;
+    if (activePopoverBtn) activePopoverBtn.classList.remove("active");
+    activePopoverKey = null;
+    activePopoverBtn = null;
+  }
+
+  function scheduleCloseKpiPopover() {
+    clearTimeout(popoverHideTimer);
+    popoverHideTimer = setTimeout(closeKpiPopover, 140);
+  }
+
+  document.querySelectorAll("[data-kpi-info]").forEach((btn) => {
+    btn.addEventListener("mouseenter", () => openKpiPopover(btn.dataset.kpiInfo, btn));
+    btn.addEventListener("mouseleave", scheduleCloseKpiPopover);
+    btn.addEventListener("focus", () => openKpiPopover(btn.dataset.kpiInfo, btn));
+    btn.addEventListener("blur", scheduleCloseKpiPopover);
+  });
+  const kpiPopoverEl = $("[data-kpi-popover]");
+  if (kpiPopoverEl) {
+    kpiPopoverEl.addEventListener("mouseenter", () => clearTimeout(popoverHideTimer));
+    kpiPopoverEl.addEventListener("mouseleave", scheduleCloseKpiPopover);
+  }
+  window.addEventListener("resize", () => { if (activePopoverKey) positionKpiPopover(activePopoverBtn); });
+  window.addEventListener("scroll", () => { if (activePopoverKey) positionKpiPopover(activePopoverBtn); }, { passive: true });
+
   document.addEventListener("click", (e) => {
+    const infoBtn = e.target.closest("[data-kpi-info]");
+    if (infoBtn) {
+      e.stopPropagation();
+      if (activePopoverBtn === infoBtn) closeKpiPopover();
+      else openKpiPopover(infoBtn.dataset.kpiInfo, infoBtn);
+      return;
+    }
+    if (activePopoverKey && !e.target.closest("[data-kpi-popover]")) {
+      closeKpiPopover();
+    }
     const themeBtn = e.target.closest("#theme-btn");
     if (themeBtn) {
       const next = html.dataset.theme === "dark" ? "light" : "dark";
@@ -1432,6 +1593,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activePopoverKey) { closeKpiPopover(); return; }
     if (e.key !== "Enter" && e.key !== " ") return;
     const row = e.target.closest("tr[data-row-symbol]");
     if (!row) return;
