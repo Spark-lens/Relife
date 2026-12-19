@@ -6,6 +6,74 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   const rsiWrap = $("#tv-rsi-wrap");
 
   const CCY_ORDER = ["USD", "CNH", "HKD"];
+  const SYMBOL_NAMES = {
+    ALM: "Almonty Industries Inc.",
+    BOXX: "Alpha Architect 1-3 Month Box ETF",
+    "BRK-B": "Berkshire Hathaway Inc.",
+    CAMT: "Camtek Ltd.",
+    CQQQ: "Invesco China Technology ETF",
+    GGLL: "Direxion Daily GOOGL Bull 2X Shares",
+    GOOG: "Alphabet Inc.",
+    GPIQ: "Goldman Sachs Nasdaq-100 Premium Income ETF",
+    GPIX: "Goldman Sachs S&P 500 Premium Income ETF",
+    HSBC: "HSBC Holdings plc",
+    IBIT: "iShares Bitcoin Trust ETF",
+    IQQ: "iShares Nasdaq-100 ETF",
+    JD: "JD.com, Inc.",
+    JEPQ: "JPMorgan Nasdaq Equity Premium Income ETF",
+    NOK: "Nokia Oyj",
+    QQQI: "Neos Nasdaq-100(R) High Income ETF",
+    QQQM: "Invesco NASDAQ 100 ETF",
+    SCHD: "Schwab U.S. Dividend Equity ETF",
+    SOXS: "Direxion Daily Semiconductor Bear 3X Shares",
+    SPYI: "Neos S&P 500(R) High Income ETF",
+    SQQQ: "ProShares UltraPro Short QQQ",
+    SSPC: "Leverage Shares 2X Short SPCX Daily ETF",
+    XBI: "SPDR S&P Biotech ETF",
+    XQQI: "Neos Boosted Nasdaq-100 High Income ETF",
+    YANG: "Direxion Daily FTSE China Bear 3X Shares",
+  };
+  const renderTickerIcon = (sym) => {
+    // Alphabet / Google（白底饱满四色 G）
+    if (sym === "GOOG" || sym === "GGLL") {
+      return `<span class="ticker-icon brand-light" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.26c0-.78-.07-1.53-.2-2.26H12v4.28h5.89a5.04 5.04 0 0 1-2.18 3.3v2.74h3.53c2.07-1.91 3.26-4.72 3.26-8.06z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.53-2.74c-.98.66-2.23 1.06-3.75 1.06-2.88 0-5.32-1.95-6.19-4.57H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.81 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86l3.63-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.63 2.84c.87-2.62 3.31-4.53 6.19-4.53z"/></svg></span>`;
+    }
+    // Goldman Sachs（高盛蓝衬线 GS，深/浅主题自动适配底色）
+    if (sym === "GPIX" || sym === "GPIQ") {
+      return `<span class="ticker-icon brand-gs" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="12" y="17.2" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-size="14.5" font-weight="700" letter-spacing="-0.8">GS</text></svg></span>`;
+    }
+    // NEOS Investments（深炭底亮蓝 / 浅白底宝蓝 NEOS）
+    if (sym === "SPYI" || sym === "QQQI" || sym === "XQQI") {
+      return `<span class="ticker-icon brand-neos" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="12" y="14.8" text-anchor="middle" fill="currentColor" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif" font-size="7.6" font-weight="800" letter-spacing="0.2">NEOS</text></svg></span>`;
+    }
+    // Alpha Architect（几何 α 标志）
+    if (sym === "BOXX") {
+      return `<span class="ticker-icon brand-light" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#2b9fd9" d="M13.2 3.2 4.8 10.6v8.6h14.4V3.2h-6z"/><path fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15.8 11.2c-.8 2.8-2.2 4.8-4.2 4.8-1.6 0-2.6-1.1-2.6-2.6 0-1.7 1.2-3 2.8-3 1.7 0 2.8 1.5 3.6 4.1.3.9.7 1.4 1.3 1.4"/></svg></span>`;
+    }
+    // Charles Schwab（嘉信斜体 C）
+    if (sym === "SCHD") {
+      return `<span class="ticker-icon brand-schwab" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="11.6" y="18.2" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="19" font-weight="600">C</text></svg></span>`;
+    }
+    // iShares Bitcoin Trust（饱满微倾 ₿）
+    if (sym === "IBIT") {
+      return `<span class="ticker-icon brand-btc" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="rotate(11 12 12)"><path fill="currentColor" d="M16.2 10.6c1-.5 1.6-1.5 1.4-2.8-.2-1.6-1.6-2.4-3.7-2.6V3h-1.6v2.1H11V3H9.4v2.1H6.6v1.6h1.2c.6 0 .8.3.8.7v9.1c0 .4-.2.6-.7.6H6.6v1.8h2.8V21H11v-2.1h1.3V21h1.6v-2.1c2.7-.2 4.5-1.1 4.7-3.5.1-1.5-.6-2.7-2.4-3.3zm-5.1-3.7c1.3 0 3 .1 3 1.5 0 1.4-1.6 1.6-3 1.6V6.9zm.3 10.3v-3.7c1.5 0 3.5.2 3.5 1.9 0 1.7-2 1.8-3.5 1.8z"/></g></svg></span>`;
+    }
+    // iShares Nasdaq-100（衬线 i）
+    if (sym === "IQQ") {
+      return `<span class="ticker-icon brand-ishares" aria-hidden="true"><svg viewBox="0 0 24 24"><text x="12" y="18.5" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="700">i</text></svg></span>`;
+    }
+    // Invesco（山峰）
+    if (sym === "QQQM" || sym === "CQQQ") {
+      return `<span class="ticker-icon brand-invesco" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2.5 17.5 10.4 6.5l3.9 5.3 2.4-3 4.8 8.7H2.5z"/></svg></span>`;
+    }
+    // HSBC（白底红六边形）
+    if (sym === "HSBC") {
+      return `<span class="ticker-icon brand-hsbc" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#db0011" d="M6.5 6.5h11L12 12 6.5 6.5zm11 11h-11L12 12l5.5 5.5zm-11-11v11L1.5 12l5-5.5zm11 0v11l5-5.5-5-5.5z"/></svg></span>`;
+    }
+    const label = escapeHtml(sym);
+    const fs = sym.length <= 3 ? "9.5px" : sym.length === 4 ? "8.5px" : "7.5px";
+    return `<span class="ticker-icon" style="font-size:${fs}" aria-hidden="true">${label}</span>`;
+  };
   const fmtUsd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   const fmtNum2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const usd = (n) => fmtUsd.format(n);
@@ -16,6 +84,13 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   const isoTime = (time) => typeof time === "string" ? time : `${time.year}-${String(time.month).padStart(2, "0")}-${String(time.day).padStart(2, "0")}`;
   const tone = (n) => (n > 0.0001 ? "up" : n < -0.0001 ? "down" : "");
   const fmtQty = (q) => (Math.abs(q - Math.round(q)) < 1e-6 ? String(Math.round(q)) : Number(q.toFixed(4)).toString());
+  const fmtPerShare = (n) => {
+    if (n == null) return "—";
+    const trimmed = Number(n).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+    const parts = trimmed.split(".");
+    const dec = (parts[1] || "").padEnd(2, "0");
+    return `$${parts[0]}.${dec}`;
+  };
   const fmtCcy = (ccy, amount) => (ccy === "CNH" ? `¥${fmtNum2.format(amount)}` : ccy === "HKD" ? `HK$${fmtNum2.format(amount)}` : `$${fmtNum2.format(amount)}`);
   const cny = (n) => n == null ? "—" : `¥${fmtNum2.format(n)}`;
   const signedCny = (n) => n == null ? "—" : `${n > 0 ? "+" : n < 0 ? "-" : ""}¥${fmtNum2.format(Math.abs(n))}`;
@@ -802,8 +877,17 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         const formatEvSummary = (ev) => {
           if (ev.side === "B" || ev.side === "S") return `${ev.side === "B" ? "买入" : "卖出"} ${fmtQty(ev.qty)} 股 @ ${usd(ev.price)}`;
           if (ev.side === "T") return `转仓${ev.dir === "in" ? "转入" : "转出"} ${fmtQty(ev.qty)} 股`;
-          if (ev.side === "D") return `分红 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)}`;
+          if (ev.side === "D") {
+            const ps = ev.perShareGross != null ? `（每股 ${fmtPerShare(ev.perShareGross)} / ${fmtPerShare(ev.perShareNet)}）` : "";
+            return `分红 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)}${ps}`;
+          }
           return "";
+        };
+        const formatEvTooltip = (ev) => {
+          if (ev.side === "D" && ev.perShareGross != null && ev.shares != null) {
+            return `${escapeHtml(ev.date)} 分红 (${fmtQty(ev.shares)} 股)<div class="tv-tt-bs-sub">总额 税前 ${usd(ev.gross)} / 税后 ${usd(ev.net)} · 每股 ${fmtPerShare(ev.perShareGross)} / ${fmtPerShare(ev.perShareNet)}</div>`;
+          }
+          return `${escapeHtml(ev.date)} ${escapeHtml(formatEvSummary(ev))}`;
         };
 
         const bollLine = mid !== null
@@ -831,7 +915,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
               `<div class="tv-tt-row"><span class="tv-tt-k">下轨</span><span class="tv-tt-v" style="color:${pal.bollLower}">${usd(loB)}</span></div>`
             : "";
           const bsHtml = dayEvs.length
-            ? `<div class="tv-tt-bs">${dayEvs.flatMap((g) => g.items).map((ev) => `${escapeHtml(ev.date)} ${escapeHtml(formatEvSummary(ev))}`).join("<br>")}</div>`
+            ? `<div class="tv-tt-bs">${dayEvs.flatMap((g) => g.items).map(formatEvTooltip).join("<br>")}</div>`
             : "";
           tooltipEl.innerHTML =
             `<div class="tv-tt-date">${c.time} · ${periodName}</div>` +
@@ -1127,7 +1211,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       const metric = (item) => {
         if (sortBy === "pnl") return item.dayGain ?? -Infinity;
         if (sortBy === "unrealized") return item.unrealized;
-        if (sortBy === "actDiv") return item.lastDiv?.gross ?? -1;
+        if (sortBy === "totalReturn") return item.totalReturn ?? -Infinity;
         return item.mv;
       };
       const va = metric(a), vb = metric(b);
@@ -1191,13 +1275,19 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       refundEl.innerHTML = `<span class="${tone(refVal)}">${usd(refVal)}</span>`;
     }
 
-    ["pnl", "unrealized", "actDiv", "weight", "value"].forEach((key) => {
+    ["pnl", "unrealized", "totalReturn", "weight", "value"].forEach((key) => {
       const th = $(`th[data-sort="${key}"]`);
       const arrow = $(`[data-arrow="${key}"]`);
+      if (!th || !arrow) return;
       const active = sortBy === key;
       th.classList.toggle("active", active);
       arrow.textContent = active ? (sortDir === "desc" ? "↓" : "↑") : "";
     });
+
+    const renderTickerCell = (a, tags) => {
+      const symDesc = SYMBOL_NAMES[a.id] || "";
+      return `<td><div class="ticker-wrap">${renderTickerIcon(a.id)}<div class="ticker-info"><div class="ticker-cell"><button type="button" class="ticker-btn" tabindex="-1">${escapeHtml(a.id)}</button>${tags.join("")}</div>${symDesc ? `<span class="ticker-desc" title="${escapeHtml(symDesc)}">${escapeHtml(symDesc)}</span>` : ""}</div></div></td>`;
+    };
 
     const rowHtml = (a) => {
       const isClosed = a.isClosed;
@@ -1209,29 +1299,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         if (a.soldToday) tags.push('<span class="tag tag-sell">卖</span>');
       }
       if (a.divToday) tags.push('<span class="tag tag-div">派息</span>');
-
-      const act = a.lastDiv && a.lastDiv.showDividend ? a.lastDiv : null;
-      const effNetYield = act ? (act.monthlyNetYield ?? act.estimatedMonthlyNetYield ?? null) : null;
-      const isEstNet = Boolean(act && act.monthlyNetYield == null && act.estimatedMonthlyNetYield != null);
-      const divTip = act ? [
-        ...(act.date ? [`最近发放 ${act.date}`, `已匹配扣税 ${usd(act.tax)}`, act.entitledQty == null ? "尚未核实权益股数" : `权益 ${fmtQty(act.entitledQty)} 股`] : []),
-        ...(act.sampleCount ? [`自 ${act.yieldCoverageStart} 起取 ${act.monthCount} 个月，含 ${act.sampleCount} 笔派息`, "月均每股派息 ÷ 当前收盘价"] : []),
-        ...(isEstNet ? ["尚无实际入账，税后月率默认按 10% 预扣税估算"] : []),
-      ].join(" · ") : "";
-      const hasDivDisplay = Boolean(act && (act.gross != null || act.monthlyGrossYield != null));
-      const receivedText = act?.gross != null ? `${usd(act.gross)}<span class="div-sep">/</span><span class="up">${usd(act.net)}</span>` : "—";
-      const yieldText = act?.monthlyGrossYield != null ? `${pct(act.monthlyGrossYield, 2)}<span class="div-sep">/</span>${pct(effNetYield, 2)}` : "—";
+      const isCoreWeight = !isClosed && a.weight != null && a.weight > 5;
+      const totalRetTip = !isClosed
+        ? `未实现盈亏 ${signedUsd(a.unrealized)} · 已实现 ${signedUsd(a.realizedGain ?? 0)} · 税后股息 ${signedUsd(a.totalDivNet ?? 0)}`
+        : "";
 
       return `
         <tr class="clickable ${isClosed ? "closed-row" : ""} ${isSelected ? "selected" : ""}" data-row-symbol="${escapeHtml(a.id)}" tabindex="0" role="button" aria-pressed="${isSelected}">
-          <td><div class="ticker-cell"><button type="button" class="ticker-btn" tabindex="-1">${escapeHtml(a.id)}</button>${tags.join("")}</div></td>
-          <td class="${isClosed ? "muted-cell" : "strong-cell"}">${fmtQty(a.qty)}</td>
-          <td><div class="cell-stack"><span class="cell-primary">${usd(a.close)}</span><span class="cell-secondary">${isClosed ? "—" : usd(a.avgCost)}</span></div></td>
+          ${renderTickerCell(a, tags)}
+          <td class="${isClosed ? "muted-cell" : "cell-soft"}">${fmtQty(a.qty)}</td>
+          <td><div class="cell-stack"><span class="cell-mid">${usd(a.close)}</span><span class="cell-secondary">${isClosed ? "—" : usd(a.avgCost)}</span></div></td>
           <td><div class="cell-stack"><span class="cell-primary ${tone(a.dayGain)}">${signedUsd(a.dayGain)}</span><span class="cell-secondary ${tone(a.dayGain)}">${a.dayPct === null ? "—" : signedPct(a.dayPct)}</span></div></td>
-          <td>${isClosed ? '<span class="muted-cell">—</span>' : `<div class="cell-stack"><span class="cell-primary ${tone(a.unrealized)}">${signedUsd(a.unrealized)}</span><span class="cell-secondary ${tone(a.unrealized)}">${a.unrealizedPct === null ? "—" : signedPct(a.unrealizedPct)}</span></div>`}</td>
-          <td title="${escapeHtml(divTip)}">${hasDivDisplay ? `<div class="cell-stack"><span class="cell-primary">${receivedText}</span><span class="cell-secondary">${yieldText}</span></div>` : ""}</td>
-          <td class="${isClosed ? "muted-cell" : ""}">${isClosed ? "—" : pct(a.weight)}</td>
-          <td class="${isClosed ? "muted-cell" : "strong-cell"}">${isClosed ? "—" : usd(a.mv)}</td>
+          <td>${isClosed ? '<span class="muted-cell">—</span>' : `<div class="cell-stack"><span class="cell-mid ${tone(a.unrealized)}">${signedUsd(a.unrealized)}</span><span class="cell-secondary ${tone(a.unrealized)}">${a.unrealizedPct === null ? "—" : signedPct(a.unrealizedPct)}</span></div>`}</td>
+          <td title="${escapeHtml(totalRetTip)}">${isClosed ? '<span class="muted-cell">—</span>' : `<div class="cell-stack"><span class="cell-mid ${tone(a.totalReturn)}">${signedUsd(a.totalReturn)}</span><span class="cell-secondary ${tone(a.totalReturn)}">${a.totalReturnPct === null ? "—" : signedPct(a.totalReturnPct)}</span></div>`}</td>
+          <td class="${isClosed ? "muted-cell" : (isCoreWeight ? "strong-cell" : "cell-soft")}">${isClosed ? "—" : pct(a.weight)}</td>
+          <td class="${isClosed ? "muted-cell" : (isCoreWeight ? "strong-cell" : "cell-mid")}">${isClosed ? "—" : usd(a.mv)}</td>
         </tr>`;
     };
 
@@ -1261,34 +1343,113 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     }
     $("[data-tbody]").innerHTML = bodyParts.join("");
 
-    let divGrossSum = 0, divNetSum = 0, monthlyGrossWeighted = 0, monthlyNetWeighted = 0, grossCovered = 0, netCovered = 0;
-    held.forEach((a) => {
-      if (a.lastDiv && a.lastDiv.showDividend) {
-        divGrossSum += a.lastDiv.gross ?? 0;
-        divNetSum += a.lastDiv.net ?? 0;
-        if (a.lastDiv.monthlyGrossYield != null) {
-          monthlyGrossWeighted += a.mv * a.lastDiv.monthlyGrossYield;
-          grossCovered += a.mv;
-        }
-        const effNet = a.lastDiv.monthlyNetYield ?? a.lastDiv.estimatedMonthlyNetYield;
-        if (effNet != null) {
-          monthlyNetWeighted += a.mv * effNet;
-          netCovered += a.mv;
-        }
-      }
-    });
-    const yieldText = `${pct(grossCovered ? monthlyGrossWeighted / grossCovered : null, 2)}<span class="div-sep">/</span>${pct(netCovered ? monthlyNetWeighted / netCovered : null, 2)}`;
-    const yieldCoverage = (v) => pct(accData.secTotal > 0 ? v / accData.secTotal * 100 : null);
-
     $("[data-tfoot]").innerHTML = `
       <tr>
-        <td>合计</td><td>—</td><td class="muted-cell">—</td>
+        <td>合计</td><td class="muted-cell">—</td><td class="muted-cell">—</td>
         <td><div class="cell-stack"><span class="cell-primary ${tone(accData.dayPnl)}">${signedUsd(accData.dayPnl)}</span><span class="cell-secondary ${tone(accData.dayPnl)}">${accData.dayPnlPct === null ? "—" : signedPct(accData.dayPnlPct)}</span></div></td>
-        <td><div class="cell-stack"><span class="cell-primary ${tone(accData.unrealized)}">${signedUsd(accData.unrealized)}</span><span class="cell-secondary ${tone(accData.unrealized)}">${accData.unrealizedPct === null ? "—" : signedPct(accData.unrealizedPct)}</span></div></td>
-        <td><div class="cell-stack" title="最近一期实际到账合计（税前 / 税后） · 月股息率按证券市值加权，覆盖税前 ${yieldCoverage(grossCovered)} / 税后 ${yieldCoverage(netCovered)}"><span class="cell-primary">${usd(divGrossSum)}<span class="div-sep">/</span>${usd(divNetSum)}</span><span class="cell-secondary">${yieldText}</span></div></td>
-        <td>${pct(accData.secPct)}</td>
-        <td>${usd(accData.secTotal)}</td>
+        <td><div class="cell-stack"><span class="cell-mid ${tone(accData.unrealized)}">${signedUsd(accData.unrealized)}</span><span class="cell-secondary ${tone(accData.unrealized)}">${accData.unrealizedPct === null ? "—" : signedPct(accData.unrealizedPct)}</span></div></td>
+        <td title="全账户总盈亏（含未实现、已实现、累计税后股息及现金/汇兑项）"><div class="cell-stack"><span class="cell-mid ${tone(accData.totalReturn)}">${signedUsd(accData.totalReturn)}</span><span class="cell-secondary ${tone(accData.totalReturn)}">${accData.totalReturnPct === null ? "—" : signedPct(accData.totalReturnPct)}</span></div></td>
+        <td class="strong-cell">${pct(accData.secPct)}</td>
+        <td class="strong-cell">${usd(accData.secTotal)}</td>
       </tr>`;
+
+    // 收息标的明细独立卡片（与持仓表同为 8 列，按市值升序）
+    const divCard = $("#dividend-card");
+    const divHeld = [...accData.holdings]
+      .filter((a) => a.showTotalDividend || (a.lastDiv && a.lastDiv.showDividend))
+      .sort((a, b) => a.mv - b.mv || a.id.localeCompare(b.id));
+    if (divCard) {
+      if (!divHeld.length) {
+        divCard.hidden = true;
+      } else {
+        divCard.hidden = false;
+        const ibkrRefundRatios = { GPIX: 0.85, GPIQ: 0.85, SPYI: 0.95, QQQI: 0.95 };
+        const ibkrMap = Object.fromEntries((PORTFOLIO_DATA.accounts.ibkr?.holdings || []).map((h) => [h.id, h]));
+        let divGrossSum = 0, divNetSum = 0, totalDivGrossSum = 0, totalDivTaxSum = 0, totalDivNetSum = 0;
+        let monthlyGrossWeighted = 0, monthlyNetWeighted = 0, grossCovered = 0, netCovered = 0;
+        let divMvSum = 0, divWeightSum = 0, refundSum = 0;
+
+        const divRowsHtml = divHeld.map((a) => {
+          const isSelected = symbol === a.id;
+          const tags = [];
+          if (a.boughtToday) tags.push('<span class="tag tag-buy">买</span>');
+          if (a.soldToday) tags.push('<span class="tag tag-sell">卖</span>');
+          if (a.divToday) tags.push('<span class="tag tag-div">派息</span>');
+          const act = a.lastDiv || {};
+          const effNetYield = act.monthlyNetYield ?? act.estimatedMonthlyNetYield ?? null;
+          const isEstNet = Boolean(act.monthlyNetYield == null && act.estimatedMonthlyNetYield != null);
+          const ratio = account === "schwab" ? 0 : (ibkrRefundRatios[a.id] || 0);
+          const ibHolding = account === "ibkr" ? a : ibkrMap[a.id];
+          const estRefund = ratio && ibHolding ? (ibHolding.totalDivTax ?? 0) * ratio : 0;
+
+          divMvSum += a.mv;
+          divWeightSum += a.weight ?? 0;
+          divGrossSum += act.gross ?? 0;
+          divNetSum += act.net ?? 0;
+          if (act.monthlyGrossYield != null) {
+            monthlyGrossWeighted += a.mv * act.monthlyGrossYield;
+            grossCovered += a.mv;
+          }
+          if (effNetYield != null) {
+            monthlyNetWeighted += a.mv * effNetYield;
+            netCovered += a.mv;
+          }
+          totalDivGrossSum += a.totalDivGross ?? 0;
+          totalDivTaxSum += a.totalDivTax ?? 0;
+          totalDivNetSum += a.totalDivNet ?? 0;
+          refundSum += estRefund;
+
+          const cumDivText = (a.totalDivGross > 0 || a.totalDivNet > 0)
+            ? `累计股息：税前 ${usd(a.totalDivGross)} / 税后 ${usd(a.totalDivNet)}（扣税 ${usd(a.totalDivTax)}）`
+            : "累计股息：尚无实际到账";
+          const divTip = [
+            cumDivText,
+            ...(act.date ? [`最近发放 ${act.date}`, `已匹配扣税 ${usd(act.tax)}`, act.entitledQty == null ? "尚未核实权益股数" : `权益 ${fmtQty(act.entitledQty)} 股`] : []),
+            ...(act.sampleCount ? [`自 ${act.yieldCoverageStart} 起取 ${act.monthCount} 个月，含 ${act.sampleCount} 笔派息`, "月均每股派息 ÷ 当前收盘价"] : []),
+            ...(isEstNet ? ["尚无实际入账，税后月率默认按 10% 预扣税估算"] : []),
+          ].join("\n");
+          const isCoreWeight = a.weight != null && a.weight > 5;
+          const grossCell = `<div class="cell-stack"><span class="${act.gross != null ? "cell-mid" : "muted-cell"}">${act.gross != null ? usd(act.gross) : "—"}</span><span class="cell-secondary">${pct(act.monthlyGrossYield, 2)}</span></div>`;
+          const netCell = `<div class="cell-stack"><span class="${act.net != null ? "cell-primary" : "muted-cell"}">${act.net != null ? usd(act.net) : "—"}</span><span class="cell-secondary">${pct(effNetYield, 2)}</span></div>`;
+          const taxCell = a.totalDivTax > 0
+            ? `<div class="cell-stack"><span class="cell-mid">${usd(a.totalDivTax)}</span>${estRefund > 0.005 ? `<span class="cell-secondary">待退 +${usd(estRefund)}</span>` : ""}</div>`
+            : '<span class="muted-cell">—</span>';
+          const taxTip = [
+            cumDivText,
+            a.totalDivTax > 0
+              ? `累计预扣税 ${usd(a.totalDivTax)}${estRefund > 0.005 ? ` · 盈透预计次年退税 ${usd(estRefund)}（${Math.round(ratio * 100)}%）` : ""}`
+              : "尚无预扣税记录",
+          ].join("\n");
+
+          return `
+            <tr class="clickable ${isSelected ? "selected" : ""}" data-row-symbol="${escapeHtml(a.id)}" title="${escapeHtml(cumDivText)}" tabindex="0" role="button" aria-pressed="${isSelected}">
+              ${renderTickerCell(a, tags)}
+              <td class="cell-soft">${fmtQty(a.qty)}</td>
+              <td><div class="cell-stack"><span class="cell-mid">${usd(a.close)}</span><span class="cell-secondary">${usd(a.avgCost)}</span></div></td>
+              <td title="${escapeHtml(divTip)}">${grossCell}</td>
+              <td title="${escapeHtml(divTip)}">${netCell}</td>
+              <td title="${escapeHtml(taxTip)}">${taxCell}</td>
+              <td class="${isCoreWeight ? "strong-cell" : "cell-soft"}">${pct(a.weight)}</td>
+              <td class="${isCoreWeight ? "strong-cell" : "cell-mid"}">${usd(a.mv)}</td>
+            </tr>`;
+        }).join("");
+
+        $("[data-div-tbody]").innerHTML = divRowsHtml;
+        const grossAvg = grossCovered ? monthlyGrossWeighted / grossCovered : null;
+        const netAvg = netCovered ? monthlyNetWeighted / netCovered : null;
+        $("[data-div-summary-pill]").textContent = `${divHeld.length} 只收息标的 · 权重 ${pct(divWeightSum)}`;
+        const footCumTip = `累计股息合计：税前 ${usd(totalDivGrossSum)} / 税后 ${usd(totalDivNetSum)}（扣税 ${usd(totalDivTaxSum)}）`;
+        $("[data-div-tfoot]").innerHTML = `
+          <tr title="${escapeHtml(footCumTip)}">
+            <td>收息合计</td><td class="muted-cell">—</td><td class="muted-cell">—</td>
+            <td><div class="cell-stack"><span class="cell-mid">${usd(divGrossSum)}</span><span class="cell-secondary">${pct(grossAvg, 2)}</span></div></td>
+            <td><div class="cell-stack"><span class="cell-primary">${usd(divNetSum)}</span><span class="cell-secondary">${pct(netAvg, 2)}</span></div></td>
+            <td><div class="cell-stack"><span class="cell-mid">${usd(totalDivTaxSum)}</span>${refundSum > 0.005 ? `<span class="cell-secondary">待退 +${usd(refundSum)}</span>` : ""}</div></td>
+            <td class="strong-cell">${pct(divWeightSum)}</td>
+            <td class="strong-cell">${usd(divMvSum)}</td>
+          </tr>`;
+      }
+    }
 
     renderCnhFlowSection();
     if (updateChart) renderChart();

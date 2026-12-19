@@ -176,6 +176,9 @@ def compute_account_view(
     statement_rows: dict[str, list[dict[str, Any]]] = defaultdict(list)
     realized = realized_cost = fx_pnl = gross_dividends = withheld_tax = other_pnl = transfer_adjustment = ZERO
     anonymous_withholding = pending_tax_refund = ZERO
+    realized_by_sym: dict[str, Decimal] = defaultdict(Decimal)
+    div_gross_by_sym: dict[str, Decimal] = defaultdict(Decimal)
+    div_tax_by_sym: dict[str, Decimal] = defaultdict(Decimal)
     net_deposit_by_ccy: dict[str, Decimal] = defaultdict(Decimal)
     direct_usd_deposit_cnh = ZERO
     fx_exchanges: list[dict[str, Any]] = []
@@ -231,6 +234,7 @@ def compute_account_view(
         day_fx_out: list[tuple[str, str, Decimal, Decimal]] = []
         day_fx_in_usd: list[tuple[str, Decimal]] = []
         day_div_events: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
+        day_div_broker_gross: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
         for broker, row in day_rows:
             raw_day = row["date"][:10]
             action, sym, currency = row["activityType"], row["symbol"].strip(), row["currency"]
@@ -255,7 +259,9 @@ def compute_account_view(
                 else:
                     cost = lot_cost(take_lots(lots[key], quantity, label))
                     realized_cost += cost
-                    realized += usd_amount - cost
+                    realized_delta = usd_amount - cost
+                    realized += realized_delta
+                    realized_by_sym[sym] += realized_delta
                 factor = split_factor(splits.get(sym, {}), day)
                 trade_entry = {"date": day, "side": action[0], "qty": float(quantity * factor),
                                "price": float(number(row["unitPrice"]) / factor)}
@@ -334,6 +340,8 @@ def compute_account_view(
                 if sym:
                     paid_distributions[(broker, sym, day)]["gross"] += usd_amount
                     day_div_events[sym]["gross"] += usd_amount
+                    day_div_broker_gross[sym][broker] += usd_amount
+                    div_gross_by_sym[sym] += usd_amount
             elif action == "TAX" and is_dividend_tax(row):
                 cash_delta = -amount
                 withheld_tax += usd_amount
@@ -341,6 +349,7 @@ def compute_account_view(
                 if sym:
                     paid_distributions[(broker, sym, day)]["tax"] += usd_amount
                     day_div_events[sym]["tax"] += usd_amount
+                    div_tax_by_sym[sym] += usd_amount
                     if broker == "ibkr" and sym in IBKR_ROC_REFUND_RATIO:
                         pending_tax_refund = max(ZERO, pending_tax_refund + usd_amount * IBKR_ROC_REFUND_RATIO[sym])
                 else:
@@ -364,13 +373,42 @@ def compute_account_view(
 
         for sym, div_amts in day_div_events.items():
             if div_amts["gross"] > 0:
-                stock_events[sym].append({
+                cutoff = (date.fromisoformat(day) - timedelta(days=65)).isoformat()
+                matched_shares = ZERO
+                matched_all = True
+                matched_ex_rates: set[Decimal] = set()
+                for broker_key, broker_gross in day_div_broker_gross[sym].items():
+                    if broker_gross <= 0:
+                        continue
+                    cands = []
+                    for ex_day, declared in dividends.get(sym, {}).items():
+                        if not cutoff <= ex_day <= day:
+                            continue
+                        ex_qty = shares_on_ex_date.get((broker_key, sym, ex_day), ZERO)
+                        if ex_qty and abs(ex_qty * number(declared) - broker_gross) <= CENT:
+                            cands.append((ex_day, ex_qty, number(declared)))
+                    if len(cands) == 1:
+                        ex_day, ex_qty, declared_amt = cands[0]
+                        factor = split_factor(splits.get(sym, {}), ex_day)
+                        matched_shares += ex_qty * factor
+                        matched_ex_rates.add(declared_amt / factor)
+                    else:
+                        matched_all = False
+                        break
+                net_amt = div_amts["gross"] - div_amts["tax"]
+                ev_entry: dict[str, Any] = {
                     "date": day,
                     "side": "D",
                     "gross": money(div_amts["gross"]),
                     "tax": money(div_amts["tax"]),
-                    "net": money(div_amts["gross"] - div_amts["tax"]),
-                })
+                    "net": money(net_amt),
+                }
+                if matched_all and matched_shares > 0:
+                    ps_gross = next(iter(matched_ex_rates)) if len(matched_ex_rates) == 1 else (div_amts["gross"] / matched_shares)
+                    ev_entry["shares"] = round(float(matched_shares), 6)
+                    ev_entry["perShareGross"] = round(float(ps_gross), 4)
+                    ev_entry["perShareNet"] = round(float(net_amt / matched_shares), 4)
+                stock_events[sym].append(ev_entry)
         if day_fx_out and day_fx_in_usd:
             unmatched_in = list(day_fx_in_usd)
             for out_day, out_ccy, out_amt, out_rate in day_fx_out:
@@ -486,6 +524,11 @@ def compute_account_view(
         mv = last_marks.get(sym, ZERO)
         average = cost / qty if qty else ZERO
         recent = [trade for trade in trades[sym] if trade["date"] == as_of]
+        sym_div_gross = div_gross_by_sym[sym]
+        sym_div_tax = div_tax_by_sym[sym]
+        sym_div_net = sym_div_gross - sym_div_tax
+        sym_realized = realized_by_sym[sym]
+        sym_total_return = (mv - cost) + sym_realized + sym_div_net
         row = {
             "id": sym, "qty": float(qty), "schwabQty": float(schwab_qty), "ibkrQty": float(ibkr_qty),
             "close": float(close), "avgCost": float(average), "mv": money(mv),
@@ -495,6 +538,13 @@ def compute_account_view(
             "dayPct": percentage(day_security_gain[sym], day_security_base[sym]) if sym in day_security_base else None,
             "unrealized": money(mv - cost), "unrealizedPct": percentage(mv - cost, cost),
             "lastDiv": distributions.get(sym),
+            "totalDivGross": money(sym_div_gross),
+            "totalDivTax": money(sym_div_tax),
+            "totalDivNet": money(sym_div_net),
+            "showTotalDividend": sym in DIVIDEND_DISPLAY_SYMBOLS,
+            "realizedGain": money(sym_realized),
+            "totalReturn": money(sym_total_return),
+            "totalReturnPct": percentage(sym_total_return, cost),
             "boughtToday": any(t["side"] == "B" for t in recent),
             "soldToday": any(t["side"] == "S" for t in recent),
             "divToday": any(k[1:] == (sym, as_of) and amounts["gross"] for k, amounts in paid_distributions.items()),

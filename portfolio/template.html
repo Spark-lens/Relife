@@ -148,7 +148,7 @@
     </div>
   </section>
 
-  <!-- 下：当前持仓表 -->
+  <!-- 下：当前持仓表（纯净 8 列） -->
   <section class="card" aria-label="当前持仓">
     <div class="card-head">
       <div class="card-head-left">
@@ -158,29 +158,68 @@
     <div class="table-wrap">
       <table>
         <colgroup>
-          <col style="width:13%">
-          <col style="width:8%">
-          <col style="width:13%">
-          <col style="width:13%">
-          <col style="width:14%">
-          <col style="width:14%">
+          <col style="width:26%">
+          <col style="width:6%">
           <col style="width:11%">
-          <col style="width:14%">
+          <col style="width:11.5%">
+          <col style="width:12%">
+          <col style="width:12%">
+          <col style="width:9.5%">
+          <col style="width:12%">
         </colgroup>
         <thead>
           <tr>
             <th scope="col">标的</th>
             <th scope="col">数量</th>
             <th scope="col">现价 / 成本</th>
-            <th scope="col" class="sortable" data-sort="pnl">日盈亏<span class="sort-arrow" data-arrow="pnl"></span></th>
-            <th scope="col" class="sortable" data-sort="unrealized">未实现收益<span class="sort-arrow" data-arrow="unrealized"></span></th>
-            <th scope="col" class="sortable" data-sort="actDiv" title="仅 GPIQ / GPIX / SPYI / QQQI / SCHD 展示；上行最近一期实际到账（税前 / 税后），下行月股息率（税前 / 税后，无实测扣税默认按 10% 估算）">股息（率）<span class="sort-arrow" data-arrow="actDiv"></span></th>
-            <th scope="col" class="sortable" data-sort="weight">仓位占比<span class="sort-arrow" data-arrow="weight"></span></th>
-            <th scope="col" class="sortable active" data-sort="value">市值<span class="sort-arrow" data-arrow="value">↑</span></th>
+            <th scope="col" class="sortable" data-sort="pnl"><span class="sort-arrow" data-arrow="pnl"></span>每日盈亏（%）</th>
+            <th scope="col" class="sortable" data-sort="unrealized"><span class="sort-arrow" data-arrow="unrealized"></span>未实现盈亏（%）</th>
+            <th scope="col" class="sortable" data-sort="totalReturn" title="未实现盈亏 + 累计已实现盈亏 + 累计税后总股息；收益率按当前持仓成本计算"><span class="sort-arrow" data-arrow="totalReturn"></span>总盈亏（%）</th>
+            <th scope="col" class="sortable" data-sort="weight"><span class="sort-arrow" data-arrow="weight"></span>仓位权重</th>
+            <th scope="col" class="sortable active" data-sort="value"><span class="sort-arrow" data-arrow="value">↑</span>市值</th>
           </tr>
         </thead>
         <tbody data-tbody></tbody>
         <tfoot data-tfoot></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- 收息标的明细独立卡片（与持仓表同为 8 列且列宽对齐） -->
+  <section class="card" id="dividend-card" aria-label="收息标的明细">
+    <div class="card-head">
+      <div class="card-head-left">
+        <h2 class="card-title">收息标的明细</h2>
+        <p class="card-sub">仅展示 GPIQ / GPIX / SPYI / QQQI / SCHD · 悬停任意标的列可查看累计股息（税前 / 税后）</p>
+      </div>
+      <span class="meta-pill" data-div-summary-pill></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup>
+          <col style="width:26%">
+          <col style="width:6%">
+          <col style="width:11%">
+          <col style="width:11.5%">
+          <col style="width:12%">
+          <col style="width:12%">
+          <col style="width:9.5%">
+          <col style="width:12%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">标的</th>
+            <th scope="col">数量</th>
+            <th scope="col">现价 / 成本</th>
+            <th scope="col" title="上行最近一期实际到账税前金额，下行税前月股息率">股息税前（%）</th>
+            <th scope="col" title="上行最近一期实际到账税后金额，下行税后月股息率（无实收默认按 10% 预扣税估算）">股息税后（%）</th>
+            <th scope="col" title="累计预扣股息税；盈透备兑 ETF 下行附预计次年退税">累计扣税</th>
+            <th scope="col">仓位权重</th>
+            <th scope="col">市值</th>
+          </tr>
+        </thead>
+        <tbody data-div-tbody></tbody>
+        <tfoot data-div-tfoot></tfoot>
       </table>
     </div>
   </section>

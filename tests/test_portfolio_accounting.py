@@ -312,6 +312,40 @@ class PortfolioAccountingTests(unittest.TestCase):
         self.assertEqual(a["totalDivTax"], 0.4)
         self.assertEqual(a["totalDivNet"], 3.6)
 
+    def test_holding_total_dividend_total_return_and_event_per_share(self):
+        schwab = [
+            event(MON, "DEPOSIT", 1000),
+            event(MON, "BUY", 400, "SPYI", 8, 50),
+            event(TUE, "SELL", 104, "SPYI", 2, 52),
+            event(WED, "DIVIDEND", 3.0, "SPYI"),
+            event(WED, "TAX", 0.3, "SPYI"),
+        ]
+        state = {"wealthfolio_exported_rows": {"charles_schwab": schwab, "ibkr": []}}
+        quotes = {
+            "SPYI": [
+                dict(time=MON, open=50, high=50, low=50, close=50),
+                dict(time=TUE, open=52, high=52, low=52, close=52),
+                dict(time=WED, open=51, high=51, low=51, close=51),
+            ],
+        }
+        a = build_portfolio_payload(
+            state, quotes, FX, "2026-11-05 09:00",
+            dividends={"SPYI": {WED: 0.5}},
+        )["accounts"]["all"]
+        spyi = a["holdings"][0]
+        self.assertTrue(spyi["showTotalDividend"])
+        self.assertEqual(spyi["totalDivGross"], 3.0)
+        self.assertEqual(spyi["totalDivTax"], 0.3)
+        self.assertEqual(spyi["totalDivNet"], 2.7)
+        self.assertEqual(spyi["unrealized"], 6.0)
+        self.assertEqual(spyi["realizedGain"], 4.0)
+        self.assertEqual(spyi["totalReturn"], 12.7)
+        self.assertEqual(spyi["totalReturnPct"], 4.23)
+        div_ev = [ev for ev in a["stockEvents"]["SPYI"] if ev["side"] == "D"][0]
+        self.assertEqual(div_ev["shares"], 6.0)
+        self.assertEqual(div_ev["perShareGross"], 0.5)
+        self.assertEqual(div_ev["perShareNet"], 0.45)
+
 
 if __name__ == "__main__":
     unittest.main()
