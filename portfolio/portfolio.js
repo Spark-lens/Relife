@@ -1388,36 +1388,48 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   function buildTotalReturnPopoverHtml(accData) {
     const twrLast = latestNonNull(accData.series && accData.series.twr);
     const hasDivDetail = accData.totalDivGross != null && accData.totalDivTax != null;
-    const divSub = hasDivDetail ? `（税前 ${usd(accData.totalDivGross)} − 扣税 ${usd(accData.totalDivTax)}）` : "";
+    const divSub = hasDivDetail ? `税前 ${usd(accData.totalDivGross)} − 扣税 ${usd(accData.totalDivTax)}` : "";
+    const hasFx = Math.abs(accData.fxPnl || 0) > 1e-6;
     const extraRows = [];
-    if (Math.abs(accData.fxPnl || 0) > 1e-6) {
-      extraRows.push(`<div class="kpi-pop-row"><span class="kpi-pop-k">外币汇兑损益</span><span class="kpi-pop-v ${tone(accData.fxPnl)}">${signedUsd(accData.fxPnl)}</span></div>`);
+    if (hasFx) {
+      extraRows.push(
+        `<div class="kpi-pop-row"><span class="kpi-pop-k"><span>外币汇兑损益</span><span class="kpi-pop-k-sub">出入金锁定当日汇率，外币留存随汇率重估</span></span><span class="kpi-pop-v ${tone(accData.fxPnl)}">${signedUsd(accData.fxPnl)}</span></div>`,
+      );
     }
     if (Math.abs(accData.otherCashPnl || 0) > 1e-6) {
-      extraRows.push(`<div class="kpi-pop-row"><span class="kpi-pop-k">费用与返佣</span><span class="kpi-pop-v ${tone(accData.otherCashPnl)}">${signedUsd(accData.otherCashPnl)}</span></div>`);
+      extraRows.push(
+        `<div class="kpi-pop-row"><span class="kpi-pop-k">费用与返佣</span><span class="kpi-pop-v ${tone(accData.otherCashPnl)}">${signedUsd(accData.otherCashPnl)}</span></div>`,
+      );
     }
     if (Math.abs(accData.transferBasisAdjustment || 0) > 1e-6) {
-      extraRows.push(`<div class="kpi-pop-row"><span class="kpi-pop-k">转仓成本调整</span><span class="kpi-pop-v ${tone(accData.transferBasisAdjustment)}">${signedUsd(accData.transferBasisAdjustment)}</span></div>`);
+      extraRows.push(
+        `<div class="kpi-pop-row"><span class="kpi-pop-k">转仓成本调整</span><span class="kpi-pop-v ${tone(accData.transferBasisAdjustment)}">${signedUsd(accData.transferBasisAdjustment)}</span></div>`,
+      );
     }
+    const pctText = accData.totalReturnPct === null ? "—" : signedPct(accData.totalReturnPct);
     return `
-      <div class="kpi-pop-title"><span>总收益计算说明</span><span class="kpi-pop-tag">全历史净值口径</span></div>
-      <div class="kpi-pop-section">
-        <div class="kpi-pop-sub">金额 = 组合价值 − 历史净投入</div>
-        <div class="kpi-pop-formula">${usd(accData.totalValue)} − ${usd(accData.netFlows)} = <span class="${tone(accData.totalReturn)}">${signedUsd(accData.totalReturn)}</span></div>
+      <div class="kpi-pop-header">
+        <div class="kpi-pop-heading">
+          <span class="kpi-pop-title">总收益拆解</span>
+          <span class="kpi-pop-caption">组合价值 ${usd(accData.totalValue)} − 历史净投入 ${usd(accData.netFlows)}</span>
+        </div>
+        <span class="kpi-pop-pill">净值口径</span>
       </div>
-      <div class="kpi-pop-section">
-        <div class="kpi-pop-sub">收益构成核对</div>
+      <div class="kpi-pop-hero">
+        <span class="kpi-pop-hero-val ${tone(accData.totalReturn)}">${signedUsd(accData.totalReturn)}</span>
+        <span class="kpi-pop-hero-pct ${tone(accData.totalReturn)}">${pctText}</span>
+      </div>
+      <div class="kpi-pop-group">
         <div class="kpi-pop-row"><span class="kpi-pop-k">未实现收益</span><span class="kpi-pop-v ${tone(accData.unrealized)}">${signedUsd(accData.unrealized)}</span></div>
         <div class="kpi-pop-row"><span class="kpi-pop-k">已实现收益</span><span class="kpi-pop-v ${tone(accData.realizedGain)}">${signedUsd(accData.realizedGain)}</span></div>
-        <div class="kpi-pop-row"><span class="kpi-pop-k">总股息（税后）</span><span class="kpi-pop-v ${tone(accData.totalDivNet)}">${signedUsd(accData.totalDivNet)}</span></div>
-        ${divSub ? `<div class="kpi-pop-note">${divSub}</div>` : ""}
+        <div class="kpi-pop-row"><span class="kpi-pop-k"><span>总股息（税后）</span>${divSub ? `<span class="kpi-pop-k-sub">${divSub}</span>` : ""}</span><span class="kpi-pop-v ${tone(accData.totalDivNet)}">${signedUsd(accData.totalDivNet)}</span></div>
         ${extraRows.join("")}
       </div>
-      <div class="kpi-pop-section">
-        <div class="kpi-pop-sub">比例 = 总收益 ÷ 历史净投入（简单累计）</div>
-        <div class="kpi-pop-formula">${signedUsd(accData.totalReturn)} ÷ ${usd(accData.netFlows)} = <span class="${tone(accData.totalReturn)}">${accData.totalReturnPct === null ? "—" : signedPct(accData.totalReturnPct)}</span></div>
-        ${twrLast !== null ? `<div class="kpi-pop-row" style="margin-top:6px"><span class="kpi-pop-k">参考：时间加权收益率 (TWR)</span><span class="kpi-pop-v ${tone(twrLast)}">${signedPct(twrLast)}</span></div>` : ""}
-      </div>`;
+      <div class="kpi-pop-group">
+        <div class="kpi-pop-row"><span class="kpi-pop-k"><span>简单累计收益率</span><span class="kpi-pop-k-sub">${signedUsd(accData.totalReturn)} ÷ ${usd(accData.netFlows)}</span></span><span class="kpi-pop-v ${tone(accData.totalReturn)}">${pctText}</span></div>
+        ${twrLast !== null ? `<div class="kpi-pop-row"><span class="kpi-pop-k"><span>时间加权收益率 (TWR)</span><span class="kpi-pop-k-sub">剔除资金进出时点影响</span></span><span class="kpi-pop-v ${tone(twrLast)}">${signedPct(twrLast)}</span></div>` : ""}
+      </div>
+      ${hasFx ? `<div class="kpi-pop-footnote">汇率说明：每次外币出入金固定按当日汇率折算本金，换汇按实际成交金额记账，因此外币升贬值计入总收益（Wealthfolio 会按其汇率表重算本金基准）。</div>` : ""}`;
   }
 
   function buildLastDayPopoverHtml(accData) {
@@ -1425,13 +1437,19 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     const dayPctVal = accData.daySecurityPnlPct !== undefined ? accData.daySecurityPnlPct : accData.dayPnlPct;
     if (dayVal === null || dayVal === undefined) {
       return `
-        <div class="kpi-pop-title"><span>最后一个交易日计算说明</span><span class="kpi-pop-tag">IBKR Daily P&L</span></div>
-        <div class="kpi-pop-note">日盈亏需要上一交易日的完整收盘估值。</div>`;
+        <div class="kpi-pop-header">
+          <div class="kpi-pop-heading">
+            <span class="kpi-pop-title">最后一个交易日</span>
+            <span class="kpi-pop-caption">需要上一交易日的完整收盘估值</span>
+          </div>
+          <span class="kpi-pop-pill">IBKR 口径</span>
+        </div>`;
     }
     const holdPnl = accData.dayHoldingPnl ?? dayVal;
     const closedPnl = accData.dayClosedPnl ?? 0;
     const closedSyms = (accData.closedToday || []).map((c) => escapeHtml(c.id)).join("、");
     const priorVal = accData.priorTotalValue;
+    const pctText = dayPctVal === null ? "—" : signedPct(dayPctVal);
     const extraNotes = [];
     if (Math.abs(accData.lastDayDivNet || 0) > 1e-6) {
       extraNotes.push(`当日到账税后股息 ${signedUsd(accData.lastDayDivNet)}`);
@@ -1441,18 +1459,26 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       extraNotes.push(`外币汇兑/现金费用 ${signedUsd(cashOther)}`);
     }
     return `
-      <div class="kpi-pop-title"><span>最后一个交易日说明</span><span class="kpi-pop-tag">IBKR Daily P&L</span></div>
-      <div class="kpi-pop-section">
-        <div class="kpi-pop-sub">金额 = 现持仓当日涨跌 + 当日平仓价差</div>
+      <div class="kpi-pop-header">
+        <div class="kpi-pop-heading">
+          <span class="kpi-pop-title">最后一个交易日</span>
+          <span class="kpi-pop-caption">现持仓当日涨跌 + 当日平仓价差</span>
+        </div>
+        <span class="kpi-pop-pill">IBKR Daily P&amp;L</span>
+      </div>
+      <div class="kpi-pop-hero">
+        <span class="kpi-pop-hero-val ${tone(dayVal)}">${signedUsd(dayVal)}</span>
+        <span class="kpi-pop-hero-pct ${tone(dayVal)}">${pctText}</span>
+      </div>
+      <div class="kpi-pop-group">
         <div class="kpi-pop-row"><span class="kpi-pop-k">现持仓当日涨跌（${(accData.holdings || []).length} 只）</span><span class="kpi-pop-v ${tone(holdPnl)}">${signedUsd(holdPnl)}</span></div>
         ${Math.abs(closedPnl) > 1e-6 || closedSyms ? `<div class="kpi-pop-row"><span class="kpi-pop-k">当日平仓价差${closedSyms ? `（${closedSyms}）` : ""}</span><span class="kpi-pop-v ${tone(closedPnl)}">${signedUsd(closedPnl)}</span></div>` : ""}
-        <div class="kpi-pop-row"><span class="kpi-pop-k">合计（证券日盈亏）</span><span class="kpi-pop-v ${tone(dayVal)}">${signedUsd(dayVal)}</span></div>
+        <div class="kpi-pop-row kpi-pop-row-total"><span class="kpi-pop-k">证券日盈亏合计</span><span class="kpi-pop-v ${tone(dayVal)}">${signedUsd(dayVal)}</span></div>
       </div>
-      <div class="kpi-pop-section">
-        <div class="kpi-pop-sub">比例 = 证券日盈亏 ÷ 前日组合总价值</div>
-        <div class="kpi-pop-formula">${signedUsd(dayVal)} ÷ ${priorVal != null ? usd(priorVal) : "—"} = <span class="${tone(dayVal)}">${dayPctVal === null ? "—" : signedPct(dayPctVal)}</span></div>
+      <div class="kpi-pop-group">
+        <div class="kpi-pop-row"><span class="kpi-pop-k"><span>日盈亏比例</span><span class="kpi-pop-k-sub">${signedUsd(dayVal)} ÷ 前日总价值 ${priorVal != null ? usd(priorVal) : "—"}</span></span><span class="kpi-pop-v ${tone(dayVal)}">${pctText}</span></div>
       </div>
-      ${extraNotes.length ? `<div class="kpi-pop-section"><div class="kpi-pop-note">未计入项：${extraNotes.join("、")}（全组合净值日变动为 ${signedUsd(accData.dayPnl)}）</div></div>` : ""}`;
+      ${extraNotes.length ? `<div class="kpi-pop-footnote">未计入项：${extraNotes.join("、")}（全组合净值日变动 ${signedUsd(accData.dayPnl)}）。</div>` : ""}`;
   }
 
   function positionKpiPopover(btn) {
@@ -1460,15 +1486,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     if (!pop || !btn) return;
     const rect = btn.getBoundingClientRect();
     const pad = 12;
-    const popW = pop.offsetWidth || 310;
-    const popH = pop.offsetHeight || 220;
-    let left = rect.left + rect.width / 2 - popW / 2;
+    const popW = pop.offsetWidth || 336;
+    const popH = pop.offsetHeight || 240;
+    const btnCenterX = rect.left + rect.width / 2;
+    let left = btnCenterX - popW / 2;
     if (left + popW > window.innerWidth - pad) left = window.innerWidth - popW - pad;
     if (left < pad) left = pad;
-    let top = rect.bottom + 8;
-    if (top + popH > window.innerHeight - pad && rect.top - popH - 8 >= pad) {
-      top = rect.top - popH - 8;
+    let placement = "bottom";
+    let top = rect.bottom + 10;
+    if (top + popH > window.innerHeight - pad && rect.top - popH - 10 >= pad) {
+      top = rect.top - popH - 10;
+      placement = "top";
     }
+    const arrowX = Math.max(18, Math.min(popW - 18, btnCenterX - left));
+    pop.dataset.placement = placement;
+    pop.style.setProperty("--arrow-x", `${Math.round(arrowX)}px`);
     pop.style.left = `${Math.round(left)}px`;
     pop.style.top = `${Math.round(top)}px`;
   }
@@ -1482,6 +1514,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       : buildLastDayPopoverHtml(accData);
     pop.hidden = false;
     positionKpiPopover(activePopoverBtn);
+    requestAnimationFrame(() => pop.classList.add("is-open"));
   }
 
   function openKpiPopover(key, btn) {
@@ -1496,7 +1529,10 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   function closeKpiPopover() {
     clearTimeout(popoverHideTimer);
     const pop = $("[data-kpi-popover]");
-    if (pop) pop.hidden = true;
+    if (pop) {
+      pop.classList.remove("is-open");
+      pop.hidden = true;
+    }
     if (activePopoverBtn) activePopoverBtn.classList.remove("active");
     activePopoverKey = null;
     activePopoverBtn = null;
