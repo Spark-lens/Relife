@@ -194,6 +194,7 @@
     background: var(--tv-accent-soft);
     font-size: 11.5px; color: var(--tv-muted); white-space: nowrap;
   }
+  .meta-pill strong { color: var(--tv-text-strong); font-weight: 600; }
   .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tv-down); flex-shrink: 0; }
   .btn {
     background: transparent; color: var(--tv-muted); border: 1px solid var(--tv-border-strong);

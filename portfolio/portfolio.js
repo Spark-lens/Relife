@@ -99,7 +99,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   let rangeKey = "1M";
   let chartMode = "twr";
   let klinePeriod = "D";
-  let klineLeftAxisOpen = true;
+  let klineLeftAxisOpen = false;
   let klineLeftAxisRef = "close";
   let symbol = "";
   let sortBy = "value";
@@ -658,7 +658,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       toggleBtn.title = klineLeftAxisOpen ? "收起左侧百分比刻度" : "展开左侧百分比刻度";
       const refBtn = $("[data-left-axis-ref]");
       refBtn.hidden = !leftAxisVisible || !hasAvgCost;
-      $("[data-left-axis-ref-label]").textContent = (klineLeftAxisRef === "cost" && hasAvgCost) ? "均价" : "现价";
+      const isCostRef = klineLeftAxisRef === "cost" && hasAvgCost;
+      $("[data-left-axis-ref-label]").textContent = isCostRef ? "均价" : "现价";
+      if (isStockView && leftAxisVisible && hasAvgCost) {
+        const lastBarPreview = periodData.candles[periodData.candles.length - 1];
+        const prevBarPreview = periodData.candles.length > 1 ? periodData.candles[periodData.candles.length - 2] : lastBarPreview;
+        const closeToneColor = lastBarPreview && prevBarPreview && lastBarPreview.close >= prevBarPreview.close ? pal.up : pal.down;
+        const refColor = isCostRef ? pal.muted : closeToneColor;
+        refBtn.style.background = refColor;
+        refBtn.style.borderColor = refColor;
+        refBtn.style.color = "#ffffff";
+      } else {
+        refBtn.style.background = "";
+        refBtn.style.borderColor = "";
+        refBtn.style.color = "";
+      }
     }
     $("[data-tv-legend]").classList.toggle("has-left-axis", leftAxisVisible);
     $("[data-tv-rsi-legend]").classList.toggle("has-left-axis", leftAxisVisible);
@@ -1041,9 +1055,11 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           tooltipEl.hidden = false;
           const ttW = tooltipEl.offsetWidth || 184;
           const ttH = tooltipEl.offsetHeight || 210;
-          const leftPos = pointerPoint.x + 18 + ttW > chartWrap.clientWidth - 70
-            ? Math.max(10, pointerPoint.x - ttW - 18)
-            : pointerPoint.x + 18;
+          const leftAxisW = leftAxisVisible && tvChart ? Math.round(tvChart.priceScale("left").width() || 68) : 0;
+          const cursorX = pointerPoint.x + leftAxisW;
+          const leftPos = cursorX + 18 + ttW > chartWrap.clientWidth - 84
+            ? Math.max(leftAxisW + 10, cursorX - ttW - 18)
+            : cursorX + 18;
           const topPos = Math.max(40, Math.min(chartWrap.clientHeight - ttH - 8, pointerPoint.y - 20));
           tooltipEl.style.left = `${leftPos}px`;
           tooltipEl.style.top = `${topPos}px`;
@@ -1475,6 +1491,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         <td class="strong-cell">${pct(accData.secPct)}</td>
         <td class="strong-cell">${usd(accData.secTotal)}</td>
       </tr>`;
+
+    const holdingsPill = $("[data-holdings-summary-pill]");
+    if (holdingsPill) {
+      const hasBoxx = held.some((a) => a.id === "BOXX");
+      if (hasBoxx) {
+        const nonBoxxItems = held.filter((a) => a.id !== "BOXX");
+        const nonBoxxWeight = nonBoxxItems.reduce((sum, a) => sum + (Number(a.weight) || 0), 0);
+        const nonBoxxValue = nonBoxxItems.reduce((sum, a) => sum + (Number(a.value) || 0), 0);
+        holdingsPill.innerHTML = `非 BOXX 占比 <strong>${pct(nonBoxxWeight)}</strong> · ${usd(nonBoxxValue)}`;
+        holdingsPill.title = "除去 BOXX 之外当前所有持仓的仓位权重与市值累加";
+        holdingsPill.hidden = false;
+      } else {
+        holdingsPill.hidden = true;
+      }
+    }
 
     // 收息标的明细独立卡片（与持仓表同为 8 列，支持独立列头排序，默认按市值升序）
     ["divGross", "divNet", "divTax", "weight", "value"].forEach((key) => {
