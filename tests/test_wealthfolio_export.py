@@ -283,7 +283,7 @@ class WealthfolioIntegrationTests(unittest.TestCase):
 
         self.run_sync()
 
-        tv_full = self.root / "data/tradingview/full/tradingview_full_latest_2026-11-24.csv"
+        tv_full = self.root / "data/tradingview/full/tradingview_full_latest.csv"
         tv_rows = SYNC.read_csv_rows(tv_full, SYNC.TV_HEADERS, "TradingView")
         dividends = [row for row in tv_rows if row["Side"] == "Dividend"]
         self.assertEqual(
@@ -291,7 +291,7 @@ class WealthfolioIntegrationTests(unittest.TestCase):
             [("CBOE:SPYI", "8.77", "2026-11-24")],
         )
 
-        wf_full = self.root / "data/wealthfolio/full/wealthfolio_charles_schwab_full_latest_2026-11-24.csv"
+        wf_full = self.root / "data/wealthfolio/full/wealthfolio_charles_schwab_full_latest.csv"
         wf_rows = WF.read_wf_csv_rows(wf_full)
         dividends = [row for row in wf_rows if row["activityType"] == "DIVIDEND"]
         self.assertEqual(
@@ -328,14 +328,14 @@ class WealthfolioIntegrationTests(unittest.TestCase):
         wf_full_dir = wf_dir / "full"
         wf_inc_dir = wf_dir / "increment"
         self.assertIn("Wealthfolio 导入提示", first.stdout)
-        schwab_full = list(wf_full_dir.glob("wealthfolio_charles_schwab_full_latest_*.csv"))
-        ibkr_full = list(wf_full_dir.glob("wealthfolio_ibkr_full_latest_*.csv"))
-        self.assertEqual(len(schwab_full), 1)
-        self.assertEqual(len(ibkr_full), 1)
+        schwab_full = wf_full_dir / "wealthfolio_charles_schwab_full_latest.csv"
+        ibkr_full = wf_full_dir / "wealthfolio_ibkr_full_latest.csv"
+        self.assertTrue(schwab_full.exists())
+        self.assertTrue(ibkr_full.exists())
         self.assertEqual(list(wf_inc_dir.glob("*increment*.csv")), [])
 
-        schwab_rows = WF.read_wf_csv_rows(schwab_full[0])
-        ibkr_rows = WF.read_wf_csv_rows(ibkr_full[0])
+        schwab_rows = WF.read_wf_csv_rows(schwab_full)
+        ibkr_rows = WF.read_wf_csv_rows(ibkr_full)
         self.assertEqual(WF.wealthfolio_account_totals(schwab_rows)["positions"], {"BOXX": Decimal("24"), "SPYI": Decimal("1")})
         self.assertEqual(WF.wealthfolio_account_totals(schwab_rows)["cash_by_currency"]["USD"], Decimal("84"))
         self.assertEqual(WF.wealthfolio_account_totals(ibkr_rows)["positions"], {"SPYI": Decimal("2")})
@@ -357,6 +357,9 @@ class WealthfolioIntegrationTests(unittest.TestCase):
                 schwab_row("11/23/2026", "Security Transfer", "SPYI", "SPYI", "-2", "", "", ""),
             ],
         )
+        # Legacy dated full latest cleaned up on sync
+        legacy_full = wf_full_dir / "wealthfolio_charles_schwab_full_latest_2026-11-23.csv"
+        legacy_full.write_text("legacy", encoding="utf-8")
         third = self.run_sync()
         self.assertIn("data/wealthfolio/increment/wealthfolio_charles_schwab_increment_2026-11-24_2026-11-24.csv", third.stdout)
         inc_files = list(wf_inc_dir.glob("wealthfolio_charles_schwab_increment_*.csv"))
@@ -365,11 +368,9 @@ class WealthfolioIntegrationTests(unittest.TestCase):
         self.assertEqual(len(inc_rows), 1)
         self.assertEqual(inc_rows[0]["symbol"], "SPYI")
         self.assertEqual(inc_rows[0]["amount"], "51")
-        # Old full latest cleaned up
-        self.assertEqual(
-            [p.name for p in wf_full_dir.glob("wealthfolio_charles_schwab_full_latest_*.csv")],
-            ["wealthfolio_charles_schwab_full_latest_2026-11-24.csv"],
-        )
+        # Legacy dated full latest cleaned up and fixed latest preserved
+        self.assertTrue((wf_full_dir / "wealthfolio_charles_schwab_full_latest.csv").exists())
+        self.assertEqual(list(wf_full_dir.glob("wealthfolio_charles_schwab_full_latest_*.csv")), [])
 
 
 if __name__ == "__main__":

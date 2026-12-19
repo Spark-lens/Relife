@@ -63,7 +63,7 @@ TV 累计品种 8/10 · 合并现金 $201.05
 
 TradingView 官方 Free 计划当前标称每个组合支持 20 个证券和 2,000 笔交易，但 2026-11-18 在 TradingView Desktop 3.5.1.8500 中删除并重新创建组合后，上传 23 个证券的完整文件仍只识别前 10 个证券和 206 笔交易。页面随后显示 8 个持股和 2 个已卖出品种，现金为 181.26 美元。当前客户端和账户实际加载的 10 品种额度与官方 20 品种政策不一致。TradingView 会统计历史上出现过的全部证券，已清仓证券仍占用该额度。
 
-常规同步默认额外生成 `tradingview_compact_latest_*.csv`。该文件只保留当前非零持仓证券，并纳入这些证券的完整交易历史。已清仓证券按证券汇总全部买卖净额及成交佣金，在该证券最后交易日折算为 `$CASH` 的 `Income` / `Taxes and fees`，净额为零时省略该项调整。即使同一证券多次建仓和清仓，仍在最后交易日汇总确认累计净损益。分红按原日期折算为现金收入，已有出入金、税费、返佣及结算差额按原日期保留。已清仓证券的逐笔成交保存在完整全量和来源账本中。
+常规同步默认额外生成 `tradingview_compact_latest.csv`。该文件只保留当前非零持仓证券，并纳入这些证券的完整交易历史。已清仓证券按证券汇总全部买卖净额及成交佣金，在该证券最后交易日折算为 `$CASH` 的 `Income` / `Taxes and fees`，净额为零时省略该项调整。即使同一证券多次建仓和清仓，仍在最后交易日汇总确认累计净损益。分红按原日期折算为现金收入，已有出入金、税费、返佣及结算差额按原日期保留。已清仓证券的逐笔成交保存在完整全量和来源账本中。
 
 写入前会核对持仓数量、证券集合、持仓证券的完整交易、现金、出入金和已清仓证券的折算金额。原始现金收支也会逐条核对日期与金额，校验失败时输出中文错误。
 
@@ -90,8 +90,8 @@ TradingView 官方 Free 计划当前标称每个组合支持 20 个证券和 2,0
 Wealthfolio 3.x 无 10 个标的限制且单账户原生支持多币种现金池。执行常规同步命令 `scripts/tradingview_sync.py` 时，会在 `data/wealthfolio/` 目录自动生成并维护两家券商各自的全量与增量 CSV（不新增独立执行命令）：
 
 - **输出文件**：
-  - `data/wealthfolio/full/wealthfolio_charles_schwab_full_latest_YYYY-MM-DD.csv`：嘉信完整历史全量（保留全部 23 个历史标的，`BRKB` 自动映射为 `BRK-B`）。
-  - `data/wealthfolio/full/wealthfolio_ibkr_full_latest_YYYY-MM-DD.csv`：盈透完整历史全量。
+  - `data/wealthfolio/full/wealthfolio_charles_schwab_full_latest.csv`：嘉信完整历史全量（保留全部 23 个历史标的，`BRKB` 自动映射为 `BRK-B`）。
+  - `data/wealthfolio/full/wealthfolio_ibkr_full_latest.csv`：盈透完整历史全量。
   - `data/wealthfolio/increment/wealthfolio_<broker>_increment_START_END.csv`：日常纯新增交易时生成的对应券商增量文件。
 - **格式规范**：13 列 Wealthfolio 3.x 原生表头（`date,symbol,instrumentType,quantity,activityType,unitPrice,currency,fee,tax,amount,fxRate,subtype,comment`），`amount` 为终值现金变动绝对值，同日同参数独立成交使用稳定秒偏移 ISO-8601 时间戳（`YYYY-MM-DDTHH:MM:SS`）防止被误去重。
 - **汇丰出入金与多币种**：无需新建空汇丰账户。盈透的汇丰双币种出入金直接按原币记为 `DEPOSIT` / `WITHDRAWAL`（保留离岸人民币 `CNH` 与港币 `HKD`，携带当日汇率 `fxRate` 与 `汇丰入金` / `出金至汇丰` 备注）；真实外汇成交按日汇总为成对 `TRANSFER_OUT` / `TRANSFER_IN`（美元换汇佣金单列 `FEE`），精确还原盈透账户内的 `CNH`、`HKD`、`USD` 分币种现金余额。
@@ -153,12 +153,12 @@ PY=/home/relife/miniforge3/envs/istorm_rag_gpu/bin/python
 | `data/templates/tradingview/` | TradingView 模板和 Symbol 映射 |
 | `data/templates/wealthfolio/` | Wealthfolio 标的覆写映射（如 `BRKB -> BRK-B`） |
 | `data/state/sync_state.json` | 跨平台持久化来源账本、早期历史、转仓和 TV/Wealthfolio 导出依据，应与原始流水一起保留 |
-| `data/tradingview/full/tradingview_full_latest_*.csv` | 最新合并完整全量 |
-| `data/tradingview/full/tradingview_compact_latest_*.csv` | 适配受限品种数的兼容全量，保留当前持仓并折算已清仓证券现金 |
+| `data/tradingview/full/tradingview_full_latest.csv` | 最新合并完整全量 |
+| `data/tradingview/full/tradingview_compact_latest.csv` | 适配受限品种数的兼容全量，保留当前持仓并折算已清仓证券现金 |
 | `data/tradingview/full/tradingview_full_YYYY-MM-DD.csv` | 月末快照，已有快照保留 |
 | `data/tradingview/increment/tradingview_increment_*_tvN.csv` | 从兼容起点追加的日常新增记录，N 表示导出轮次 |
 | `data/tradingview/increment/tradingview_increment_*.csv` | 完整组合的原有增量格式 |
-| `data/wealthfolio/full/wealthfolio_<broker>_full_latest_*.csv` | Wealthfolio 分券商最新完整全量 CSV |
+| `data/wealthfolio/full/wealthfolio_<broker>_full_latest.csv` | Wealthfolio 分券商最新完整全量 CSV |
 | `data/wealthfolio/increment/wealthfolio_<broker>_increment_*.csv` | Wealthfolio 分券商日常新增增量 CSV |
 
 写入使用文件锁及原子替换（锁文件位于 `data/state/.tradingview_sync.lock`，已被 `.gitignore` 忽略）。账本先持久化，再导出 CSV，全部导出完成后更新成功导出的历史基线。中断后收到新流水仍会保留待导出的增量，同日期范围的新增批次合并到既有增量文件。`--dry-run` 对来源、映射、账本、CSV 和输出目录均无写入。

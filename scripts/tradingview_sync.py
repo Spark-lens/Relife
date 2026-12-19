@@ -45,6 +45,8 @@ BROKER_DIRS = {
     "ibkr": "ibkr",
     "yinhe": "yinhe",
 }
+LATEST_FILENAME = "tradingview_full_latest.csv"
+COMPACT_LATEST_FILENAME = "tradingview_compact_latest.csv"
 LATEST_PATTERN = re.compile(r"^tradingview_full_latest_(\d{4}-\d{2}-\d{2})\.csv$")
 COMPACT_LATEST_PATTERN = re.compile(r"^tradingview_compact_latest_(\d{4}-\d{2}-\d{2})\.csv$")
 SNAPSHOT_PATTERN = re.compile(r"^tradingview_full_(\d{4}-\d{2}-\d{2})\.csv$")
@@ -371,6 +373,10 @@ def resolve_current_full_path(tradingview_dir: Path) -> Path:
     for directory in search_dirs:
         if not directory.exists():
             continue
+        fixed_latest = directory / LATEST_FILENAME
+        if fixed_latest.exists():
+            return fixed_latest.resolve()
+
         latest_candidates = collect_dated_files(directory, LATEST_PATTERN)
         if latest_candidates:
             return latest_candidates[-1][1].resolve()
@@ -1389,12 +1395,12 @@ def write_outputs(
     # The ledger is committed first. Retrying regenerates any missing or stale CSV from it.
     atomic_write_text(effective_state_dir / "sync_state.json", json.dumps(state, ensure_ascii=False, indent=2) + "\n")
     end_date = max(row["Closing Time"][:10] for row in rows)
-    latest_path = full_dir / f"tradingview_full_latest_{end_date}.csv"
+    latest_path = full_dir / LATEST_FILENAME
     write_csv_rows(latest_path, rows)
     written.append(latest_path)
     compact_path = None
     if compact_rows:
-        compact_path = full_dir / f"tradingview_compact_latest_{end_date}.csv"
+        compact_path = full_dir / COMPACT_LATEST_FILENAME
         write_csv_rows(compact_path, compact_rows)
         written.append(compact_path)
     change = state["last_tv_change"] if tradingview_rows is not None else state["last_change"]
@@ -1774,11 +1780,10 @@ def run_sync(args: argparse.Namespace, output_dir: Path, state_dir: Path | None 
         if args.skip_full_maintenance:
             print(f"请常规同步生成{name}后，勾选“替换全部交易历史”导入。")
         else:
-            prefix = "tradingview_compact_latest" if tv_change is not None else "tradingview_full_latest"
-            end_date = max(row["Closing Time"][:10] for row in rows)
+            filename = COMPACT_LATEST_FILENAME if tv_change is not None else LATEST_FILENAME
             action = f"预计生成{name}" if args.dry_run else f"上传{name}"
             print(f"{action}，勾选“替换全部交易历史”")
-            print(display_path(tv_full_dir(output_dir) / f"{prefix}_{end_date}.csv"))
+            print(display_path(tv_full_dir(output_dir) / filename))
     elif import_change["added"]:
         change = state["last_tv_change"] if tv_change is not None else state["last_change"]
         action = "预计生成增量文件" if args.dry_run else "上传增量文件"

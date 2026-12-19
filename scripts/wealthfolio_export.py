@@ -933,8 +933,7 @@ def wf_increment_dir(wealthfolio_dir: Path) -> Path:
 def wf_full_latest_path(wealthfolio_dir: Path, broker: str, rows: list[dict[str, str]]) -> Path | None:
     if not rows:
         return None
-    end_date = max(row["date"][:10] for row in rows)
-    return wf_full_dir(wealthfolio_dir) / f"wealthfolio_{broker}_full_latest_{end_date}.csv"
+    return wf_full_dir(wealthfolio_dir) / f"wealthfolio_{broker}_full_latest.csv"
 
 
 def wf_increment_path(wealthfolio_dir: Path, broker: str, added_rows: list[dict[str, str]]) -> Path:

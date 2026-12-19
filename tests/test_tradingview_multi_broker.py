@@ -349,14 +349,16 @@ class SyncIntegrationTests(unittest.TestCase):
         return {str(p.relative_to(self.root)): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
 
     def full_rows(self):
-        paths = list(self.full_dir.glob('tradingview_full_latest_*.csv'))
-        self.assertEqual(len(paths), 1)
-        return MODULE.read_csv_rows(paths[0], MODULE.TV_HEADERS, '测试全量')
+        path = self.full_dir / 'tradingview_full_latest.csv'
+        self.assertTrue(path.exists())
+        self.assertEqual(list(self.full_dir.glob('tradingview_full_latest_*.csv')), [])
+        return MODULE.read_csv_rows(path, MODULE.TV_HEADERS, '测试全量')
 
     def compact_rows(self):
-        paths = list(self.full_dir.glob('tradingview_compact_latest_*.csv'))
-        self.assertEqual(len(paths), 1)
-        return MODULE.read_csv_rows(paths[0], MODULE.TV_HEADERS, '测试兼容全量')
+        path = self.full_dir / 'tradingview_compact_latest.csv'
+        self.assertTrue(path.exists())
+        self.assertEqual(list(self.full_dir.glob('tradingview_compact_latest_*.csv')), [])
+        return MODULE.read_csv_rows(path, MODULE.TV_HEADERS, '测试兼容全量')
 
     def append_ibkr_trade(self, day, side, symbol, quantity, price):
         amount = Decimal(quantity) * Decimal(price) * (-1 if side == '买' else 1)
@@ -549,6 +551,7 @@ class SyncIntegrationTests(unittest.TestCase):
     def test_zero_compact_limit_disables_compact_output(self):
         self.run_sync('--compact-holding-limit', '0')
 
+        self.assertFalse((self.full_dir / 'tradingview_compact_latest.csv').exists())
         self.assertEqual(list(self.full_dir.glob('tradingview_compact_latest_*.csv')), [])
 
     def test_invalid_compact_projection_fails_before_writing(self):
@@ -613,8 +616,7 @@ class SyncIntegrationTests(unittest.TestCase):
     def test_missing_projection_recovers_from_state(self):
         self.run_sync()
         expected = self.full_rows()
-        for path in self.full_dir.glob('tradingview_full_latest_*.csv'):
-            path.unlink()
+        (self.full_dir / 'tradingview_full_latest.csv').unlink()
         self.run_sync()
         self.assertEqual(self.full_rows(), expected)
 

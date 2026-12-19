@@ -47,3 +47,6 @@ data/wealthfolio/increment/
 data/cache/
 /portfolio/index.html
 /portfolio/index.before-20261217.html
+
+# Local work-in-progress backtesting
+回测/
