@@ -1,4 +1,6 @@
 ﻿Symbol,Side,Qty,Fill Price,Commission,Closing Time
+CBOE:BOXX,Buy,7,119.5099,0,2026-12-21 00:00:00
+$CASH,Taxes and fees,0.0007,,,2026-12-21 00:00:00
 CBOE:SPYI,Dividend,3.41,,,2026-12-18 00:00:00
 $CASH,Taxes and fees,0.34,,,2026-12-18 00:00:00
 $CASH,Taxes and fees,0.09,,,2026-12-18 00:00:00

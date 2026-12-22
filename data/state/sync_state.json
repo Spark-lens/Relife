@@ -20020,6 +20020,37 @@
         }
       ],
       "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261221-195644.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261221-195644.csv",
+      "summary": {
+        "generated_at": "2026-12-21 19:56:44"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-21",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "7",
+          "price": "119.5099",
+          "commission": "0",
+          "amount": "-836.57",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
     }
   },
   "transfers": [
@@ -20052,6 +20083,38 @@
     }
   ],
   "projection": [
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261221-195644.csv"
+      ],
+      "reason": "Buy",
+      "row": {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Buy",
+        "Qty": "7",
+        "Fill Price": "119.5099",
+        "Commission": "0",
+        "Closing Time": "2026-12-21 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261221-195644.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0007",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-21 00:00:00"
+      }
+    },
     {
       "broker": "charles_schwab",
       "account": "XXX389",
@@ -27624,49 +27687,41 @@
   "last_change": {
     "added": [
       {
-        "Symbol": "NASDAQ:IQQ",
-        "Side": "Sell",
-        "Qty": "24",
-        "Fill Price": "22.88",
-        "Commission": "0.01",
-        "Closing Time": "2026-12-18 00:00:00"
-      },
-      {
-        "Symbol": "NASDAQ:IQQ",
-        "Side": "Dividend",
-        "Qty": "0.93",
-        "Fill Price": "",
-        "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
-      },
-      {
-        "Symbol": "CBOE:SPYI",
-        "Side": "Dividend",
-        "Qty": "3.41",
-        "Fill Price": "",
-        "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
+        "Symbol": "CBOE:BOXX",
+        "Side": "Buy",
+        "Qty": "7",
+        "Fill Price": "119.5099",
+        "Commission": "0",
+        "Closing Time": "2026-12-21 00:00:00"
       },
       {
         "Symbol": "$CASH",
         "Side": "Taxes and fees",
-        "Qty": "0.34",
+        "Qty": "0.0007",
         "Fill Price": "",
         "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
-      },
-      {
-        "Symbol": "$CASH",
-        "Side": "Taxes and fees",
-        "Qty": "0.09",
-        "Fill Price": "",
-        "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
+        "Closing Time": "2026-12-21 00:00:00"
       }
     ],
     "requires_replace": false
   },
   "exported_rows": [
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Buy",
+      "Qty": "7",
+      "Fill Price": "119.5099",
+      "Commission": "0",
+      "Closing Time": "2026-12-21 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0007",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-21 00:00:00"
+    },
     {
       "Symbol": "NASDAQ:IQQ",
       "Side": "Sell",
@@ -31454,6 +31509,22 @@
   ],
   "tv_exported_rows": [
     {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Buy",
+      "Qty": "7",
+      "Fill Price": "119.5099",
+      "Commission": "0",
+      "Closing Time": "2026-12-21 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0007",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-21 00:00:00"
+    },
+    {
       "Symbol": "NASDAQ:IQQ",
       "Side": "Sell",
       "Qty": "24",
@@ -34026,44 +34097,20 @@
   "last_tv_change": {
     "added": [
       {
-        "Symbol": "NASDAQ:IQQ",
-        "Side": "Sell",
-        "Qty": "24",
-        "Fill Price": "22.88",
-        "Commission": "0.01",
-        "Closing Time": "2026-12-18 00:00:00"
-      },
-      {
-        "Symbol": "NASDAQ:IQQ",
-        "Side": "Dividend",
-        "Qty": "0.93",
-        "Fill Price": "",
-        "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
-      },
-      {
-        "Symbol": "CBOE:SPYI",
-        "Side": "Dividend",
-        "Qty": "3.41",
-        "Fill Price": "",
-        "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
+        "Symbol": "CBOE:BOXX",
+        "Side": "Buy",
+        "Qty": "7",
+        "Fill Price": "119.5099",
+        "Commission": "0",
+        "Closing Time": "2026-12-21 00:00:00"
       },
       {
         "Symbol": "$CASH",
         "Side": "Taxes and fees",
-        "Qty": "0.34",
+        "Qty": "0.0007",
         "Fill Price": "",
         "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
-      },
-      {
-        "Symbol": "$CASH",
-        "Side": "Taxes and fees",
-        "Qty": "0.09",
-        "Fill Price": "",
-        "Commission": "",
-        "Closing Time": "2026-12-18 00:00:00"
+        "Closing Time": "2026-12-21 00:00:00"
       }
     ],
     "requires_replace": false,
@@ -34074,79 +34121,19 @@
     "charles_schwab": {
       "added": [
         {
-          "date": "2026-12-18T16:00:01",
-          "symbol": "SPYI",
+          "date": "2026-12-21T10:00:00",
+          "symbol": "BOXX",
           "instrumentType": "EQUITY",
-          "quantity": "",
-          "activityType": "TAX",
-          "unitPrice": "",
+          "quantity": "7",
+          "activityType": "BUY",
+          "unitPrice": "119.5099",
           "currency": "USD",
           "fee": "0",
           "tax": "0",
-          "amount": "0.34",
+          "amount": "836.57",
           "fxRate": "",
           "subtype": "",
-          "comment": "NEOS S&P ...500 HIGH INCOMEETF"
-        },
-        {
-          "date": "2026-12-18T16:00:00",
-          "symbol": "IQQ",
-          "instrumentType": "EQUITY",
-          "quantity": "",
-          "activityType": "TAX",
-          "unitPrice": "",
-          "currency": "USD",
-          "fee": "0",
-          "tax": "0",
-          "amount": "0.09",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "ISHARES NASDAQ ...100 ETF"
-        },
-        {
-          "date": "2026-12-18T14:00:00",
-          "symbol": "IQQ",
-          "instrumentType": "EQUITY",
-          "quantity": "24",
-          "activityType": "SELL",
-          "unitPrice": "22.88",
-          "currency": "USD",
-          "fee": "0.01",
-          "tax": "0",
-          "amount": "549.11",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "ISHARES NASDAQ ...100 ETF"
-        },
-        {
-          "date": "2026-12-18T12:00:01",
-          "symbol": "SPYI",
-          "instrumentType": "EQUITY",
-          "quantity": "",
-          "activityType": "DIVIDEND",
-          "unitPrice": "",
-          "currency": "USD",
-          "fee": "0",
-          "tax": "0",
-          "amount": "3.41",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "NEOS S&P ...500 HIGH INCOMEETF"
-        },
-        {
-          "date": "2026-12-18T12:00:00",
-          "symbol": "IQQ",
-          "instrumentType": "EQUITY",
-          "quantity": "",
-          "activityType": "DIVIDEND",
-          "unitPrice": "",
-          "currency": "USD",
-          "fee": "0",
-          "tax": "0",
-          "amount": "0.93",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "ISHARES NASDAQ ...100 ETF"
+          "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
         }
       ],
       "removed": [],
@@ -34162,6 +34149,21 @@
   },
   "wealthfolio_exported_rows": {
     "charles_schwab": [
+      {
+        "date": "2026-12-21T10:00:00",
+        "symbol": "BOXX",
+        "instrumentType": "EQUITY",
+        "quantity": "7",
+        "activityType": "BUY",
+        "unitPrice": "119.5099",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "836.57",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
+      },
       {
         "date": "2026-12-18T16:00:01",
         "symbol": "SPYI",
@@ -39748,8 +39750,8 @@
   },
   "wealthfolio_portfolio_events": {
     "schema_version": 1,
-    "rows_fingerprint": "e3bef9e4c083a133c0c4f5db51b3b7fa05852f5b578e7a274d84da9a06a7b2a9",
-    "events_fingerprint": "c329398f30ed18b4b611c7a77f86c714321aad8394668a0bfb26d062a8236578",
+    "rows_fingerprint": "c6d671ac45f3d44b3de5c337c3f386b82bbfeb2baf11ad07e464c2eb51f44f84",
+    "events_fingerprint": "dc8937d8c23b37ab6defa535b6b705c694a0a89f336a51ff3190db2da947b6a2",
     "events": {
       "charles_schwab": [
         {
@@ -46040,6 +46042,24 @@
           "broker": "charles_schwab",
           "event_id": "a6ddeff6869ad24261b039a7264c112ad3ec5fde436cb67c8935c5e7c723eeb4:1",
           "sequence": 376
+        },
+        {
+          "date": "2026-12-21T00:00:00",
+          "symbol": "BOXX",
+          "instrumentType": "EQUITY",
+          "quantity": "7",
+          "activityType": "BUY",
+          "unitPrice": "119.5099",
+          "currency": "USD",
+          "fee": "0",
+          "tax": "0",
+          "amount": "836.57",
+          "fxRate": "",
+          "subtype": "",
+          "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "broker": "charles_schwab",
+          "event_id": "ae0667ee7e271290bb7c94b0450b7f868fea0d17e9c5e15e3e5e230feeb6d0b3:1",
+          "sequence": 377
         }
       ],
       "ibkr": [
