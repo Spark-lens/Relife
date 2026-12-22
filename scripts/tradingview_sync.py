@@ -687,11 +687,17 @@ def parse_ibkr_transaction(row: dict[str, str]) -> tuple[NormalizedTransaction |
         if decimal_value(ibkr_number(row["Exchange Rate"])) != 1:
             raise ValueError(f"盈透非美元分红尚不支持：{trade_date} {symbol}")
         normalized_action = "Cash Dividend"
-    elif action in {"利息", "Interest", "Withholding Tax", "预扣税", "Fee", "费用"}:
+    elif action in {"利息", "Interest", "Withholding Tax", "预扣税", "外国预扣税", "Fee", "费用"}:
         if decimal_value(ibkr_number(row["Exchange Rate"])) != 1:
             raise ValueError(f"盈透非美元现金收支尚不支持：{trade_date} {action}")
-        normalized_action = "Income" if decimal_value(amount) > 0 else "Taxes and fees"
-        symbol = CASH_SYMBOL
+        cash_amount = decimal_value(amount)
+        if action == "外国预扣税" and cash_amount < 0:
+            normalized_action = "NRA Tax Adj"
+            if symbol in {"-", CASH_SYMBOL}:
+                symbol = ""
+        else:
+            normalized_action = "Income" if cash_amount > 0 else "Taxes and fees"
+            symbol = CASH_SYMBOL
     else:
         raise ValueError(f"暂不支持的盈透交易动作：{action}（{trade_date} {description}）")
     return NormalizedTransaction(

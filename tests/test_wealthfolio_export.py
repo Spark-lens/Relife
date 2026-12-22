@@ -273,6 +273,40 @@ class WealthfolioIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
+    def test_ibkr_foreign_withholding_tax_exports_with_dividend(self):
+        report = self.root / "data/transactions/ibkr/U1.TRANSACTIONS.7D.csv"
+        report.write_text(
+            "Statement,Header,域名称,域值\n"
+            'Statement,Data,Period,"2026-12-14 - 2026-12-20"\n'
+            'Statement,Data,WhenGenerated,"2026-12-21, 09:00:00 EST"\n'
+            "总结,Header,域名称,域值\n"
+            "总结,Data,基础货币,USD\n"
+            + IBKR_HEADER
+            + "Transaction History,Data,2026-12-18,U***1,SPYI 现金红利 USD 0.4866 每股,股息,SPYI,-,-,-,8.27,-,8.27,1.0,-,-,1.0\n"
+            + "Transaction History,Data,2026-12-18,U***1,SPYI 现金红利 USD 0.4866 每股 - US 税收,外国预扣税,SPYI,-,-,-,-0.83,-,-0.83,1.0,-,-,1.0\n",
+            encoding="utf-8",
+        )
+
+        self.run_sync()
+
+        tv_full = self.root / "data/tradingview/full/tradingview_full_latest.csv"
+        tv_rows = SYNC.read_csv_rows(tv_full, SYNC.TV_HEADERS, "TradingView")
+        payout_rows = [row for row in tv_rows if row["Closing Time"].startswith("2026-12-18")]
+        self.assertCountEqual(
+            [(row["Symbol"], row["Side"], row["Qty"]) for row in payout_rows],
+            [("CBOE:SPYI", "Dividend", "8.27"), ("$CASH", "Taxes and fees", "0.83")],
+        )
+        self.assertEqual(SYNC.portfolio_totals(payout_rows)["cash"], Decimal("7.44"))
+
+        wf_full = self.root / "data/wealthfolio/full/wealthfolio_ibkr_full_latest.csv"
+        wf_rows = WF.read_wf_csv_rows(wf_full)
+        payout_rows = [row for row in wf_rows if row["date"].startswith("2026-12-18")]
+        self.assertCountEqual(
+            [(row["symbol"], row["activityType"], row["amount"]) for row in payout_rows],
+            [("SPYI", "DIVIDEND", "8.27"), ("SPYI", "TAX", "0.83")],
+        )
+        self.assertEqual(WF.wealthfolio_account_totals(payout_rows)["cash_by_currency"], {"USD": Decimal("7.44")})
+
     def test_schwab_qualified_dividend_exports_to_both_platforms(self):
         report = self.root / "data/transactions/charles_schwab/Individual_XXX_Transactions_20261124-100000.csv"
         write_csv(
