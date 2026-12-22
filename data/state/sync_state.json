@@ -20051,6 +20051,57 @@
         }
       ],
       "revision": 0
+    },
+    "ibkr/U1XXXXX77.TRANSACTIONS.7D.csv": {
+      "broker": "ibkr",
+      "source": "ibkr/U1XXXXX77.TRANSACTIONS.7D.csv",
+      "summary": {
+        "period": "十二月 12, 2026 - 十二月 18, 2026",
+        "generated_at": "2026-12-21, 20:19:18 EST",
+        "base_currency": "USD",
+        "opening_cash": "450.9883999240727",
+        "closing_cash": "456.6498577963984"
+      },
+      "accounts": [
+        "U***06177"
+      ],
+      "coverage": [
+        "2026-12-12",
+        "2026-12-18"
+      ],
+      "skipped": {
+        "汇率折算损益": 1
+      },
+      "transactions": [
+        {
+          "trade_date": "2026-12-18",
+          "action": "Cash Dividend",
+          "symbol_raw": "SPYI",
+          "description": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 (常规股息)",
+          "quantity": "0",
+          "price": "0",
+          "commission": "0",
+          "amount": "8.27",
+          "broker": "ibkr",
+          "account": "U***06177",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-18",
+          "action": "NRA Tax Adj",
+          "symbol_raw": "SPYI",
+          "description": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 - US 税收",
+          "quantity": "0",
+          "price": "0",
+          "commission": "0",
+          "amount": "-0.83",
+          "broker": "ibkr",
+          "account": "U***06177",
+          "closing_time": ""
+        }
+      ],
+      "ibkr_cash_events": [],
+      "revision": 0
     }
   },
   "transfers": [
@@ -20148,6 +20199,22 @@
       }
     },
     {
+      "broker": "ibkr",
+      "account": "U***06177",
+      "sources": [
+        "ibkr/U1XXXXX77.TRANSACTIONS.7D.csv"
+      ],
+      "reason": "Cash Dividend",
+      "row": {
+        "Symbol": "CBOE:SPYI",
+        "Side": "Dividend",
+        "Qty": "8.27",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-18 00:00:00"
+      }
+    },
+    {
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
@@ -20158,6 +20225,22 @@
         "Symbol": "CBOE:SPYI",
         "Side": "Dividend",
         "Qty": "3.41",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-18 00:00:00"
+      }
+    },
+    {
+      "broker": "ibkr",
+      "account": "U***06177",
+      "sources": [
+        "ibkr/U1XXXXX77.TRANSACTIONS.7D.csv"
+      ],
+      "reason": "NRA Tax Adj",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.83",
         "Fill Price": "",
         "Commission": "",
         "Closing Time": "2026-12-18 00:00:00"
@@ -27687,20 +27770,20 @@
   "last_change": {
     "added": [
       {
-        "Symbol": "CBOE:BOXX",
-        "Side": "Buy",
-        "Qty": "7",
-        "Fill Price": "119.5099",
-        "Commission": "0",
-        "Closing Time": "2026-12-21 00:00:00"
+        "Symbol": "CBOE:SPYI",
+        "Side": "Dividend",
+        "Qty": "8.27",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-18 00:00:00"
       },
       {
         "Symbol": "$CASH",
         "Side": "Taxes and fees",
-        "Qty": "0.0007",
+        "Qty": "0.83",
         "Fill Price": "",
         "Commission": "",
-        "Closing Time": "2026-12-21 00:00:00"
+        "Closing Time": "2026-12-18 00:00:00"
       }
     ],
     "requires_replace": false
@@ -27741,7 +27824,23 @@
     {
       "Symbol": "CBOE:SPYI",
       "Side": "Dividend",
+      "Qty": "8.27",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-18 00:00:00"
+    },
+    {
+      "Symbol": "CBOE:SPYI",
+      "Side": "Dividend",
       "Qty": "3.41",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-18 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.83",
       "Fill Price": "",
       "Commission": "",
       "Closing Time": "2026-12-18 00:00:00"
@@ -31565,6 +31664,22 @@
       "Closing Time": "2026-12-18 00:00:00"
     },
     {
+      "Symbol": "CBOE:SPYI",
+      "Side": "Dividend",
+      "Qty": "8.27",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-18 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.83",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-18 00:00:00"
+    },
+    {
       "Symbol": "CBOE:BOXX",
       "Side": "Sell",
       "Qty": "1",
@@ -34097,20 +34212,20 @@
   "last_tv_change": {
     "added": [
       {
-        "Symbol": "CBOE:BOXX",
-        "Side": "Buy",
-        "Qty": "7",
-        "Fill Price": "119.5099",
-        "Commission": "0",
-        "Closing Time": "2026-12-21 00:00:00"
+        "Symbol": "CBOE:SPYI",
+        "Side": "Dividend",
+        "Qty": "8.27",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-18 00:00:00"
       },
       {
         "Symbol": "$CASH",
         "Side": "Taxes and fees",
-        "Qty": "0.0007",
+        "Qty": "0.83",
         "Fill Price": "",
         "Commission": "",
-        "Closing Time": "2026-12-21 00:00:00"
+        "Closing Time": "2026-12-18 00:00:00"
       }
     ],
     "requires_replace": false,
@@ -34119,29 +34234,44 @@
   },
   "wealthfolio_last_change": {
     "charles_schwab": {
-      "added": [
-        {
-          "date": "2026-12-21T10:00:00",
-          "symbol": "BOXX",
-          "instrumentType": "EQUITY",
-          "quantity": "7",
-          "activityType": "BUY",
-          "unitPrice": "119.5099",
-          "currency": "USD",
-          "fee": "0",
-          "tax": "0",
-          "amount": "836.57",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
-        }
-      ],
+      "added": [],
       "removed": [],
       "requires_replace": false,
       "reason": ""
     },
     "ibkr": {
-      "added": [],
+      "added": [
+        {
+          "date": "2026-12-18T16:00:00",
+          "symbol": "SPYI",
+          "instrumentType": "EQUITY",
+          "quantity": "",
+          "activityType": "TAX",
+          "unitPrice": "",
+          "currency": "USD",
+          "fee": "0",
+          "tax": "0",
+          "amount": "0.83",
+          "fxRate": "",
+          "subtype": "",
+          "comment": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 - US 税收"
+        },
+        {
+          "date": "2026-12-18T12:00:00",
+          "symbol": "SPYI",
+          "instrumentType": "EQUITY",
+          "quantity": "",
+          "activityType": "DIVIDEND",
+          "unitPrice": "",
+          "currency": "USD",
+          "fee": "0",
+          "tax": "0",
+          "amount": "8.27",
+          "fxRate": "",
+          "subtype": "",
+          "comment": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 (常规股息)"
+        }
+      ],
       "removed": [],
       "requires_replace": false,
       "reason": ""
@@ -39282,6 +39412,36 @@
     ],
     "ibkr": [
       {
+        "date": "2026-12-18T16:00:00",
+        "symbol": "SPYI",
+        "instrumentType": "EQUITY",
+        "quantity": "",
+        "activityType": "TAX",
+        "unitPrice": "",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "0.83",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 - US 税收"
+      },
+      {
+        "date": "2026-12-18T12:00:00",
+        "symbol": "SPYI",
+        "instrumentType": "EQUITY",
+        "quantity": "",
+        "activityType": "DIVIDEND",
+        "unitPrice": "",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "8.27",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 (常规股息)"
+      },
+      {
         "date": "2026-11-27T16:00:00",
         "symbol": "BOXX",
         "instrumentType": "EQUITY",
@@ -39750,8 +39910,8 @@
   },
   "wealthfolio_portfolio_events": {
     "schema_version": 1,
-    "rows_fingerprint": "c6d671ac45f3d44b3de5c337c3f386b82bbfeb2baf11ad07e464c2eb51f44f84",
-    "events_fingerprint": "dc8937d8c23b37ab6defa535b6b705c694a0a89f336a51ff3190db2da947b6a2",
+    "rows_fingerprint": "0e926883f28a616c0a7737cf450f9597c4d39ca51a05a9cf6e3dc27c74f762dc",
+    "events_fingerprint": "e3e9aba972dea7a0f360df1c6c4c4e398b316b27c1de176244d3064a30b96ea3",
     "events": {
       "charles_schwab": [
         {
@@ -45987,7 +46147,7 @@
           "comment": "ISHARES NASDAQ ...100 ETF",
           "broker": "charles_schwab",
           "event_id": "ee99df44e0f9bf1ca6acb2b506f602441317e4e38f6cd217d7ad5bff91effa0d:1",
-          "sequence": 373
+          "sequence": 375
         },
         {
           "date": "2026-12-18T00:00:00",
@@ -46005,7 +46165,7 @@
           "comment": "NEOS S&P ...500 HIGH INCOMEETF",
           "broker": "charles_schwab",
           "event_id": "8fb477711b5d7329c0acde5fcf35f2759cea2c76aaa86d65561920688b51bda7:1",
-          "sequence": 374
+          "sequence": 376
         },
         {
           "date": "2026-12-18T00:00:00",
@@ -46023,7 +46183,7 @@
           "comment": "ISHARES NASDAQ ...100 ETF",
           "broker": "charles_schwab",
           "event_id": "6bfcf21fc3820cc54114984ffa024b6380258438acf07f7c87247b1a0494cec1:1",
-          "sequence": 375
+          "sequence": 377
         },
         {
           "date": "2026-12-18T00:00:00",
@@ -46041,7 +46201,7 @@
           "comment": "NEOS S&P ...500 HIGH INCOMEETF",
           "broker": "charles_schwab",
           "event_id": "a6ddeff6869ad24261b039a7264c112ad3ec5fde436cb67c8935c5e7c723eeb4:1",
-          "sequence": 376
+          "sequence": 378
         },
         {
           "date": "2026-12-21T00:00:00",
@@ -46059,7 +46219,7 @@
           "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
           "broker": "charles_schwab",
           "event_id": "ae0667ee7e271290bb7c94b0450b7f868fea0d17e9c5e15e3e5e230feeb6d0b3:1",
-          "sequence": 377
+          "sequence": 379
         }
       ],
       "ibkr": [
@@ -46753,6 +46913,42 @@
             }
           ],
           "sequence": 311
+        },
+        {
+          "date": "2026-12-18T00:00:00",
+          "symbol": "SPYI",
+          "instrumentType": "EQUITY",
+          "quantity": "",
+          "activityType": "DIVIDEND",
+          "unitPrice": "",
+          "currency": "USD",
+          "fee": "0",
+          "tax": "0",
+          "amount": "8.27",
+          "fxRate": "",
+          "subtype": "",
+          "comment": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 (常规股息)",
+          "broker": "ibkr",
+          "event_id": "9fd1671e309ede7a30e95873d2bb1aa0d68282030fb057a047f006dc21cfea24:1",
+          "sequence": 373
+        },
+        {
+          "date": "2026-12-18T00:00:00",
+          "symbol": "SPYI",
+          "instrumentType": "EQUITY",
+          "quantity": "",
+          "activityType": "TAX",
+          "unitPrice": "",
+          "currency": "USD",
+          "fee": "0",
+          "tax": "0",
+          "amount": "0.83",
+          "fxRate": "",
+          "subtype": "",
+          "comment": "SPYI(US78433H3030) 现金红利 USD 0.4866 每股 - US 税收",
+          "broker": "ibkr",
+          "event_id": "a2a9b233396a019f363c6de2a48320ed1ad9479c625884cd67b73f561b5076f5:1",
+          "sequence": 374
         }
       ]
     }

@@ -41,6 +41,7 @@ Relife 将嘉信和盈透交易及现金同步为 TradingView 投资组合与 We
 - 当前全量文件优先读取固定文件名 `tradingview_full_latest.csv`（并向后兼容旧版带日期 `tradingview_full_latest_*.csv`）。
 - 默认读取嘉信和盈透目录的全部 CSV，使用账本识别新增及历史补录。
 - 盈透按实际美元到账日期记入 TradingView 美元现金，原币资金与兑汇美元腿只计入一次，汇率折算损益跳过；Wealthfolio 侧则保留盈透原始多币种现金池（离岸人民币 `CNH`、`HKD`、`USD`），将汇丰原币出入金记为 `DEPOSIT` / `WITHDRAWAL`（标注汇丰来源），并将同日外汇兑换输出为成对 `TRANSFER_OUT` / `TRANSFER_IN`（美元换汇佣金单列 `FEE`）。
+- 盈透 `外国预扣税` 的负额按扣税日扣减美元现金。TradingView 导出为 `$CASH / Taxes and fees`，Wealthfolio 导出为 `TAX`，有标的时保留证券代码供看板归集股息税。
 - 嘉信 `Security Transfer` 识别为跨券商内部证券转仓（正数为盈透转入嘉信，负数为嘉信转出至盈透），在 TradingView 合并导出中抵消，在分券商持仓与 Wealthfolio 分账户导出中按 FIFO 自动计算转移成本并输出成对 `TRANSFER_OUT` / `TRANSFER_IN`。
 - Wealthfolio 导出采用 13 列原生表头（`date,symbol,instrumentType,quantity,activityType,unitPrice,currency,fee,tax,amount,fxRate,subtype,comment`），写入前精确核对各券商持仓、美元现金及盈透多币种现金，并在 `sync_state.json` 中记录 `wealthfolio_exported_rows` 以维护全量与增量文件。
 - 证券价格与佣金保留，返佣和净额结算差额按交易日期输出现金记录。
