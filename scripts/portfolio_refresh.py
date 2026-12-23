@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager, nullcontext
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 import fcntl
 import hashlib
@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from portfolio_accounting import BROKERS, compute_account_view, historical_fx_lookup, number, split_factor
 from portfolio_ledger import load_portfolio_events
@@ -32,6 +33,22 @@ VENDOR_LWC_PATH = PORTFOLIO_DIR / "vendor" / "lightweight-charts.standalone.prod
 VENDOR_SHA256 = "c0992580867c4912cc9385b3c2728315bcc1a76c7f1087dca908430fccdf31d7"
 OUTPUT_HTML_PATH = PORTFOLIO_DIR / "index.html"
 TEMPLATE_TOKEN = re.compile(r"@@([A-Z_]+)@@")
+BEIJING_TZ = ZoneInfo("Asia/Shanghai")
+
+
+def format_beijing_time(value: str) -> str:
+    text = (value or "").strip()
+    if not text:
+        return ""
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return text
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=BEIJING_TZ)
+    else:
+        dt = dt.astimezone(BEIJING_TZ)
+    return f"{dt.strftime('%Y-%m-%d %H:%M:%S')} (北京时间)"
 
 
 def load_sync_state(path: Path = STATE_PATH) -> dict[str, Any]:
@@ -120,7 +137,7 @@ def build_portfolio_payload(
     }
     payload = {
         "asOfDate": as_of, "ledgerAsOf": max((entry["lastActivity"] for entry in ledger.values()), default=""),
-        "fetchedAt": fetched_at, "ledgerByBroker": ledger, "qualityFlags": quality_flags or [],
+        "fetchedAt": format_beijing_time(fetched_at), "ledgerByBroker": ledger, "qualityFlags": quality_flags or [],
         "fxRates": closing_fx, "fxSource": fx_source or "账本参考汇率", "fxAsOf": fx_as_of or as_of,
         "accounts": accounts, "benchmarks": benchmarks,
         "candles": {

@@ -151,6 +151,13 @@ class PortfolioRefreshTest(unittest.TestCase):
             proc = subprocess.run([node_bin, "--check"], input=scripts[-1], text=True, capture_output=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
+    def test_format_beijing_time(self) -> None:
+        self.assertEqual(pr.format_beijing_time("2026-12-22T02:02:15-05:00"), "2026-12-22 15:02:15 (北京时间)")
+        self.assertEqual(pr.format_beijing_time("2026-12-22T07:02:15Z"), "2026-12-22 15:02:15 (北京时间)")
+        self.assertEqual(pr.format_beijing_time("2026-11-05 09:00"), "2026-11-05 09:00:00 (北京时间)")
+        self.assertEqual(pr.format_beijing_time("演示快照"), "演示快照")
+        self.assertEqual(pr.format_beijing_time(""), "")
+
 
 if __name__ == "__main__":
     unittest.main()

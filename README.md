@@ -140,7 +140,7 @@ PY=/home/relife/miniforge3/envs/istorm_rag_gpu/bin/python
 
 将仓库 **Settings → Pages → Source** 设为 **GitHub Actions** 后，工作流 `.github/workflows/refresh-portfolio.yml`（**Actions → 刷新持仓看板**）会基于仓库内的 `data/state/sync_state.json` 拉取最新美股收盘行情，同时发布[完整持仓看板](https://spark-lens.github.io/Relife/portfolio/)与[分红页](https://spark-lens.github.io/Relife/dividends/)（访问仓库根路径自动跳转至完整持仓看板）：
 
-- **定时自动刷新**：周一至周五美股收盘后采用错峰双保险自动触发（UTC `23:15` 与次日 UTC `00:45`，即北京时间周二至周六 `07:15` 和 `08:45`），拉取最新收盘价并重算发布，即使数日或一周无交易也能保持最新标的价格。
+- **定时自动刷新**：周一至周五美股收盘后采用三段避峰自动触发（UTC `21:37`、`23:23` 与次日 UTC `02:19`，即北京时间周二至周六 `05:37`、`07:23`、`10:19`，绕开 UTC `00:00–01:59` 调度高峰与整点扎堆），拉取最新收盘价并重算发布，即使数日或一周无交易也能保持最新标的价格。
 - **推送与手动触发**：推送更新的 `data/state/sync_state.json` 或 `dividends/index.html` 时自动触发，也可随时在 Actions 页面手动点击 **Run workflow** 立即刷新。行情拉取失败时中止本次部署，线上保留最近成功发布的版本。交易日历当前覆盖 2021–2028 年。
 
 实施范围见 [持仓看板计划](docs/plans/portfolio-refresh-plan.md)，恢复步骤见 [备份与回退](docs/plans/portfolio-rollback.md)。
