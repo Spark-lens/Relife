@@ -24,7 +24,7 @@ Relife 将嘉信和盈透交易及现金同步为 TradingView 投资组合与 We
 - `data/wealthfolio/`：Wealthfolio 3.x 分券商导出目录，`full/` 存放最新全量 CSV，`increment/` 存放日常增量 CSV（嘉信、盈透各自独立，保留全部历史标的）
 - `docs/plans/`：当前同步功能的实现说明
 - `portfolio/`：看板界面源码、固定版本图表库和本地完整页。`portfolio/index.html` 与 `data/cache/` 是本地产物。
-- `.github/workflows/refresh-portfolio.yml`：GitHub Actions 每日美股收盘后自动拉取最新行情并基于 `data/state/sync_state.json` 发布完整持仓看板（`/portfolio/`）与分红页（`/dividends/`），同时支持推送触发与手动触发。
+- `.github/workflows/refresh-portfolio.yml`：GitHub Actions 发布完整持仓看板（`/portfolio/`）与分红页（`/dividends/`）；主定时由外部 Cloudflare Workers Cron 通过 `workflow_dispatch` 在美股收盘后准点触发，工作流内保留一条 GitHub `schedule` 兜底缓冲，同时支持推送触发与手动触发。
 
 `ibkr` 已实现美元流水解析。`yinhe` 保留扩展占位。当前文件锁使用 Linux / WSL 的 `fcntl`。
 
