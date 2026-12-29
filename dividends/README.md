@@ -29,7 +29,7 @@
 
 ## 备兑期权 - 模拟收益
 
-- 本表用于按不同配置比例、右侧参数区的模拟本金（默认 `$100`，`L5` 单元格）与税务假设（分红预扣税率默认 `10%`，`L6` 单元格；各标的退税后有效税率位于 `C` 列），测算组合的税前/税后理论收益率与月度/年度收益金额。默认配置为：高盛备兑（GPIX 50%、GPIQ 25%、BOXX 25%）与 NEOS 备兑（SPYI 50%、QQQI 25%、BOXX 25%）。
+- 本表用于按不同配置比例、右侧参数区的模拟本金（默认 `$100`，`L5` 单元格）与税务假设（分红预扣税率默认 `10%`，`L6` 单元格；各标的退税后有效税率位于 `C` 列），测算组合的税前/税后理论收益率与月度/年度收益金额。交互看板默认配置已对齐 `S31_50` 主策略近 10–17 年回测约 50% 的长期常态风险仓位（双标 1:1 对称，其余停泊 `BOXX`）：高盛备兑（GPIX 25%、GPIQ 25%、BOXX 50%）与 NEOS 备兑（SPYI 25%、QQQI 25%、BOXX 50%）。
 - 收益率数据来源：
   - 备兑 ETF（GPIX、GPIQ、SPYI、QQQI）：「收益率（月）」动态引用各自月表自上市以来全部正常分红的逐笔分红率均值（样本次数依次为 37、37、51、34 次），「收益率（年）」按 12 次折算。高盛 2023 年 12 月两笔除息各对应一个正常分红期间；NEOS 2025 年 4 月的低额记录中，SPYI 每股 0.46160、QQQI 每股 0.53090，发行人均列为当期正常月度分红，统计各记一次。 [高盛 2023 年分派日程](https://www.gsam.com/content/dam/gsam/pdfs/us/en/tax-information/2023/EI-51%20Cap%20End_Distribution-2023%20ETF.pdf?rd=n&sa=n#page=2) · [SPYI 2025 年 4 月公告](https://neosfunds.com/wp-content/uploads/SPYI-19a1-Notice-4.23.25-Confidential.pdf#page=1) · [QQQI 分派历史](https://neosfunds.com/qqqi/#distributions)
   - BOXX（价格增值）：不计分红因素，仅按上市首日 2022 年 12 月 28 日参考价 100.03 与统计截止日 2026 年 12 月 8 日收盘价 119.34（跨度 1,441 天）复利折算「收益率（年）」4.5754% 与「收益率（月）」0.3735%（2024 年 8 月 13 日 `$0.291`/股属罕见一次性资本利得分派，不纳入模拟）。 [BOXX 发行人分派记录](https://funds.alphaarchitect.com/boxetf/#distributions) · [BOXX 两个价格时点](https://morfit.com/etfs/boxx/)

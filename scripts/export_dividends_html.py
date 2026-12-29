@@ -525,6 +525,7 @@ def render_html(data: dict) -> str:
     <p>1. 收益率来源：备兑 ETF 的「收益率（月）」取自各自月表自上市以来全部正常分红的逐笔分红率均值（GPIX 37 次、GPIQ 37 次、SPYI 51 次、QQQI 34 次），「收益率（年）」＝ 月收益率 × 12；BOXX 不计分红，仅按 2022-12-28（100.03）至 2026-12-08（119.34）价格复利折算年化与月等效。</p>
     <p>2. 税务口径：按非美国税务居民模拟。当月派息先按分红预扣税率（默认 10%）扣税（对应「税后，当月扣10%税」行）；次年年初盈透按 ROC 比例退税后对应各标的「有效税率」（默认高盛 1.5%、NEOS 0.5%、BOXX 价格增值 0%，可按实际 1099/8937 调整）。</p>
     <p>3. 备兑 ETF 仅计现金分红（不含股价涨跌、再投资与税费）；金额保留两位小数，分项与合计可能存在 $0.01 四舍五入尾差。</p>
+    <p>4. 默认配置比例（标普系 25% / 纳指系 25% / BOXX 50%）对齐 S31_50 主策略近 10–17 年回测约 50% 的长期常态风险仓位（双标 1:1 对称，其余停泊 BOXX）；可在上方表格直接修改比例实时重算。</p>
   </section>
 </main>
 
@@ -533,14 +534,14 @@ const DATA = {data_json};
 
 const DEFAULT_STATE = () => ({{
   gs: [
-    {{ ticker: 'GPIX', note: '现金分红 · 37次样本', weight: 50, tax: 1.5, isCash: true }},
+    {{ ticker: 'GPIX', note: '现金分红 · 37次样本', weight: 25, tax: 1.5, isCash: true }},
     {{ ticker: 'GPIQ', note: '现金分红 · 37次样本', weight: 25, tax: 1.5, isCash: true }},
-    {{ ticker: 'BOXX', note: '价格增值', weight: 25, tax: 0.0, isCash: false }},
+    {{ ticker: 'BOXX', note: '价格增值', weight: 50, tax: 0.0, isCash: false }},
   ],
   neos: [
-    {{ ticker: 'SPYI', note: '现金分红 · 51次样本', weight: 50, tax: 0.5, isCash: true }},
+    {{ ticker: 'SPYI', note: '现金分红 · 51次样本', weight: 25, tax: 0.5, isCash: true }},
     {{ ticker: 'QQQI', note: '现金分红 · 34次样本', weight: 25, tax: 0.5, isCash: true }},
-    {{ ticker: 'BOXX', note: '价格增值', weight: 25, tax: 0.0, isCash: false }},
+    {{ ticker: 'BOXX', note: '价格增值', weight: 50, tax: 0.0, isCash: false }},
   ],
 }});
 
