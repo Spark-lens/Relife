@@ -27,6 +27,7 @@
 - 第一期按任务 1–5 实施。通过财务对账和断网验收后生成本地正式页，并验收 GitHub Pages 占比页。第二期按任务 6–8 收敛展示、性能和维护文档。
 - 现有同步和看板是两个手动入口。同步继续生成 TradingView 与 Wealthfolio CSV。看板按已成功导出的账本快照读取数据。CSV 表头、增量标识、原始流水与历史月末快照均按现有项目约定处理。
 - `scripts/portfolio_market.py` 集中处理交易日、行情、公司行动和缓存。`scripts/portfolio_accounting.py` 集中处理账本回放、估值、财务对账和 TWR。`scripts/portfolio_refresh.py` 负责参数、调用顺序、摘要与发布。
+- Yahoo Finance 最近收盘日的无效日线不影响已通过校验的历史与公司行动。为当日必需且 Yahoo 已拉回有效历史的标的，用完整的常规时段 5 分钟行情和同日收盘报价补齐当日日线，含提前收盘会话。补取价格按 Yahoo 的拆并股基准转换，且仍通过开高低收与连续性校验。没有可用补取时按完整共同收盘日估值，无法生成时保留上次成功发布的页面。
 - `scripts/wealthfolio_export.py` 提供有明确业务顺序的回放数据。`scripts/tradingview_sync.py` 在成功提交 Wealthfolio 导出基线时同时提交对应回放元数据。
 - `portfolio/template.html`、`portfolio/portfolio.css`、`portfolio/portfolio.js` 为同一份界面源码。`portfolio/vendor/` 存放固定版本脚本与许可。`docs/portfolio-review.html` 通过相同模板用脱敏样例生成。真实的 `portfolio/index.html` 和行情缓存为本地产物。
 - `portfolio/allocation.html` 负责公开视图，复用本地界面的样式。`allocation/snapshot.json` 保存可公开的占比基准。`scripts/portfolio_allocation.py` 从该基准和公开行情生成站点产物 `allocation/index.html`。线上预定链接为 [Relife 仓位占比](https://spark-lens.github.io/Relife/allocation/)。

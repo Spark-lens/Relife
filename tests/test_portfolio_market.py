@@ -1,8 +1,9 @@
+import io
 import json
 import sys
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
@@ -105,6 +106,50 @@ class MarketTest(unittest.TestCase):
         node["events"]["splits"]["s"]["denominator"] = 0
         with self.assertRaisesRegex(ValueError, "A.*2026-12-16"):
             market._parse_yahoo("A", node, "2026-12-16")
+
+    def test_cold_cache_preserves_history_when_latest_daily_and_intraday_bars_are_unusable(self):
+        previous, latest = "2026-12-15", "2026-12-16"
+        symbol = "BRK-B"
+        node = {
+            "meta": {"symbol": symbol, "regularMarketPrice": 10.5,
+                     "regularMarketTime": int(et(f"{latest}T16:00").timestamp())},
+            "timestamp": [int(et(f"{day}T09:30").timestamp()) for day in (previous, latest)],
+            "indicators": {"quote": [{"open": [10, 10], "high": [10, 11],
+                                      "low": [10, 10.1], "close": [10, None]}]},
+        }
+        def serve(request, **kwargs):
+            if "interval=5m" in request.full_url:
+                return io.BytesIO(json.dumps({"chart": {"result": [dict(node, timestamp=[])]}}).encode())
+            return io.BytesIO(json.dumps({"chart": {"result": [node]}}).encode())
+
+        with patch.object(market, "urlopen", side_effect=serve):
+            snap = self.load([symbol], first_date=previous)
+            self.assertEqual(snap.as_of_date, previous)
+            self.assertEqual(snap.chart_prices[symbol], [bar(previous, 10)])
+
+    def test_complete_early_close_intraday_bars_fill_daily_gap(self):
+        self.now = et("2026-11-27T14:00")
+        previous, latest = "2026-11-25", "2026-11-27"
+        start = et(f"{latest}T09:30")
+        timestamps = [int((start + timedelta(minutes=5*i)).timestamp()) for i in range(42)]
+        intraday = {
+            "timestamp": timestamps,
+            "meta": {"symbol": "A", "currency": "USD", "regularMarketPrice": 12,
+                     "regularMarketTime": int(et(f"{latest}T13:00").timestamp())},
+            "indicators": {"quote": [{"open": [10]*42, "high": [11]*42,
+                                      "low": [9]*42, "close": [10]*42}]},
+        }
+        with patch.object(market, "_download", return_value=market.Quotes([bar(previous, 10)], {}, {})), patch.object(
+            market, "urlopen", side_effect=lambda *a, **k: io.BytesIO(
+                json.dumps({"chart": {"result": [intraday]}}).encode()
+            )
+        ):
+            snap = self.load(["A"], first_date=previous)
+            self.assertEqual(snap.as_of_date, latest)
+            self.assertEqual(snap.chart_prices["A"][-1], dict(time=latest, open=10, high=12, low=9, close=12))
+            self.assertIn("5 分钟", "".join(snap.quality_flags))
+            intraday["timestamp"] = timestamps[1:]
+            self.assertEqual(self.load(["A"], first_date=previous).as_of_date, previous)
 
     def test_next_day_is_incremental_and_historical_gap_forces_backfill(self):
         old = ["2026-12-14", "2026-12-15"]

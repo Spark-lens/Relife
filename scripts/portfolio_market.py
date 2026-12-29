@@ -98,6 +98,12 @@ class MarketSnapshot:
     fx_as_of: str | None = None
 
 
+def _valid_ohlc(values):
+    return (all(math.isfinite(v) and v > 0 for v in values.values())
+            and values["low"] == min(values.values())
+            and values["high"] == max(values.values()))
+
+
 def _bars(symbol, rows, through):
     by_date = {}
     for row in rows:
@@ -105,8 +111,7 @@ def _bars(symbol, rows, through):
         if day > through or not is_session(day):
             continue
         values = {k: float(row[k]) for k in _FIELDS}
-        if (not all(math.isfinite(v) and v > 0 for v in values.values())
-                or values["low"] != min(values.values()) or values["high"] != max(values.values())):
+        if not _valid_ohlc(values):
             raise ValueError(f"{symbol} {day} 的开高低收价格异常")
         by_date[day] = dict(time=day, **values)
     bars = [by_date[d] for d in sorted(by_date)]
@@ -146,7 +151,10 @@ def _parse_yahoo(symbol, node, end_date):
             if values["low"] is not None:
                 values["low"] = min(values["low"], rm_price)
         if None not in values.values():
-            rows.append(dict(time=day, **{k: round(v, 4) for k, v in values.items()}))
+            values = {k: round(v, 4) for k, v in values.items()}
+            if day == end_date and not _valid_ohlc(values):
+                continue
+            rows.append(dict(time=day, **values))
     bars = _bars(symbol, rows, end_date)
     if not bars:
         raise ValueError(f"{symbol} 未返回截至 {end_date} 的完整日线")
@@ -194,6 +202,42 @@ def _download(symbol: str, start_date: str, end_date: str) -> Quotes:
             if attempt < 3:
                 time.sleep(0.8 * (attempt + 1))
     raise RuntimeError(f"Yahoo Finance 拉取 {symbol}（{start_date} 至 {end_date}）失败：{failure}") from failure
+
+
+def _download_yahoo_intraday_bar(symbol: str, day: str) -> dict:
+    params = urlencode({"range": "5d", "interval": "5m", "includePrePost": "false"})
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?{params}"
+    request = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urlopen(request, timeout=15) as response:
+        node = json.load(response)["chart"]["result"][0]
+
+    trading_day = date.fromisoformat(day)
+    opening = datetime.combine(trading_day, datetime.min.time(), ET) + timedelta(hours=9, minutes=30)
+    closing = opening.replace(hour=13 if day in _EARLY else 16, minute=0)
+    step = timedelta(minutes=5)
+    count = (closing - opening) // step
+    expected = {int((opening + i * step).timestamp()) for i in range(count)}
+    quote_data = node["indicators"]["quote"][0]
+    bars = {}
+    for i, stamp in enumerate(node["timestamp"]):
+        if stamp in expected:
+            row = {k: float(quote_data[k][i]) for k in _FIELDS}
+            if stamp in bars or not _valid_ohlc(row):
+                raise ValueError("常规交易时段 5 分钟行情异常")
+            bars[stamp] = row
+    if bars.keys() != expected:
+        raise ValueError("常规交易时段 5 分钟行情不完整")
+
+    meta = node["meta"]
+    if meta["symbol"].upper() != symbol.upper() or meta["currency"] != "USD":
+        raise ValueError("返回的证券代码或计价货币不匹配")
+    close = float(meta["regularMarketPrice"])
+    quoted_at = datetime.fromtimestamp(meta["regularMarketTime"], ET)
+    if not closing <= quoted_at <= closing + step or not math.isfinite(close) or close <= 0:
+        raise ValueError("没有匹配目标交易日的常规收盘价")
+    return dict(time=day, open=bars[min(expected)]["open"], close=close,
+                high=max(close, max(b["high"] for b in bars.values())),
+                low=min(close, min(b["low"] for b in bars.values())))
 
 
 def fetch_fx_rate(pair: str = "CNH=X", expected_currency: str = "CNH") -> tuple[float, str]:
@@ -314,6 +358,7 @@ def load_market_snapshot(
         cache = {}
 
     quotes, stamps = {}, {}
+    fetched_symbols = set()
     verified = set(cache.get("verified_symbols", [])) if cache.get("schema_version") == 2 else set()
     for symbol in symbols:
         try:
@@ -349,8 +394,25 @@ def load_market_snapshot(
                     quotes[symbol] = refreshed
                     stamps[symbol] = now.isoformat(timespec="seconds")
                     verified.add(symbol)
+                    fetched_symbols.add(symbol)
 
     required = coverage_by_day()
+
+    for symbol in sorted(required[latest] & fetched_symbols):
+        current = quotes[symbol]
+        if not current.bars or current.bars[-1]["time"] == latest:
+            continue
+        try:
+            row = _download_yahoo_intraday_bar(symbol, latest)
+            # Yahoo 日线按最新股本调整，盘中报价使用当日价格。
+            factor = split_factor(current.splits, latest)
+            row.update({k: float(Decimal(str(row[k])) / factor) for k in _FIELDS})
+            quotes[symbol] = Quotes(_bars(symbol, current.bars + [row], latest),
+                                    current.splits, current.dividends)
+        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, ArithmeticError) as exc:
+            flags.append(f"{symbol} Yahoo Finance 5 分钟行情补取失败：{exc}")
+        else:
+            flags.append(f"{symbol} {latest} 日线由 Yahoo Finance 5 分钟行情补齐")
 
     legacy = [s for s in symbols if s not in verified and quotes[s].bars]
     if legacy:
@@ -359,7 +421,9 @@ def load_market_snapshot(
     available = {s: {b["time"] for b in q.bars} for s, q in quotes.items()}
     absent_series = sorted(s for s in set().union(*required.values()) if not available.get(s))
     if absent_series:
-        raise RuntimeError(f"{latest} 缺少 {', '.join(absent_series)} 的行情，请去掉 --no-fetch 联网刷新")
+        detail = "；".join(flags) if fetch else "请去掉 --no-fetch 联网刷新"
+        message = f"{latest} 缺少 {', '.join(absent_series)} 的行情"
+        raise RuntimeError(f"{message}：{detail}" if detail else message)
     missing = {}
     for day in reversed(days):
         absent = sorted(s for s in required[day] if day not in available.get(s, set()))
