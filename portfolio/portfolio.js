@@ -111,6 +111,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   let tvChart = null;
   let tvRsiChart = null;
   let tvResizeObserver = null;
+  let klineKeyNav = null;
 
   function computeBoll(closes, period = 20, mult = 2) {
     const upper = [], middle = [], lower = [];
@@ -269,6 +270,39 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     return labels.map((label) => label.padStart(width, "\u00a0"));
   }
 
+  function stepKlineCursor(activeIdx, step, totalBars, visibleRange) {
+    if (!totalBars || totalBars <= 0 || !step) return null;
+    const maxIdx = totalBars - 1;
+    let nextIdx;
+    if (activeIdx !== null && activeIdx !== undefined) {
+      nextIdx = Math.max(0, Math.min(maxIdx, activeIdx + step));
+    } else {
+      const visEnd = visibleRange && Number.isFinite(visibleRange.to)
+        ? Math.max(0, Math.min(maxIdx, Math.floor(visibleRange.to)))
+        : maxIdx;
+      nextIdx = step < 0 ? Math.max(0, visEnd + step) : visEnd;
+    }
+
+    let nextRange = null;
+    if (visibleRange && Number.isFinite(visibleRange.from) && Number.isFinite(visibleRange.to)) {
+      const span = Math.max(10, visibleRange.to - visibleRange.from);
+      const margin = Math.min(3, Math.max(1, Math.floor(span * 0.08)));
+      let from = visibleRange.from;
+      let to = visibleRange.to;
+      if (nextIdx < visibleRange.from + margin) {
+        from = Math.max(-2, nextIdx - margin);
+        to = from + span;
+      } else if (nextIdx > visibleRange.to - margin) {
+        to = Math.min(totalBars + 4, nextIdx + margin);
+        from = to - span;
+      }
+      if (Math.abs(from - visibleRange.from) > 1e-6 || Math.abs(to - visibleRange.to) > 1e-6) {
+        nextRange = { from, to };
+      }
+    }
+    return { idx: nextIdx, range: nextRange };
+  }
+
   const getPalette = () => {
     const st = getComputedStyle(html);
     const v = (name) => st.getPropertyValue(name).trim();
@@ -310,6 +344,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   };
 
   function destroyTvChart() {
+    klineKeyNav = null;
     if (tvResizeObserver) { tvResizeObserver.disconnect(); tvResizeObserver = null; }
     if (tvRsiChart) { tvRsiChart.remove(); tvRsiChart = null; }
     if (tvChart) { tvChart.remove(); tvChart = null; }
@@ -1069,16 +1104,94 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       };
 
       let syncingCross = false;
+      let activeIdx = null;
+      let keyboardDriven = false;
+      let navToken = 0;
+
+      const syncCrosshairAtIndex = (idx, withTooltip = true) => {
+        if (!tvChart || idx < 0 || idx >= bars.length) return;
+        const bar = bars[idx];
+        const tStr = bar.time;
+        const rVal = periodData.rsi[idx];
+        syncingCross = true;
+        if (typeof tvChart.setCrosshairPosition === "function") {
+          tvChart.setCrosshairPosition(bar.close, tStr, candleSeries);
+        }
+        if (tvRsiChart) {
+          if (rVal !== null && typeof tvRsiChart.setCrosshairPosition === "function") {
+            tvRsiChart.setCrosshairPosition(rVal, tStr, rsiSeries);
+          } else if (typeof tvRsiChart.clearCrosshairPosition === "function") {
+            tvRsiChart.clearCrosshairPosition();
+          }
+        }
+        let point = null;
+        if (withTooltip) {
+          const rawX = tvChart.timeScale().timeToCoordinate(tStr);
+          const rawY = candleSeries.priceToCoordinate(bar.close);
+          if (rawX !== null) {
+            point = {
+              x: rawX,
+              y: rawY !== null ? rawY : Math.round((chartWrap.clientHeight || 310) * 0.35)
+            };
+          }
+        }
+        updateStockReadout(tStr, point);
+        syncingCross = false;
+      };
+
+      klineKeyNav = {
+        move(step) {
+          if (!tvChart || !bars.length) return;
+          const vr = tvChart.timeScale().getVisibleLogicalRange();
+          const res = stepKlineCursor(activeIdx, step, bars.length, vr);
+          if (!res) return;
+          activeIdx = res.idx;
+          keyboardDriven = true;
+          const token = ++navToken;
+          if (res.range) {
+            syncingRange = true;
+            tvChart.timeScale().setVisibleLogicalRange(res.range);
+            if (tvRsiChart) tvRsiChart.timeScale().setVisibleLogicalRange(res.range);
+            syncingRange = false;
+          }
+          syncCrosshairAtIndex(activeIdx, true);
+          if (res.range && typeof requestAnimationFrame === "function") {
+            requestAnimationFrame(() => {
+              if (token === navToken && keyboardDriven && activeIdx === res.idx) {
+                syncCrosshairAtIndex(activeIdx, true);
+              }
+            });
+          }
+        },
+        clear() {
+          if (!keyboardDriven && activeIdx === null) return false;
+          navToken++;
+          activeIdx = null;
+          keyboardDriven = false;
+          syncingCross = true;
+          if (tvChart && typeof tvChart.clearCrosshairPosition === "function") tvChart.clearCrosshairPosition();
+          if (tvRsiChart && typeof tvRsiChart.clearCrosshairPosition === "function") tvRsiChart.clearCrosshairPosition();
+          updateStockReadout(barTimes[barTimes.length - 1], null);
+          syncingCross = false;
+          return true;
+        }
+      };
+
       tvChart.subscribeCrosshairMove((param) => {
         if (syncingCross) return;
         syncingCross = true;
         if (!param || !param.time || !param.point) {
-          updateStockReadout(barTimes[barTimes.length - 1], null);
-          if (tvRsiChart && typeof tvRsiChart.clearCrosshairPosition === "function") tvRsiChart.clearCrosshairPosition();
+          if (!keyboardDriven) {
+            activeIdx = null;
+            updateStockReadout(barTimes[barTimes.length - 1], null);
+            if (tvRsiChart && typeof tvRsiChart.clearCrosshairPosition === "function") tvRsiChart.clearCrosshairPosition();
+          }
         } else {
+          keyboardDriven = false;
           const tStr = isoTime(param.time);
-          updateStockReadout(tStr, param.point);
           const idx = idxByDate.get(tStr);
+          activeIdx = idx !== undefined ? idx : null;
+          updateStockReadout(tStr, param.point);
           if (tvRsiChart && idx !== undefined && periodData.rsi[idx] !== null && typeof tvRsiChart.setCrosshairPosition === "function") {
             tvRsiChart.setCrosshairPosition(periodData.rsi[idx], tStr, rsiSeries);
           } else if (tvRsiChart && idx !== undefined) tvRsiChart.clearCrosshairPosition();
@@ -1089,10 +1202,16 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         if (syncingCross) return;
         syncingCross = true;
         if (!param || !param.time || !param.point) {
-          updateStockReadout(barTimes[barTimes.length - 1], null);
-          if (tvChart && typeof tvChart.clearCrosshairPosition === "function") tvChart.clearCrosshairPosition();
+          if (!keyboardDriven) {
+            activeIdx = null;
+            updateStockReadout(barTimes[barTimes.length - 1], null);
+            if (tvChart && typeof tvChart.clearCrosshairPosition === "function") tvChart.clearCrosshairPosition();
+          }
         } else {
+          keyboardDriven = false;
           const tStr = isoTime(param.time);
+          const idx = idxByDate.get(tStr);
+          activeIdx = idx !== undefined ? idx : null;
           updateStockReadout(tStr, null);
           const bar = barByTime.get(tStr);
           if (tvChart && bar && typeof tvChart.setCrosshairPosition === "function") {
@@ -2107,7 +2226,21 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && activePopoverKey) { closeKpiPopover(); return; }
+    if (e.key === "Escape") {
+      if (activePopoverKey) { closeKpiPopover(); return; }
+      if (klineKeyNav && klineKeyNav.clear()) { e.preventDefault(); return; }
+      return;
+    }
+    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && klineKeyNav && !activePopoverKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const target = e.target;
+      const isEditable = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if (!isEditable) {
+        e.preventDefault();
+        const step = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1);
+        klineKeyNav.move(step);
+        return;
+      }
+    }
     if (e.key !== "Enter" && e.key !== " ") return;
     const row = e.target.closest("tr[data-row-symbol]");
     if (!row) return;
