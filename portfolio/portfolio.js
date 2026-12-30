@@ -101,6 +101,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
   let klinePeriod = "D";
   let klineLeftAxisOpen = false;
   let klineLeftAxisRef = "cost";
+  let klineFullscreen = false;
   let symbol = "";
   let sortBy = "value";
   let sortDir = "asc";
@@ -303,6 +304,18 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     return { idx: nextIdx, range: nextRange };
   }
 
+  function computeKlineTooltipPos(cursorX, chartWidth, leftAxisW = 0, tooltipW = 174, rightAxisW = 84) {
+    const leftDock = leftAxisW + 14;
+    const rightDock = rightAxisW + 10;
+    const plotRight = Math.max(leftDock + tooltipW, chartWidth - rightDock);
+    const overlapsLeft = cursorX < leftDock + tooltipW + 18;
+    const canDockRight = plotRight - tooltipW > leftDock + 24;
+    if (overlapsLeft && canDockRight) {
+      return { side: "right", left: null, right: rightDock, top: 12 };
+    }
+    return { side: "left", left: leftDock, right: null, top: 12 };
+  }
+
   const getPalette = () => {
     const st = getComputedStyle(html);
     const v = (name) => st.getPropertyValue(name).trim();
@@ -352,6 +365,59 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     const rsiLegend = $("[data-tv-rsi-legend]");
     rsiWrap.innerHTML = "";
     if (rsiLegend) rsiWrap.appendChild(rsiLegend);
+  }
+
+  function resizeActiveCharts() {
+    if (tvChart && chartWrap.clientWidth > 0 && chartWrap.clientHeight > 0) {
+      tvChart.applyOptions({ width: chartWrap.clientWidth, height: chartWrap.clientHeight });
+    }
+    if (tvRsiChart && rsiWrap.clientWidth > 0 && rsiWrap.clientHeight > 0) {
+      tvRsiChart.applyOptions({ width: rsiWrap.clientWidth, height: rsiWrap.clientHeight });
+    }
+  }
+
+  function syncFullscreenUi(active) {
+    klineFullscreen = Boolean(active);
+    const shell = $(".chart-card-shell");
+    if (shell) shell.classList.toggle("is-fullscreen", klineFullscreen);
+    document.body.style.overflow = klineFullscreen ? "hidden" : "";
+    const fsBtn = $("[data-kline-fullscreen]");
+    if (fsBtn) {
+      fsBtn.setAttribute("aria-pressed", String(klineFullscreen));
+      fsBtn.title = klineFullscreen ? "退出全屏（Esc / F）" : "全屏查看 K 线图（快捷键 F）";
+      const expandIcon = fsBtn.querySelector("[data-fs-expand]");
+      const exitIcon = fsBtn.querySelector("[data-fs-exit]");
+      const label = fsBtn.querySelector("[data-fs-label]");
+      if (expandIcon) expandIcon.hidden = klineFullscreen;
+      if (exitIcon) exitIcon.hidden = !klineFullscreen;
+      if (label) label.textContent = klineFullscreen ? "退出全屏" : "全屏";
+    }
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => {
+        resizeActiveCharts();
+        requestAnimationFrame(resizeActiveCharts);
+      });
+    } else {
+      resizeActiveCharts();
+    }
+  }
+
+  async function setKlineFullscreen(next) {
+    const shell = $(".chart-card-shell");
+    if (!shell) return;
+    const target = Boolean(next);
+    if (target === klineFullscreen) return;
+    if (target) {
+      try {
+        if (shell.requestFullscreen && !document.fullscreenElement) await shell.requestFullscreen();
+      } catch {}
+      syncFullscreenUi(true);
+    } else {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+      } catch {}
+      syncFullscreenUi(false);
+    }
   }
 
   function createCircleHaloMarkersPrimitive(chart, series, items, ringColor) {
@@ -671,7 +737,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     $("[data-range-group]").hidden = Boolean(asset);
     $("[data-kline-period-group]").hidden = !asset;
     $("[data-back]").hidden = !asset;
-    $("[data-tv-legend]").hidden = !asset;
+    $("[data-tv-legend]").hidden = true;
     $("[data-tv-bench-legend]").hidden = Boolean(asset) || chartMode !== "twr";
     $("[data-tv-tooltip]").hidden = true;
     document.querySelectorAll("[data-rsi-pane]").forEach((el) => { el.hidden = !asset; });
@@ -681,6 +747,9 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     const periodData = asset && rawCandles ? buildPeriodBars(rawCandles, klinePeriod) : null;
     const periodName = klinePeriod === "D" ? "日K" : klinePeriod === "W" ? "周K" : "月K";
     const isStockView = Boolean(asset && periodData);
+    const fsBtn = $("[data-kline-fullscreen]");
+    if (fsBtn) fsBtn.hidden = !isStockView;
+    if (!isStockView && klineFullscreen) setKlineFullscreen(false);
     const hasAvgCost = Boolean(asset && !asset.isClosed && asset.avgCost > 0 && asset.chartAvgCost > 0);
     const leftAxisVisible = isStockView && klineLeftAxisOpen;
 
@@ -713,22 +782,24 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     $("[data-tv-rsi-legend]").classList.toggle("has-left-axis", leftAxisVisible);
 
     const sigPill = $("[data-signal-pill]");
-    if (asset && periodData) {
-      const lastIdx = periodData.candles.length - 1;
-      const lastRsi = periodData.rsi[lastIdx];
-      const u = periodData.boll.upper[lastIdx];
-      const l = periodData.boll.lower[lastIdx];
-      const lastClose = periodData.candles[lastIdx].close;
-      const bollPos = u !== null && l !== null && u > l ? Math.round(((lastClose - l) / (u - l)) * 100) : null;
-      let label = `RSI ${lastRsi !== null ? lastRsi.toFixed(1) : "—"}${bollPos !== null ? ` · BOLL ${bollPos}%` : ""}`;
+    const klinePriceEl = $("[data-chart-kline-price]");
+    const updateSignalPill = (rVal, u, l, closeVal) => {
+      const bollPos = u !== null && l !== null && u > l ? Math.round(((closeVal - l) / (u - l)) * 100) : null;
+      let label = `RSI ${rVal !== null ? rVal.toFixed(1) : "—"}${bollPos !== null ? ` · BOLL ${bollPos}%` : ""}`;
       let cls = "signal-pill";
-      if (lastRsi !== null && lastRsi <= 30) { label = `超卖 · ${label}`; cls += " oversold"; }
-      else if (lastRsi !== null && lastRsi >= 70) { label = `超买 · ${label}`; cls += " overbought"; }
+      if (rVal !== null && rVal <= 30) { label = `超卖 · ${label}`; cls += " oversold"; }
+      else if (rVal !== null && rVal >= 70) { label = `超买 · ${label}`; cls += " overbought"; }
       sigPill.className = cls;
       sigPill.textContent = label;
       sigPill.hidden = false;
+    };
+    if (asset && periodData) {
+      const lastIdx = periodData.candles.length - 1;
+      updateSignalPill(periodData.rsi[lastIdx], periodData.boll.upper[lastIdx], periodData.boll.lower[lastIdx], periodData.candles[lastIdx].close);
+      if (klinePriceEl) klinePriceEl.hidden = false;
     } else {
       sigPill.hidden = true;
+      if (klinePriceEl) { klinePriceEl.hidden = true; klinePriceEl.textContent = ""; }
     }
 
     destroyTvChart();
@@ -775,11 +846,16 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       const bars = periodData.candles;
       const barTimes = bars.map((b) => b.time);
       const barByTime = new Map(bars.map((b) => [b.time, b]));
-      const costText = asset.avgCost > 0 ? ` · 持仓均价 ${usd(asset.avgCost)}` : "";
 
       $("[data-chart-title]").textContent = `${asset.id} · ${periodName}`;
-      const indicatorCoverage = periodData.boll.middle.at(-1) == null ? " · 历史不足以计算 BOLL" : "";
-      $("[data-chart-detail]").textContent = `现价 ${usd(asset.close)}${costText}${indicatorCoverage}`;
+      const detailEl = $("[data-chart-detail]");
+      if (periodData.boll.middle.at(-1) == null) {
+        detailEl.textContent = "历史不足以计算 BOLL";
+        detailEl.hidden = false;
+      } else {
+        detailEl.textContent = "";
+        detailEl.hidden = true;
+      }
 
       tvChart = createChart(chartWrap, {
         ...baseChartOpts(chartWrap.clientHeight || 310, false),
@@ -1052,11 +1128,11 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
           return `${escapeHtml(ev.date)} ${escapeHtml(formatEvSummary(ev))}`;
         };
 
-        const bollLine = mid !== null
-          ? `<div><span style="color:${pal.muted}">BOLL</span>  <span style="color:${pal.bollUpper}">上 ${upB.toFixed(2)}</span>  <span style="color:${pal.bollMid}">中 ${mid.toFixed(2)}</span>  <span style="color:${pal.bollLower}">下 ${loB.toFixed(2)}</span></div>`
-          : "";
-        $("[data-tv-legend]").innerHTML =
-          `<div><strong>${escapeHtml(asset.id)} ${periodName}</strong> <span class="${chgTone}">${c.close.toFixed(2)} (${signedPct(chgPct)})</span></div>` + bollLine;
+        if (klinePriceEl) {
+          klinePriceEl.className = `card-kline-price ${chgTone}`;
+          klinePriceEl.textContent = `${c.close.toFixed(2)} (${signedPct(chgPct)})`;
+        }
+        updateSignalPill(rVal, upB, loB, c.close);
         const rsiToneColor = rVal !== null && rVal >= 70 ? pal.up : rVal !== null && rVal <= 30 ? pal.down : pal.rsi;
         $("[data-tv-rsi-legend]").innerHTML =
           `<span style="color:${pal.muted}">RSI(14)</span> <strong style="color:${rsiToneColor}">${rVal !== null ? rVal.toFixed(2) : "—"}</strong>`;
@@ -1088,16 +1164,14 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
             `<div class="tv-tt-row"><span class="tv-tt-k">涨跌</span><span class="tv-tt-v ${chgTone}">${signedUsd(chg)} (${signedPct(chgPct)})</span></div>` +
             rsiBlock + bollBlock + bsHtml;
           tooltipEl.hidden = false;
-          const ttW = tooltipEl.offsetWidth || 184;
-          const ttH = tooltipEl.offsetHeight || 210;
+          const ttW = tooltipEl.offsetWidth || 174;
           const leftAxisW = leftAxisVisible && tvChart ? Math.round(tvChart.priceScale("left").width() || 68) : 0;
+          const rightAxisW = tvChart ? Math.round(tvChart.priceScale("right").width() || 84) : 84;
           const cursorX = pointerPoint.x + leftAxisW;
-          const leftPos = cursorX + 18 + ttW > chartWrap.clientWidth - 84
-            ? Math.max(leftAxisW + 10, cursorX - ttW - 18)
-            : cursorX + 18;
-          const topPos = Math.max(40, Math.min(chartWrap.clientHeight - ttH - 8, pointerPoint.y - 20));
-          tooltipEl.style.left = `${leftPos}px`;
-          tooltipEl.style.top = `${topPos}px`;
+          const pos = computeKlineTooltipPos(cursorX, chartWrap.clientWidth, leftAxisW, ttW, rightAxisW);
+          tooltipEl.style.left = pos.left !== null ? `${pos.left}px` : "auto";
+          tooltipEl.style.right = pos.right !== null ? `${pos.right}px` : "auto";
+          tooltipEl.style.top = `${pos.top}px`;
         } else {
           tooltipEl.hidden = true;
         }
@@ -1258,6 +1332,7 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
         : (isPositiveVal ? wfUpLine : wfDownLine);
 
       $("[data-chart-title]").textContent = isTwr ? "组合收益率走势 (TWR)" : "组合价值走势";
+      $("[data-chart-detail]").hidden = false;
       $("[data-chart-detail]").innerHTML = sliceDays.length
         ? (isTwr
             ? `${RANGE_LABELS[rangeKey]} (${sliceDays[0]} ~ ${sliceDays[sliceDays.length - 1]}) <span class="${tone(endTwr)}">${signedPct(endTwr)}</span>${segmentCount > 1 ? ` · 最后一段（共 ${segmentCount} 段）` : ""}`
@@ -1445,11 +1520,9 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       $("[data-chart-extra]").hidden = true;
     }
 
-    tvResizeObserver = new ResizeObserver(() => {
-      if (tvChart && chartWrap.clientWidth > 0) tvChart.applyOptions({ width: chartWrap.clientWidth, height: chartWrap.clientHeight });
-      if (tvRsiChart && rsiWrap.clientWidth > 0) tvRsiChart.applyOptions({ width: rsiWrap.clientWidth, height: rsiWrap.clientHeight });
-    });
+    tvResizeObserver = new ResizeObserver(resizeActiveCharts);
     tvResizeObserver.observe(chartWrap);
+    if (rsiWrap) tvResizeObserver.observe(rsiWrap);
   }
 
   function render(updateChart = true) {
@@ -2190,6 +2263,10 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
       renderChart(savedRange);
       return;
     }
+    if (e.target.closest("[data-kline-fullscreen]")) {
+      setKlineFullscreen(!klineFullscreen);
+      return;
+    }
     const klineBtn = e.target.closest("[data-kline-period]");
     if (klineBtn) {
       klinePeriod = klineBtn.dataset.klinePeriod;
@@ -2225,21 +2302,29 @@ const PORTFOLIO_DATA = JSON.parse(document.getElementById("portfolio-data").text
     if (row) selectSymbol(row.dataset.rowSymbol);
   });
 
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && klineFullscreen) syncFullscreenUi(false);
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (activePopoverKey) { closeKpiPopover(); return; }
+      if (klineFullscreen) { e.preventDefault(); setKlineFullscreen(false); return; }
       if (klineKeyNav && klineKeyNav.clear()) { e.preventDefault(); return; }
       return;
     }
-    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && klineKeyNav && !activePopoverKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const target = e.target;
-      const isEditable = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-      if (!isEditable) {
-        e.preventDefault();
-        const step = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1);
-        klineKeyNav.move(step);
-        return;
-      }
+    const target = e.target;
+    const isEditable = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+    if ((e.key === "f" || e.key === "F") && klineKeyNav && !activePopoverKey && !isEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      setKlineFullscreen(!klineFullscreen);
+      return;
+    }
+    if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && klineKeyNav && !activePopoverKey && !isEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const step = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1);
+      klineKeyNav.move(step);
+      return;
     }
     if (e.key !== "Enter" && e.key !== " ") return;
     const row = e.target.closest("tr[data-row-symbol]");

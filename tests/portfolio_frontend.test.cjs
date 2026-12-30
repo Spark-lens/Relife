@@ -7,8 +7,8 @@ const vm = require("node:vm");
 const source = readFileSync(path.join(__dirname, "../portfolio/portfolio.js"), "utf8");
 const start = source.indexOf("  function computeBoll(");
 const end = source.indexOf("  const getPalette");
-const {buildPeriodBars, computeWilderRsi, getRangeStartIdx, rebaseTwr, formatReturnValue, formatReturnTicks, stepKlineCursor} = vm.runInNewContext(
-  source.slice(start, end) + "\n({buildPeriodBars, computeWilderRsi, getRangeStartIdx, rebaseTwr, formatReturnValue, formatReturnTicks, stepKlineCursor})",
+const {buildPeriodBars, computeWilderRsi, getRangeStartIdx, rebaseTwr, formatReturnValue, formatReturnTicks, stepKlineCursor, computeKlineTooltipPos} = vm.runInNewContext(
+  source.slice(start, end) + "\n({buildPeriodBars, computeWilderRsi, getRangeStartIdx, rebaseTwr, formatReturnValue, formatReturnTicks, stepKlineCursor, computeKlineTooltipPos})",
 );
 
 test("右侧收益率刻度为零保留符号位，正负刻度和零的小数点对齐", () => {
@@ -57,4 +57,12 @@ test("K 线键盘左右移动支持首次落点、边界截断与视口自动平
   assert.deepEqual(plain(stepKlineCursor(119, 1, 120, vr)), {idx: 119, range: null});
   assert.deepEqual(plain(stepKlineCursor(23, -1, 120, vr)), {idx: 22, range: {from: 19, to: 123}});
   assert.deepEqual(plain(stepKlineCursor(100, 5, 120, {from: 0, to: 104})), {idx: 105, range: {from: 4, to: 108}});
+});
+
+test("K 线信息框默认固定左上并避开左轴，光标进入最左侧框区时自动让到右上", () => {
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  assert.deepEqual(plain(computeKlineTooltipPos(620, 960, 0, 174, 84)), {side: "left", left: 14, right: null, top: 12});
+  assert.deepEqual(plain(computeKlineTooltipPos(620, 960, 68, 174, 84)), {side: "left", left: 82, right: null, top: 12});
+  assert.deepEqual(plain(computeKlineTooltipPos(120, 960, 0, 174, 84)), {side: "right", left: null, right: 94, top: 12});
+  assert.deepEqual(plain(computeKlineTooltipPos(180, 960, 68, 174, 84)), {side: "right", left: null, right: 94, top: 12});
 });
