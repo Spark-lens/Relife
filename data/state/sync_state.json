@@ -20146,6 +20146,63 @@
         }
       ],
       "revision": 0
+    },
+    "charles_schwab/Individual_XXX389_Transactions_20261231-114414.csv": {
+      "broker": "charles_schwab",
+      "source": "charles_schwab/Individual_XXX389_Transactions_20261231-114414.csv",
+      "summary": {
+        "generated_at": "2026-12-31 11:44:14"
+      },
+      "accounts": [
+        "XXX389"
+      ],
+      "coverage": [
+        "2026-12-24",
+        "2026-12-30"
+      ],
+      "skipped": {},
+      "transactions": [
+        {
+          "trade_date": "2026-12-30",
+          "action": "Sell",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "1",
+          "price": "119.6201",
+          "commission": "0",
+          "amount": "119.62",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-24",
+          "action": "Buy",
+          "symbol_raw": "BOXX",
+          "description": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "quantity": "2",
+          "price": "119.5599",
+          "commission": "0",
+          "amount": "-239.12",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        },
+        {
+          "trade_date": "2026-12-24",
+          "action": "Sell",
+          "symbol_raw": "GPIQ",
+          "description": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF",
+          "quantity": "4",
+          "price": "52.80",
+          "commission": "0",
+          "amount": "211.20",
+          "broker": "charles_schwab",
+          "account": "XXX389",
+          "closing_time": ""
+        }
+      ],
+      "revision": 0
     }
   },
   "transfers": [
@@ -20182,7 +20239,39 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261224-200659.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261231-114414.csv"
+      ],
+      "reason": "Sell",
+      "row": {
+        "Symbol": "CBOE:BOXX",
+        "Side": "Sell",
+        "Qty": "1",
+        "Fill Price": "119.6201",
+        "Commission": "0",
+        "Closing Time": "2026-12-30 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261231-114414.csv"
+      ],
+      "reason": "成交结算差额（含返佣与分位舍入）",
+      "row": {
+        "Symbol": "$CASH",
+        "Side": "Taxes and fees",
+        "Qty": "0.0001",
+        "Fill Price": "",
+        "Commission": "",
+        "Closing Time": "2026-12-30 00:00:00"
+      }
+    },
+    {
+      "broker": "charles_schwab",
+      "account": "XXX389",
+      "sources": [
+        "charles_schwab/Individual_XXX389_Transactions_20261231-114414.csv"
       ],
       "reason": "Sell",
       "row": {
@@ -20198,7 +20287,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261224-200659.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261231-114414.csv"
       ],
       "reason": "Buy",
       "row": {
@@ -20214,7 +20303,7 @@
       "broker": "charles_schwab",
       "account": "XXX389",
       "sources": [
-        "charles_schwab/Individual_XXX389_Transactions_20261224-200659.csv"
+        "charles_schwab/Individual_XXX389_Transactions_20261231-114414.csv"
       ],
       "reason": "成交结算差额（含返佣与分位舍入）",
       "row": {
@@ -27862,33 +27951,41 @@
   "last_change": {
     "added": [
       {
-        "Symbol": "NASDAQ:GPIQ",
-        "Side": "Sell",
-        "Qty": "4",
-        "Fill Price": "52.80",
-        "Commission": "0",
-        "Closing Time": "2026-12-24 00:00:00"
-      },
-      {
         "Symbol": "CBOE:BOXX",
-        "Side": "Buy",
-        "Qty": "2",
-        "Fill Price": "119.5599",
+        "Side": "Sell",
+        "Qty": "1",
+        "Fill Price": "119.6201",
         "Commission": "0",
-        "Closing Time": "2026-12-24 00:00:00"
+        "Closing Time": "2026-12-30 00:00:00"
       },
       {
         "Symbol": "$CASH",
         "Side": "Taxes and fees",
-        "Qty": "0.0002",
+        "Qty": "0.0001",
         "Fill Price": "",
         "Commission": "",
-        "Closing Time": "2026-12-24 00:00:00"
+        "Closing Time": "2026-12-30 00:00:00"
       }
     ],
     "requires_replace": false
   },
   "exported_rows": [
+    {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "1",
+      "Fill Price": "119.6201",
+      "Commission": "0",
+      "Closing Time": "2026-12-30 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0001",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-30 00:00:00"
+    },
     {
       "Symbol": "NASDAQ:GPIQ",
       "Side": "Sell",
@@ -31732,6 +31829,22 @@
   ],
   "tv_exported_rows": [
     {
+      "Symbol": "CBOE:BOXX",
+      "Side": "Sell",
+      "Qty": "1",
+      "Fill Price": "119.6201",
+      "Commission": "0",
+      "Closing Time": "2026-12-30 00:00:00"
+    },
+    {
+      "Symbol": "$CASH",
+      "Side": "Taxes and fees",
+      "Qty": "0.0001",
+      "Fill Price": "",
+      "Commission": "",
+      "Closing Time": "2026-12-30 00:00:00"
+    },
+    {
       "Symbol": "NASDAQ:GPIQ",
       "Side": "Sell",
       "Qty": "4",
@@ -34360,28 +34473,20 @@
   "last_tv_change": {
     "added": [
       {
-        "Symbol": "NASDAQ:GPIQ",
-        "Side": "Sell",
-        "Qty": "4",
-        "Fill Price": "52.80",
-        "Commission": "0",
-        "Closing Time": "2026-12-24 00:00:00"
-      },
-      {
         "Symbol": "CBOE:BOXX",
-        "Side": "Buy",
-        "Qty": "2",
-        "Fill Price": "119.5599",
+        "Side": "Sell",
+        "Qty": "1",
+        "Fill Price": "119.6201",
         "Commission": "0",
-        "Closing Time": "2026-12-24 00:00:00"
+        "Closing Time": "2026-12-30 00:00:00"
       },
       {
         "Symbol": "$CASH",
         "Side": "Taxes and fees",
-        "Qty": "0.0002",
+        "Qty": "0.0001",
         "Fill Price": "",
         "Commission": "",
-        "Closing Time": "2026-12-24 00:00:00"
+        "Closing Time": "2026-12-30 00:00:00"
       }
     ],
     "requires_replace": false,
@@ -34392,31 +34497,16 @@
     "charles_schwab": {
       "added": [
         {
-          "date": "2026-12-24T14:00:00",
-          "symbol": "GPIQ",
-          "instrumentType": "EQUITY",
-          "quantity": "4",
-          "activityType": "SELL",
-          "unitPrice": "52.8",
-          "currency": "USD",
-          "fee": "0",
-          "tax": "0",
-          "amount": "211.2",
-          "fxRate": "",
-          "subtype": "",
-          "comment": "GOLDMAN SACHS NASDAQ-100PREMIUM INCOME ETF"
-        },
-        {
-          "date": "2026-12-24T10:00:00",
+          "date": "2026-12-30T14:00:00",
           "symbol": "BOXX",
           "instrumentType": "EQUITY",
-          "quantity": "2",
-          "activityType": "BUY",
-          "unitPrice": "119.5599",
+          "quantity": "1",
+          "activityType": "SELL",
+          "unitPrice": "119.6201",
           "currency": "USD",
           "fee": "0",
           "tax": "0",
-          "amount": "239.12",
+          "amount": "119.62",
           "fxRate": "",
           "subtype": "",
           "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
@@ -34435,6 +34525,21 @@
   },
   "wealthfolio_exported_rows": {
     "charles_schwab": [
+      {
+        "date": "2026-12-30T14:00:00",
+        "symbol": "BOXX",
+        "instrumentType": "EQUITY",
+        "quantity": "1",
+        "activityType": "SELL",
+        "unitPrice": "119.6201",
+        "currency": "USD",
+        "fee": "0",
+        "tax": "0",
+        "amount": "119.62",
+        "fxRate": "",
+        "subtype": "",
+        "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF"
+      },
       {
         "date": "2026-12-24T14:00:00",
         "symbol": "GPIQ",
@@ -40096,8 +40201,8 @@
   },
   "wealthfolio_portfolio_events": {
     "schema_version": 1,
-    "rows_fingerprint": "ee65491715bbd8ae11df036326488f31c2dc6c2c96ce096bc84b619b1873816c",
-    "events_fingerprint": "a5ae98a47295c5dce4b02488059b18e84cba7a581ecae41d8db38a5077565532",
+    "rows_fingerprint": "8ed93c53df0a2d6f7fd0d3196901e02cc97e1852be9b9380d873373928cf875b",
+    "events_fingerprint": "91694d5eafc1eca88a78e4e17991dd941efaa489c3f795bd7141231ddd5b61c3",
     "events": {
       "charles_schwab": [
         {
@@ -46442,6 +46547,24 @@
           "broker": "charles_schwab",
           "event_id": "5a5ee66c3e5f4b41223fc47dba669d06703296058a38a199fb3824f6fa4241fe:1",
           "sequence": 381
+        },
+        {
+          "date": "2026-12-30T00:00:00",
+          "symbol": "BOXX",
+          "instrumentType": "EQUITY",
+          "quantity": "1",
+          "activityType": "SELL",
+          "unitPrice": "119.6201",
+          "currency": "USD",
+          "fee": "0",
+          "tax": "0",
+          "amount": "119.62",
+          "fxRate": "",
+          "subtype": "",
+          "comment": "ALPHA ARCHITECT 1-3 MONTH BOX ETF",
+          "broker": "charles_schwab",
+          "event_id": "0e0adefcd0cb638ebbb72bd69cc846a4f92f04b1f716e50115e0c61f9124c14d:1",
+          "sequence": 382
         }
       ],
       "ibkr": [

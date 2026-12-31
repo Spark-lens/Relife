@@ -1,4 +1,6 @@
 ﻿Symbol,Side,Qty,Fill Price,Commission,Closing Time
+CBOE:BOXX,Sell,1,119.6201,0,2026-12-30 00:00:00
+$CASH,Taxes and fees,0.0001,,,2026-12-30 00:00:00
 CBOE:BOXX,Buy,2,119.5599,0,2026-12-24 00:00:00
 $CASH,Taxes and fees,0.0002,,,2026-12-24 00:00:00
 $CASH,Income,12.22,,,2026-12-24 00:00:00
