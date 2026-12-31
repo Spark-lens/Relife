@@ -230,6 +230,25 @@ class PortfolioAccountingTests(unittest.TestCase):
         self.assertEqual(len(cs["fxExchanges"]), 2)
         self.assertAlmostEqual(cs["cnhStockReturn"] + cs["cnhFxImpact"], cs["cnhReturn"], places=2)
 
+    def test_cnh_fx_impact_excludes_unexchanged_cnh_and_roundtrip_cnh_fx_pnl(self):
+        # 1) 入金 7000 CNH 并换汇为 980 USD（换汇成本 1 USD = 7.1429 CNH），另留 3000 CNH 未换汇
+        # 2) 入金 10000 CNH 后次日汇率变动原额出金 10000 CNH（人民币视角零变动，但美元视角产生正 fx_pnl）
+        # 期末汇率升值至 1 USD = 6.80 CNH：纯投资收益应为 0，汇率影响应仅反映 980 USD 的汇损
+        rows = [
+            event(MON, "DEPOSIT", 10000, currency="CNH", rate="0.14"),
+            event(MON, "DEPOSIT", 10000, currency="CNH", rate="0.14"),
+            event(MON, "TRANSFER_OUT", 7000, currency="CNH", rate="0.14"),
+            event(MON, "TRANSFER_IN", 980, currency="USD"),
+            event(TUE, "WITHDRAWAL", 10000, currency="CNH", rate="0.145"),
+        ]
+        a = portfolio([], rows, [(MON, 100), (TUE, 100)], end_fx_rates={"CNH": 1 / 6.8})["all"]
+        cs = a["cnhSummary"]
+        expected_fx = round(980 * 6.8 - 7000, 2)
+        self.assertGreater(a["fxPnl"], 0)
+        self.assertEqual(cs["cnhStockReturn"], 0.0)
+        self.assertAlmostEqual(cs["cnhFxImpact"], expected_fx, places=2)
+        self.assertAlmostEqual(cs["cnhStockReturn"] + cs["cnhFxImpact"], cs["cnhReturn"], places=2)
+
     def test_ibkr_pending_tax_refund_and_schwab_zero(self):
         schwab = [
             event(MON, "DEPOSIT", 1000),

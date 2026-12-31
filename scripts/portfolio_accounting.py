@@ -584,7 +584,7 @@ def compute_account_view(
 
     total_value_cnh = value * usd_to_cnh
     cnh_return = total_value_cnh - invested_cnh
-    cnh_stock_return = total * usd_to_cnh
+    cnh_stock_return = (total - fx_pnl) * usd_to_cnh
     cnh_return_m = money(cnh_return)
     cnh_stock_m = money(cnh_stock_return)
     cnh_fx_m = round(cnh_return_m - cnh_stock_m, 2)
